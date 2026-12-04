@@ -1,0 +1,11 @@
+services:
+  model:
+    image: ollama/ollama
+    ports:
+      - "127.0.0.1:11434:11434"
+    volumes:
+      - weights:/root/.ollama
+    environment:
+      OLLAMA_NO_CLOUD: "1"
+volumes:
+  weights: {}

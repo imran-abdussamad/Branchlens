@@ -1,0 +1,11 @@
+name: BranchLens PR backstop
+description: Analyze a pull request locally and track follow-up call-site edits
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: python3 -m pip install -r "$GITHUB_ACTION_PATH/requirements.txt"
+    - shell: bash
+      env:
+        SOURCE: ${{ github.workspace }}/source
+      run: python3 "$GITHUB_ACTION_PATH/ci/runner.py"

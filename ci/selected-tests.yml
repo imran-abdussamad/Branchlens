@@ -1,0 +1,110 @@
+name: BranchLens selected tests
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize]
+permissions: {}
+concurrency:
+  group: branchlens-tests-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    permissions: {contents: read}
+    outputs:
+      matrix: ${{ steps.select.outputs.matrix }}
+      count: ${{ steps.select.outputs.count }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: trusted
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/pull/${{ github.event.pull_request.number }}/head
+          path: source
+          fetch-depth: 0
+          persist-credentials: false
+      - id: select
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git -C source rev-parse HEAD)" = "$HEAD"
+          python3 trusted/.branchlens/branchlens.py --repo source impact_of_diff --base "$BASE" --head "$HEAD" | python3 trusted/.branchlens/ci/selected.py plan
+  test:
+    name: BranchLens test ${{ matrix.id }}
+    needs: plan
+    if: needs.plan.outputs.count != '0'
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    permissions: {contents: read}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: trusted
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/pull/${{ github.event.pull_request.number }}/head
+          path: source
+          persist-credentials: false
+      - name: Verify revision
+        env:
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: test "$(git -C source rev-parse HEAD)" = "$HEAD"
+      - name: Prepare isolated test container
+        run: |
+          docker build -t branchlens-tests trusted/.branchlens/ci
+          docker run -d --name selected --cap-drop ALL --security-opt no-new-privileges \
+            -v "$PWD/source:/src" -v "$PWD/trusted/.branchlens/ci:/runner:ro" branchlens-tests sleep infinity
+      - name: Install test dependencies
+        run: |
+          docker exec selected sh -ec '
+          if [ -f /runner/setup.sh ]; then
+            bash /runner/setup.sh
+          else
+            python3 -m pip install pytest
+            if [ -f requirements.txt ]; then python3 -m pip install -r requirements.txt; fi
+            if [ -f package-lock.json ]; then npm ci; fi
+          fi
+          '
+      - name: Execute selected test
+        id: execute
+        env:
+          SELECTED_TEST: ${{ matrix.path }}
+        run: |
+          code=0
+          docker exec -e SELECTED_TEST selected python3 /runner/selected.py run /src || code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          case "$code" in 0|3|4) exit 0;; *) exit 1;; esac
+      - name: No executed tests
+        if: steps.execute.outputs.code == '3'
+        run: echo 'No passing test cases executed'
+      - name: Passed with skips
+        if: steps.execute.outputs.code == '4'
+        run: echo 'Some cases passed and others were skipped' 
+  report:
+    if: always() && !cancelled()
+    needs: [plan, test]
+    runs-on: ubuntu-latest
+    permissions: {contents: read, actions: read, pull-requests: write}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          MATRIX: ${{ needs.plan.outputs.matrix }}
+          COUNT: ${{ needs.plan.outputs.count }}
+          PLAN_RESULT: ${{ needs.plan.result }}
+        run: python3 .branchlens/ci/comment.py

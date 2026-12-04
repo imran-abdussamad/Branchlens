@@ -1,0 +1,222 @@
+"""Single-instance GitHub review service."""
+import argparse
+import hashlib
+import hmac
+from http import HTTPStatus
+from http.cookies import SimpleCookie
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json
+import logging
+import os
+from pathlib import Path
+import secrets
+import threading
+import time
+from urllib.error import HTTPError
+from urllib.parse import parse_qs, quote, urlencode, urlparse
+import urllib.request
+import github
+from store import connect, init, receive, event
+from worker import run
+
+ROOT=Path(os.getenv('IMPACT_DATA','data'))
+DEMO=False
+
+
+def cookie(name,value,ttl):
+    secure='' if DEMO else '; Secure'
+    return f'{name}={value}; Path=/; HttpOnly; SameSite=Lax; Max-Age={ttl}'+secure
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self,*args):
+        pass  # OAuth callback URLs contain short-lived codes.
+
+    def reply(self,status,body=b'',mime='text/plain',headers=()):
+        self.send_response(status)
+        self.send_header('Content-Type',mime)
+        self.send_header('Cache-Control','no-store')
+        self.send_header('X-Content-Type-Options','nosniff')
+        self.send_header('Referrer-Policy','no-referrer')
+        self.send_header('X-Frame-Options','DENY')
+        for key,value in headers:
+            self.send_header(key,value)
+        self.send_header('Content-Length',str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def handle_one(self):
+        try:
+            with connect(ROOT) as db:
+                self.route(db)
+        except PermissionError:
+            self.reply(403,b'Access denied. Sign in again if your session expired.')
+        except (ValueError,KeyError,TypeError):
+            self.reply(400,b'Invalid request')
+        except HTTPError as exc:
+            self.reply(403 if exc.code in (401,403,404) else 502,b'GitHub request unsuccessful')
+        except Exception:
+            logging.exception('Request failed')
+            self.reply(500,b'Request failed')
+
+    do_GET=do_POST=handle_one
+
+    def route(self,db):
+        url=urlparse(self.path)
+        path=url.path
+        cookies=SimpleCookie()
+        cookies.load(self.headers.get('Cookie',''))
+        def value(name):
+            return cookies[name].value if name in cookies else ''
+        def redirect(location,headers=()):
+            self.reply(302,headers=[('Location',location),*headers])
+        def output(data):
+            self.reply(200,json.dumps(data).encode(),'application/json')
+        body=b''
+        if self.command=='POST':
+            size=int(self.headers.get('Content-Length','0'))
+            if not 0<size<=4_000_000:
+                return self.reply(413)
+            body=self.rfile.read(size)
+        if path=='/webhook' and self.command=='POST' and not DEMO:
+            signature='sha256='+hmac.new(os.environ['WEBHOOK_SECRET'].encode(),body,'sha256').hexdigest()
+            if not hmac.compare_digest(signature,self.headers.get('X-Hub-Signature-256','')):
+                raise PermissionError()
+            receive(db,self.headers['X-GitHub-Delivery'],self.headers['X-GitHub-Event'],json.loads(body))
+            db.commit()
+            return self.reply(202)
+        if path=='/login' and not DEMO:
+            state=secrets.token_urlsafe(32)
+            return redirect('https://github.com/login/oauth/authorize?'+urlencode(dict(client_id=os.environ['GITHUB_CLIENT_ID'],state=state,redirect_uri=os.environ['PUBLIC_URL']+'/callback')),[('Set-Cookie',cookie('state',state,600))])
+        if path=='/callback' and not DEMO:
+            qs=parse_qs(url.query)
+            if not value('state') or not hmac.compare_digest(value('state'),qs['state'][0]):
+                raise PermissionError()
+            request=urllib.request.Request('https://github.com/login/oauth/access_token',urlencode(dict(client_id=os.environ['GITHUB_CLIENT_ID'],client_secret=os.environ['GITHUB_CLIENT_SECRET'],code=qs['code'][0],redirect_uri=os.environ['PUBLIC_URL']+'/callback')).encode(),headers={'Accept':'application/json'})
+            with urllib.request.urlopen(request,timeout=20) as result:
+                token=json.load(result)['access_token']
+            actor=github.api('/user',token)['login']
+            session=secrets.token_urlsafe(32)
+            db.execute('delete from sessions where expires<?',(time.time(),))
+            db.execute('insert into sessions values(?,?,?,?)',(hashlib.sha256(session.encode()).hexdigest(),token,actor,time.time()+3600))
+            db.commit()
+            return redirect('/',[('Set-Cookie',cookie('sid',session,3600)),('Set-Cookie',cookie('state','',0))])
+        if path=='/' or path.startswith('/report/'):
+            return self.reply(200,Path(__file__).with_name('index.html').read_bytes(),'text/html; charset=utf-8')
+        if not path.startswith('/api/'):
+            return self.reply(404)
+        if self.command=='POST' and self.headers.get('X-Impact-Request')!='review':
+            raise PermissionError()
+        session=db.execute('select * from sessions where key=? and expires>?',(hashlib.sha256(value('sid').encode()).hexdigest(),time.time())).fetchone()
+        if not DEMO and not session:
+            return self.reply(401)
+        actor='demo-reviewer' if DEMO else session['actor']
+        def allowed(repo,admin=False):
+            if DEMO:
+                return True
+            try:
+                perms=github.api('/repos/'+repo,session['token']).get('permissions',{})
+                return perms.get('admin' if admin else 'pull',False)
+            except HTTPError as exc:
+                if exc.code in (403,404):
+                    return False
+                raise
+        if path=='/api/home':
+            repos=[]
+            for row in db.execute('select * from repos order by name'):
+                repo=row['name']
+                if allowed(repo):
+                    reports=[dict(r) for r in db.execute('select id,num,title,created,head from reports where repo=? order by created desc limit 50',(repo,))]
+                    actions=[dict(r) for r in db.execute('select kind,count(*) as count from events where repo=? group by kind',(repo,))]
+                    audit=[dict(r) for r in db.execute('select actor,kind,target,at from events where repo=? order by id desc limit 20',(repo,))]
+                    jobs=[dict(r) for r in db.execute('select num,state,error from jobs where repo=? order by id desc limit 10',(repo,))]
+                    from metrics import metrics
+                    repos.append(dict(metrics=metrics(db,repo),name=repo,config=json.loads(row['config']),reports=reports,actions=actions,audit=audit,jobs=jobs))
+            return output(dict(actor=actor,repos=repos,install=None if DEMO else 'https://github.com/apps/'+os.environ['GITHUB_APP_SLUG']+'/installations/new'))
+        if path=='/api/config' and self.command=='POST':
+            req=json.loads(body)
+            repo=req['repo']
+            if not db.execute('select 1 from repos where name=?',(repo,)).fetchone() or not allowed(repo,True):
+                raise PermissionError()
+            cfg=req['config']
+            if not isinstance(cfg,dict) or set(cfg)-{'ignore','services','branches','exclude_edges','service_hosts','risk_gate'} or not {'ignore','services','branches'}.issubset(cfg) or not isinstance(cfg.get('service_hosts',{}),dict) or not all(isinstance(v,str) for v in cfg.get('service_hosts',{}).values()) or not isinstance(cfg.get('exclude_edges',[]),list) or not all(isinstance(pair,list) and len(pair)==2 and all(isinstance(p,str) for p in pair) for pair in cfg.get('exclude_edges',[])) or not all(isinstance(cfg[k],list) and all(isinstance(v,str) and 0<len(v)<300 for v in cfg[k]) for k in ('branches','ignore')) or not cfg['branches'] or not isinstance(cfg['services'],dict) or not all(isinstance(v,str) for v in cfg['services'].values()):
+                raise ValueError()
+            from risk_gate import policy
+            policy(cfg.get('risk_gate'))
+            db.execute('update repos set config=? where name=?',(json.dumps(cfg),repo))
+            event(db,repo,None,actor,'settings saved')
+            db.commit()
+            return output({'saved':True})
+        if path.startswith('/api/report/'):
+            rid=int(path.rsplit('/',1)[1])
+            row=db.execute('select r.* from reports r join repos on name=r.repo where r.id=?',(rid,)).fetchone()
+            if not row or not allowed(row['repo']):
+                raise PermissionError()
+            data=json.loads(row['data'])
+            if self.command=='POST':
+                req=json.loads(body)
+                kind,target=req['kind'],req.get('target','')
+                if kind in ('suggest correction','apply correction'):
+                    pair=req.get('edge')
+                    if not isinstance(pair,list) or len(pair)!=2 or not all(isinstance(v,str) for v in pair):
+                        raise ValueError()
+                    evidence=data.get('impact_edges',[])+data.get('base_edges',[])
+                    if not any((e[0],e[3])==tuple(pair) for e in evidence):
+                        raise ValueError()
+                    if kind=='apply correction' and not allowed(row['repo'],True):
+                        raise PermissionError()
+                    db.execute('begin immediate')
+                    if kind=='apply correction':
+                        cfg=json.loads(db.execute('select config from repos where name=?',(row['repo'],)).fetchone()[0])
+                        exclusions=cfg.setdefault('exclude_edges',[])
+                        if pair not in exclusions:
+                            exclusions.append(pair)
+                            db.execute('update repos set config=? where name=?',(json.dumps(cfg),row['repo']))
+                    target=json.dumps(pair)
+                    if not db.execute('select 1 from events where report=? and actor=? and kind=? and target=?',(rid,actor,kind,target)).fetchone():
+                        event(db,row['repo'],rid,actor,kind,target)
+                    db.commit()
+                    return output({'saved':True})
+                if kind in ('useful','dismissed','finding opened','false positive','verified risk'):
+                    if kind in ('false positive','verified risk') and not any(f['id']==target and f['rule'] in ('Public interface','Call compatibility','Route contract') for f in data['findings']):
+                        raise ValueError()
+                    if target not in {f['id'] for f in data['findings']}:
+                        raise ValueError()
+                elif kind=='test run':
+                    if target not in data['tests']:
+                        raise ValueError()
+                elif kind not in ('opened','regression reported') or target:
+                    raise ValueError()
+                event(db,row['repo'],rid,actor,kind,target)
+                db.commit()
+                return output({'saved':True})
+            feedback={r['target']:r['kind'] for r in db.execute("select target,kind from events where report=? and actor=? and kind in ('useful','dismissed','test run') order by id",(rid,actor))}
+            verdicts={r['target']:r['kind'] for r in db.execute("select target,kind from events where report=? and actor=? and kind in ('false positive','verified risk') order by id",(rid,actor))}
+            proposals=[json.loads(item[0]) for item in db.execute("select distinct target from events where report=? and kind='suggest correction'",(rid,))]
+            cfg=json.loads(db.execute('select config from repos where name=?',(row['repo'],)).fetchone()[0])
+            return output(dict(verdicts=verdicts,can_correct=allowed(row['repo'],True),proposals=proposals,excluded=cfg.get('exclude_edges',[]),report=data,repo=row['repo'],num=row['num'],title=row['title'],feedback=feedback))
+        self.reply(404)
+
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--demo',action='store_true')
+    parser.add_argument('--port',type=int,default=8080)
+    args=parser.parse_args()
+    DEMO=args.demo
+    if DEMO:
+        ROOT=ROOT/'demo'
+    init(ROOT)
+    if DEMO:
+        from demo import seed
+        seed(ROOT)
+    else:
+        for key in ('PUBLIC_URL','GITHUB_APP_SLUG','GITHUB_APP_ID','GITHUB_PRIVATE_KEY','GITHUB_CLIENT_ID','GITHUB_CLIENT_SECRET','WEBHOOK_SECRET'):
+            if not os.environ.get(key):
+                parser.error('Missing '+key)
+        if not os.environ['PUBLIC_URL'].startswith('https://'):
+            parser.error('PUBLIC_URL must use HTTPS')
+        threading.Thread(target=run,args=(ROOT,),daemon=True).start()
+    address='127.0.0.1' if DEMO else os.getenv('BIND_ADDRESS','127.0.0.1')
+    print(f'Listening on http://{address}:{args.port}',flush=True)
+    ThreadingHTTPServer((address,args.port),Handler).serve_forever()

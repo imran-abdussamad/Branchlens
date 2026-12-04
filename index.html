@@ -1,0 +1,88 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BranchLens · PR impact</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5ef;color:#24392f;font:16px/1.5 "DM Sans",system-ui,sans-serif}nav{background:#173d32;color:white;padding:16px max(5vw,22px);display:flex;justify-content:space-between;align-items:center}nav a{color:white;text-decoration:none;font-size:21px;font-weight:700}main{max-width:1060px;margin:40px auto;padding:0 22px 60px}h1{font:clamp(32px,5vw,56px)/1.1 Georgia,serif;max-width:900px;margin:18px 0}h2{font-size:21px;margin:0 0 12px}small{color:#607268}section{border:1px solid #d4dbd3;background:#fff;padding:22px 26px;margin:18px 0;border-radius:12px}a{color:#176443}button,.button{font:inherit;display:inline-block;background:#194e3b;color:white;border:0;border-radius:6px;padding:7px 13px;margin:4px 5px 4px 0;cursor:pointer;text-decoration:none}details{border-top:1px solid #e2e8df;padding:10px 0}summary{cursor:pointer}code,pre,li{overflow-wrap:anywhere}pre{white-space:pre-wrap}textarea{display:block;width:100%;min-height:140px}ul{padding-left:22px}.muted{color:#53675c}.row{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}.signal{border-left:3px solid #cc8f3d;padding-left:12px;margin:14px 0}.stats{display:flex;gap:14px;flex-wrap:wrap}.stats b{display:block;font-size:27px}.stats div{min-width:100px;border-right:1px solid #d4dbd3;padding-right:14px}#status{position:sticky;bottom:12px;background:#173d32;color:white;padding:8px 14px;border-radius:6px;width:fit-content}#status:empty{display:none}input{font:inherit;padding:7px;width:min(100%,350px)}[hidden]{display:none!important}
+.blast-flow{display:flex;align-items:center;gap:12px;overflow:auto;padding:18px 0}.blast-level{min-width:160px;max-width:290px;flex-shrink:0}.blast-node{background:#edf4ec;border:1px solid #bed1c3;border-radius:7px;padding:8px;margin:6px 0;font:14px/1.5 monospace;overflow-wrap:anywhere}select{max-width:100%;padding:6px}</style>
+<nav><a href="/">BranchLens</a><span>PR impact</span></nav><main><article id="app">Loading reviews…</article><div id="status" role="status"></div></main>
+<script>
+const app=document.querySelector('#app'),statusBox=document.querySelector('#status');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function section(name,body){return '<section><h2>'+esc(name)+'</h2>'+body+'</section>'}
+function list(items){return items.length?'<ul>'+items.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'<p class="muted">None identified.</p>'}
+async function api(path,data){const r=await fetch(path,data?{method:'POST',headers:{'Content-Type':'application/json','X-Impact-Request':'review'},body:JSON.stringify(data)}:{});if(r.status===401){app.innerHTML='<h1>Pull request reviews</h1><a class="button" href="/login">Sign in with GitHub</a>';throw Error('Sign in to continue.')}if(!r.ok)throw Error(await r.text()||'Request failed');return r.json()}
+let rid,reportData;
+async function home(){const d=await api('/api/home');app.innerHTML='<small>WORKSPACE</small><h1>Pull request reviews</h1>'+(d.install?'<a class="button" href="'+esc(d.install)+'">Connect a repository</a>':'')+(!d.repos.length?'<p>Install the app on a repository, then open or update a pull request.</p>':'')+d.repos.map((r,i)=>section(r.name,list(r.reports.map(p=>'<a href="/report/'+p.id+'">#'+p.num+' · '+esc(p.title)+'</a>'))+'<details><summary>Repository settings</summary><p>Branch patterns, ignored paths, service boundaries and excluded [caller, dependency] pairs apply to future analyses. Optional risk_gate settings: mode (advisory or enforce), threshold (1–100), block_incomplete (true or false).</p><textarea id="cfg'+i+'" aria-label="Repository configuration">'+esc(JSON.stringify(r.config,null,2))+'</textarea><button data-save="'+i+'">Save settings</button></details><details><summary>Review activity and audit log</summary>'+list(Object.entries(r.metrics).map(([k,v])=>esc(k)+' · '+esc(v)))+list(r.actions.map(a=>esc(a.kind)+' · '+a.count))+list(r.audit.map(a=>esc(new Date(a.at*1000).toLocaleString()+' · '+a.actor+' · '+a.kind+' '+a.target)))+'</details><details><summary>Analysis jobs</summary>'+list(r.jobs.map(j=>'#'+j.num+' · '+esc(j.state)+' '+esc(j.error||'')))+'</details>')).join('');document.querySelectorAll('[data-save]').forEach(b=>b.onclick=async()=>{try{const i=b.dataset.save;await api('/api/config',{repo:d.repos[i].name,config:JSON.parse(document.querySelector('#cfg'+i).value)});statusBox.textContent='Settings saved.'}catch(e){statusBox.textContent=e.message}})}
+async function action(kind,target=''){await api('/api/report/'+rid,{kind,target})}
+function blast(r,link){
+ const roots=Object.keys(r.changes),tests=new Set(r.tests);
+ if(!roots.length)return '<p>No changed files matched this analysis.</p>';
+ return '<label>Changed file <select id="blast-root">'+roots.map(p=>'<option>'+esc(p)+'</option>').join('')+'</select></label><div id="blast-version"><label>Revision <select id="blast-revision"><option value="head">PR head</option><option value="base">Merge base</option></select></label></div><div id="blast-map"></div>';
+}
+function confidence(kind){
+ return ['imports','imports type from','re-exports','loads','requires'].includes(kind)?'Confirmed syntax':'Likely relationship';
+}
+function drawBlast(r,link){
+ const select=document.querySelector('#blast-root');
+ if(!select)return;
+ function draw(){
+ const atBase=document.querySelector("#blast-revision").value==="base";
+ const root=select.value,graph=atBase?r.base_edges:r.impact_edges,seen=new Set([root]),levels=[[root]],connections=[];
+ const outgoing=new Map();
+ for(const [caller,line,kind,target] of graph||[]){
+ if(!outgoing.has(target))outgoing.set(target,[]);
+ outgoing.get(target).push([caller,line,kind]);
+ }
+ for(let depth=0;depth<levels.length;depth++){
+ const next=[];
+ for(const target of levels[depth])for(const [caller,line,kind] of outgoing.get(target)||[]){
+ connections.push([target,caller,line,kind]);
+ if(!seen.has(caller)){seen.add(caller);next.push(caller)}
+ }
+ if(next.length)levels.push(next);
+ }
+ const tests=new Set(atBase?r.base_tests||[]:r.tests);
+ const map=levels.map((paths,i)=>'<div class="blast-level"><strong>'+(!i?'Changed':i===1?'Direct consumers':'Indirect · '+i+' steps')+'</strong>'+paths.map(p=>'<div class="blast-node">'+esc(p)+(tests.has(p)?' · Test':'')+'</div>').join('')+'</div>').join('<span aria-hidden="true">→</span>');
+ const services=Object.entries(atBase?r.base_services||{}:r.services).filter(([_,ps])=>ps.some(p=>seen.has(p))).map(([name])=>name);
+ document.querySelector('#blast-map').innerHTML='<div class="blast-flow">'+map+'</div><p>'+ (seen.size-1)+' reachable consumers · '+[...seen].filter(p=>tests.has(p)).length+' recommended tests'+(services.length?' · '+esc(services.join(', ')):'')+'</p>'+ (connections.length?'<details><summary>Inspect '+connections.length+' connections</summary>'+list(connections.map(([target,caller,line,kind],i)=>{
+ const pair=JSON.stringify([caller,target]);
+ const applied=reportData.excluded.some(p=>JSON.stringify(p)===pair);
+ const suggested=reportData.proposals.some(p=>JSON.stringify(p)===pair);
+ const control=applied?'Excluded from future analyses':suggested&&!reportData.can_correct?'Correction suggested':'<button data-correction="'+i+'">'+(reportData.can_correct?'Exclude from future analyses':'Suggest correction')+'</button>';
+ return link(caller,line,atBase?r.base:r.head)+' '+esc(kind)+' '+esc(target)+' · '+confidence(kind)+' '+(suggested&&reportData.can_correct?'Reviewer flagged this relationship. ':'')+control;
+ }))+'</details>':'')+(r.changes[root].status==='deleted'&&!atBase?'<p>This file was deleted. See historical relationships below for its previous consumers.</p>':'');
+ document.querySelectorAll('[data-correction]').forEach(button=>button.onclick=async()=>{
+   const [target,caller]=connections[Number(button.dataset.correction)],edge=[caller,target];
+   const apply=reportData.can_correct;
+   button.disabled=true;
+   try{
+     await api('/api/report/'+rid,{kind:apply?'apply correction':'suggest correction',edge});
+     (apply?reportData.excluded:reportData.proposals).push(edge);
+     button.replaceWith(apply?'Excluded from future analyses':'Correction suggested');
+     statusBox.textContent=apply?'Correction saved. Future analyses will omit this connection.':'Correction sent for repository admin review.';
+   }catch(e){statusBox.textContent=e.message;button.disabled=false}
+ });
+
+ }
+ select.onchange=()=>{document.querySelector("#blast-revision").value=r.changes[select.value].status==="deleted"?"base":"head";draw()};document.querySelector("#blast-revision").onchange=draw;select.onchange();
+}
+
+async function report(){const d=await api('/api/report/'+rid),r=d.report;reportData=d;
+function link(p,n=1,sha=r.head){const label=esc(p+':'+n);return d.repo==='example/checkout'?'<code>'+label+'</code>':'<a href="https://github.com/'+d.repo.split('/').map(encodeURIComponent).join('/')+'/blob/'+sha+'/'+p.split('/').map(encodeURIComponent).join('/')+'#L'+Number(n)+'">'+label+'</a>'}
+function chains(rows,sha){return Object.entries(rows).map(([p,chain])=>'<details class="component" data-path="'+esc(p)+'"><summary>'+esc(p)+'</summary>'+list(chain.map(([src,line,k,t])=>link(src,line,sha)+' '+esc(k)+' · '+confidence(k)+' <code>'+esc(t)+'</code>'))+'</details>').join('')||'<p>No reachable consumer found.</p>'}
+function btn(kind,target,label){return '<button data-kind="'+esc(kind)+'" data-target="'+esc(target)+'">'+esc(label)+'</button>'}
+function tier(f){return f.confidence==='Evidence'?'Evidence':'Heuristic'}
+function grouped(rows,render){const visible=rows.filter(f=>f.rule!=='Sensitive path');const evidence=visible.filter(f=>tier(f)==='Evidence'),heuristic=visible.filter(f=>tier(f)==='Heuristic');return '<h3>Evidence ('+evidence.length+')</h3><p>Observed static changes; runtime breakage is not guaranteed.</p>'+ (evidence.map(render).join('')||'<p>No evidence findings.</p>')+'<details><summary>Heuristic ('+heuristic.length+')</summary><p>Potential risks requiring verification.</p>'+heuristic.map(render).join('')+'</details>'}
+app.innerHTML='<a href="/">All reviews</a><p>'+esc(d.repo)+' / #'+d.num+'</p><h1>'+esc(d.title)+'</h1><p>'+esc(r.summary)+'</p><div class="stats">'+[[Object.keys(r.changes).length,'Changed files'],[Object.keys(r.downstream).length,'Downstream files'],[r.findings.length,'Review signals'],[r.tests.length,'Suggested tests']].map(([n,l])=>'<div><b>'+n+'</b>'+l+'</div>').join('')+'</div>'+
+(r.risk_gate?section('PR risk gate','<h2>'+esc(r.risk_gate.score)+'/100 · '+esc(r.risk_gate.level)+'</h2><p>'+esc(r.risk_gate.recommendation)+' · '+esc(r.risk_gate.policy.mode)+' · threshold '+esc(r.risk_gate.policy.threshold)+'</p>'+(r.risk_gate.incomplete?'<p>Incomplete static coverage — manual review required.</p>':'')+grouped(r.risk_gate.reasons,x=>'<p>'+esc('+'+x.points+' '+x.rule+' — '+x.message)+' '+(x.path?link(x.path,x.line,x.revision):'')+'</p>')):'')+section('Blast radius',r.impact_edges?blast(r,link):'<p>This saved analysis includes downstream evidence below. A fresh analysis adds the interactive map.</p>')+(r.triage?.source==='model'?section('Ranked review priorities',list(r.triage.ranking.map(t=>esc(t.explanation)+' '+t.citations.map(c=>link(c.path,c.line,c.revision)).join(' ')))):'')+section('Review signals',grouped(r.findings,f=>'<details '+(tier(f)==='Evidence'?'open ':'')+'class="signal" data-finding="'+f.id+'"><summary>'+esc(f.rule)+' · '+esc(f.path)+' · '+esc(tier(f))+'</summary><p>'+esc(f.message)+'</p>'+link(f.path,f.line,f.revision)+'<div>'+btn('useful',f.id,'Useful')+btn('dismissed',f.id,'Dismiss')+'<span data-result="'+f.id+'">'+esc(d.feedback[f.id]||'')+'</span></div>'+(['Public interface','Call compatibility','Route contract'].includes(f.rule)?'<div>'+btn('verified risk',f.id,'Confirm risk')+btn('false positive',f.id,'Mark false positive')+'<span>'+esc(d.verdicts?.[f.id]||'')+'</span></div>':'')+'</details>'))+
+(r.questions?.length?section('Questions for the author',list(r.questions.map(q=>esc(q.text)+' '+link(q.path,q.line,q.revision)))):'')+section('Tests by changed symbol',r.test_coverage?list(r.test_coverage.map(row=>esc(row.path)+' · '+esc(row.symbol)+': '+(row.tests.length?row.tests.map(t=>link(t.path,t.line,r.head)+(t.changed?' (changed)':'')+' '+btn('test run',t.path,'Mark as run')).join(' · '):'No test references '+esc(row.symbol)+' in indexed static calls.'))):list(r.tests.map(p=>link(p))))+
+section('Changed files',list(Object.entries(r.changes).map(([p,c])=>esc(c.status)+' · '+link(p,Math.max(1,c.ranges[0]?.[c.status==='deleted'?0:2]||1),c.status==='deleted'?r.base:r.head)+' '+esc(c.ranges.map(h=>'−'+h[0]+','+h[1]+' +'+h[2]+','+h[3]).join(' ')))))+
+section('Downstream evidence','<input id="search" aria-label="Filter downstream files" placeholder="Filter by path">'+chains(r.downstream,r.head))+
+section('Changed functions and classes',list(Object.entries(r.symbols||{}).map(([p,names])=>esc(p)+' · '+esc(names.join(', ')))))+section('Historical relationships',chains(r.historical,r.base))+section('Affected services',list(Object.entries(r.services).filter(e=>e[1].length).map(([s,ps])=>esc(s)+' · '+esc(ps.join(', ')))))+
+section('Routes and literal HTTP references',list(r.references.map(([p,k,name,v,n])=>link(p,n)+' · '+esc(name+' '+v))))+
+(r.unresolved?.length?section('Dependencies needing review',list(r.unresolved.map(([p,n,why])=>link(p,n)+' · '+esc(why)))):'')+section('Analysis details','<p>Import edges are confirmed syntax. Symbol and path matches are static candidates. Runtime dispatch, dynamic imports and test coverage require reviewer judgment.</p><details><summary>Commits ('+r.commits.length+')</summary>'+list(r.commits.map(esc))+'</details>'+ (r.skipped.length?'<p>Skipped files</p>'+list(r.skipped.map(esc)):'')+btn('regression reported','','Record a regression'));
+drawBlast(r,link);
+document.querySelector('#search').oninput=e=>document.querySelectorAll('.component').forEach(el=>el.hidden=!el.dataset.path.toLowerCase().includes(e.target.value.toLowerCase()));
+document.querySelectorAll('[data-kind]').forEach(b=>b.onclick=async()=>{try{await action(b.dataset.kind,b.dataset.target);const span=b.parentNode.querySelector('span');if(span)span.textContent=b.dataset.kind;statusBox.textContent='Recorded: '+b.dataset.kind}catch(e){statusBox.textContent=e.message}});
+document.querySelectorAll('[data-finding]').forEach(el=>el.ontoggle=()=>{if(el.open)action('finding opened',el.dataset.finding).catch(e=>statusBox.textContent=e.message)});
+await action('opened')}
+(async()=>{try{if(location.pathname.startsWith('/report/')){rid=Number(location.pathname.split('/').pop());await report()}else await home()}catch(e){statusBox.textContent=e.message}})()
+</script></html>

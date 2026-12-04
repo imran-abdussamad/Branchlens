@@ -1,0 +1,14 @@
+# Include from a trusted BranchLens checkout/image; do not expose tokens to untrusted MR jobs.
+branchlens-impact:
+  image: python:3.12-bookworm
+  variables:
+    GIT_DEPTH: "0"
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+  script:
+    - apt-get update && apt-get install -y nodejs git
+    - pip install -r "$BRANCHLENS_HOME/requirements.txt"
+    - python "$BRANCHLENS_HOME/gitlab.py" --repo "$CI_PROJECT_DIR" > branchlens-report.json
+  artifacts:
+    when: always
+    paths: [branchlens-report.json]

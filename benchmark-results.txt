@@ -1,0 +1,7 @@
+type narrowing 1 expected 1
+unchanged 0 expected 0
+widening 0 expected 0
+preexisting error 0 expected 0
+alias 1 expected 1
+shadow 0 expected 0
+{"tp": 2, "fp": 0, "fn": 0, "precision": 1.0, "recall": 1.0}
