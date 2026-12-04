@@ -13,11 +13,9 @@ class PreviewHandler(server.Handler):
     def do_POST(self):
         self.reply(403, b"Sample reports are read-only.")
 
-    def reply(self, status, body=b"", mime="text/plain", headers=()):
-        if mime.startswith("text/html"):
-            body = body.replace(b"<main", b"<p style='text-align:center'>Read-only preview with sample pull requests</p><main", 1)
-            body = body.replace(b"await action('opened')", b"")
-        super().reply(status, body, mime, headers)
+    def end_headers(self):
+        self.send_header("X-BranchLens-Preview", "read-only")
+        super().end_headers()
 
 
 if __name__ == "__main__":

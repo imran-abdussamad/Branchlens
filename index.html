@@ -8,10 +8,26 @@ const app=document.querySelector('#app'),statusBox=document.querySelector('#stat
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function section(name,body){return '<section><h2>'+esc(name)+'</h2>'+body+'</section>'}
 function list(items){return items.length?'<ul>'+items.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'<p class="muted">None identified.</p>'}
-async function api(path,data){const r=await fetch(path,data?{method:'POST',headers:{'Content-Type':'application/json','X-Impact-Request':'review'},body:JSON.stringify(data)}:{});if(r.status===401){app.innerHTML='<h1>Pull request reviews</h1><a class="button" href="/login">Sign in with GitHub</a>';throw Error('Sign in to continue.')}if(!r.ok)throw Error(await r.text()||'Request failed');return r.json()}
+let readOnlyPreview = false;
+async function api(path,data){const r=await fetch(path,data?{method:'POST',headers:{'Content-Type':'application/json','X-Impact-Request':'review'},body:JSON.stringify(data)}:{});readOnlyPreview = r.headers.get('X-BranchLens-Preview') === 'read-only';
+if(readOnlyPreview) document.querySelector('nav span').textContent='Read-only demo';
+if(r.status===401){app.innerHTML='<h1>Pull request reviews</h1><a class="button" href="/login">Sign in with GitHub</a>';throw Error('Sign in to continue.')}if(!r.ok)throw Error(await r.text()||'Request failed');return r.json()}
 let rid,reportData;
-async function home(){const d=await api('/api/home');app.innerHTML='<small>WORKSPACE</small><h1>Pull request reviews</h1>'+(d.install?'<a class="button" href="'+esc(d.install)+'">Connect a repository</a>':'')+(!d.repos.length?'<p>Install the app on a repository, then open or update a pull request.</p>':'')+d.repos.map((r,i)=>section(r.name,list(r.reports.map(p=>'<a href="/report/'+p.id+'">#'+p.num+' · '+esc(p.title)+'</a>'))+'<details><summary>Repository settings</summary><p>Branch patterns, ignored paths, service boundaries and excluded [caller, dependency] pairs apply to future analyses. Optional risk_gate settings: mode (advisory or enforce), threshold (1–100), block_incomplete (true or false).</p><textarea id="cfg'+i+'" aria-label="Repository configuration">'+esc(JSON.stringify(r.config,null,2))+'</textarea><button data-save="'+i+'">Save settings</button></details><details><summary>Review activity and audit log</summary>'+list(Object.entries(r.metrics).map(([k,v])=>esc(k)+' · '+esc(v)))+list(r.actions.map(a=>esc(a.kind)+' · '+a.count))+list(r.audit.map(a=>esc(new Date(a.at*1000).toLocaleString()+' · '+a.actor+' · '+a.kind+' '+a.target)))+'</details><details><summary>Analysis jobs</summary>'+list(r.jobs.map(j=>'#'+j.num+' · '+esc(j.state)+' '+esc(j.error||'')))+'</details>')).join('');document.querySelectorAll('[data-save]').forEach(b=>b.onclick=async()=>{try{const i=b.dataset.save;await api('/api/config',{repo:d.repos[i].name,config:JSON.parse(document.querySelector('#cfg'+i).value)});statusBox.textContent='Settings saved.'}catch(e){statusBox.textContent=e.message}})}
-async function action(kind,target=''){await api('/api/report/'+rid,{kind,target})}
+function previewHome(repos){
+  const reports = repos.flatMap(repo => repo.reports);
+  const featured = reports.find(report => report.num === 19);
+  const others = reports.filter(report => report !== featured);
+  const featuredCard = featured ? section('Find the broken TypeScript call',
+    '<p>A pricing function now requires a currency. See the caller that still passes one argument and the compiler message that identifies it.</p>'+
+    '<a class="button" href="/report/'+Number(featured.id)+'">Open the TypeScript example</a>') : '';
+  return '<h1>Sample pull request reviews</h1>'+featuredCard+
+    (others.length ? section('More sample reviews',list(others.map(report =>
+      '<a href="/report/'+Number(report.id)+'">#'+Number(report.num)+' · '+esc(report.title)+'</a>'))) : '');
+}
+async function home(){const d=await api('/api/home');
+if(readOnlyPreview){app.innerHTML=previewHome(d.repos);return}
+app.innerHTML='<small>WORKSPACE</small><h1>Pull request reviews</h1>'+(d.install?'<a class="button" href="'+esc(d.install)+'">Connect a repository</a>':'')+(!d.repos.length?'<p>Install the app on a repository, then open or update a pull request.</p>':'')+d.repos.map((r,i)=>section(r.name,list(r.reports.map(p=>'<a href="/report/'+p.id+'">#'+p.num+' · '+esc(p.title)+'</a>'))+'<details><summary>Repository settings</summary><p>Branch patterns, ignored paths, service boundaries and excluded [caller, dependency] pairs apply to future analyses. Optional risk_gate settings: mode (advisory or enforce), threshold (1–100), block_incomplete (true or false).</p><textarea id="cfg'+i+'" aria-label="Repository configuration">'+esc(JSON.stringify(r.config,null,2))+'</textarea><button data-save="'+i+'">Save settings</button></details><details><summary>Review activity and audit log</summary>'+list(Object.entries(r.metrics).map(([k,v])=>esc(k)+' · '+esc(v)))+list(r.actions.map(a=>esc(a.kind)+' · '+a.count))+list(r.audit.map(a=>esc(new Date(a.at*1000).toLocaleString()+' · '+a.actor+' · '+a.kind+' '+a.target)))+'</details><details><summary>Analysis jobs</summary>'+list(r.jobs.map(j=>'#'+j.num+' · '+esc(j.state)+' '+esc(j.error||'')))+'</details>')).join('');document.querySelectorAll('[data-save]').forEach(b=>b.onclick=async()=>{try{const i=b.dataset.save;await api('/api/config',{repo:d.repos[i].name,config:JSON.parse(document.querySelector('#cfg'+i).value)});statusBox.textContent='Settings saved.'}catch(e){statusBox.textContent=e.message}})}
+async function action(kind,target=''){if(readOnlyPreview)return;await api('/api/report/'+rid,{kind,target})}
 function blast(r,link){
  const roots=Object.keys(r.changes),tests=new Set(r.tests);
  if(!roots.length)return '<p>No changed files matched this analysis.</p>';
@@ -46,7 +62,7 @@ function drawBlast(r,link){
  const pair=JSON.stringify([caller,target]);
  const applied=reportData.excluded.some(p=>JSON.stringify(p)===pair);
  const suggested=reportData.proposals.some(p=>JSON.stringify(p)===pair);
- const control=applied?'Excluded from future analyses':suggested&&!reportData.can_correct?'Correction suggested':'<button data-correction="'+i+'">'+(reportData.can_correct?'Exclude from future analyses':'Suggest correction')+'</button>';
+ const control=readOnlyPreview?'':applied?'Excluded from future analyses':suggested&&!reportData.can_correct?'Correction suggested':'<button data-correction="'+i+'">'+(reportData.can_correct?'Exclude from future analyses':'Suggest correction')+'</button>';
  return link(caller,line,atBase?r.base:r.head)+' '+esc(kind)+' '+esc(target)+' · '+confidence(kind)+' '+(suggested&&reportData.can_correct?'Reviewer flagged this relationship. ':'')+control;
  }))+'</details>':'')+(r.changes[root].status==='deleted'&&!atBase?'<p>This file was deleted. See historical relationships below for its previous consumers.</p>':'');
  document.querySelectorAll('[data-correction]').forEach(button=>button.onclick=async()=>{
@@ -68,7 +84,7 @@ function drawBlast(r,link){
 async function report(){const d=await api('/api/report/'+rid),r=d.report;reportData=d;
 function link(p,n=1,sha=r.head){const label=esc(p+':'+n);return d.repo==='example/checkout'?'<code>'+label+'</code>':'<a href="https://github.com/'+d.repo.split('/').map(encodeURIComponent).join('/')+'/blob/'+sha+'/'+p.split('/').map(encodeURIComponent).join('/')+'#L'+Number(n)+'">'+label+'</a>'}
 function chains(rows,sha){return Object.entries(rows).map(([p,chain])=>'<details class="component" data-path="'+esc(p)+'"><summary>'+esc(p)+'</summary>'+list(chain.map(([src,line,k,t])=>link(src,line,sha)+' '+esc(k)+' · '+confidence(k)+' <code>'+esc(t)+'</code>'))+'</details>').join('')||'<p>No reachable consumer found.</p>'}
-function btn(kind,target,label){return '<button data-kind="'+esc(kind)+'" data-target="'+esc(target)+'">'+esc(label)+'</button>'}
+function btn(kind,target,label){if(readOnlyPreview)return '';return '<button data-kind="'+esc(kind)+'" data-target="'+esc(target)+'">'+esc(label)+'</button>'}
 function tier(f){return f.confidence==='Evidence'?'Evidence':'Heuristic'}
 function grouped(rows,render){const visible=rows.filter(f=>f.rule!=='Sensitive path');const evidence=visible.filter(f=>tier(f)==='Evidence'),heuristic=visible.filter(f=>tier(f)==='Heuristic');return '<h3>Evidence ('+evidence.length+')</h3><p>Observed static changes; runtime breakage is not guaranteed.</p>'+ (evidence.map(render).join('')||'<p>No evidence findings.</p>')+'<details><summary>Heuristic ('+heuristic.length+')</summary><p>Potential risks requiring verification.</p>'+heuristic.map(render).join('')+'</details>'}
 function callerReview(review){
