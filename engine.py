@@ -6,6 +6,8 @@ import hashlib
 import json
 from pathlib import PurePosixPath as Path
 import re
+import subprocess
+from symbol_core import analyze_core
 from review import git
 import frontend
 import go_support
@@ -319,4 +321,13 @@ def analyze(repo, base, head, config, db):
     report=enrich(report)
     from risk_gate import evaluate
     report['risk_gate']=evaluate(report,config)
+    if any(path.endswith(('.ts', '.tsx', '.mts', '.cts')) for path in paths):
+        try:
+            core = analyze_core(repo, base, head)
+            report['caller_review'] = {
+                'findings': [f for f in core['findings'] if f['rule'] == 'Call compatibility'],
+                'gaps': core['analysis_gaps'],
+            }
+        except (OSError, subprocess.SubprocessError, ValueError):
+            report['caller_review'] = {'findings': [], 'gaps': ['TypeScript analysis did not complete.']}
     return report
