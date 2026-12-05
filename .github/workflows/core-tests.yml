@@ -18,4 +18,5 @@ jobs:
           node-version: '22'
       - run: python -m pip install -r requirements.txt
       - run: python -m unittest -v test_callsite_matching test_core_projects test_core_cli
+      - run: node --test core/compare.test.cjs
       - run: python benchmark_core.py
