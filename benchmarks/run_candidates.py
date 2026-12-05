@@ -21,6 +21,7 @@ def command(args, timeout=90, **kwargs):
 def run(case):
     start = time.monotonic()
     result = dict(case, report=None, execution="failed")
+    stage = "validation"
     try:
         repo, base, head = (case[k] for k in ("repo", "base", "head"))
         if repo not in ALLOWED or not all(re.fullmatch("[0-9a-f]{40}", s) for s in (base, head)):
@@ -30,22 +31,28 @@ def run(case):
             def git(*args):
                 return command(["git", "-C", directory, *args])
             git("remote", "add", "origin", "https://github.com/" + repo + ".git")
+            stage = "fetch"
             git("fetch", "--no-tags", "--depth=1", "origin", base, head)
             # Exact snapshot comparison, not a claim about historical merge-base ancestry.
+            stage = "revision verification"
             for sha in (base, head):
                 if git("rev-parse", sha + "^{commit}") != sha:
                     raise ValueError("Revision mismatch")
             env = os.environ.copy()
             env.pop("BRANCHLENS_DEPENDENCY_ROOT", None)
             env["NODE_OPTIONS"] = "--max-old-space-size=1024"
+            stage = "analysis"
             raw = command([sys.executable, str(ROOT / "branchlens.py"), "--repo", directory,
                            "preflight", "--base", base, "--head", head],
                           timeout=150, env=env)
+            stage = "report validation"
             report = json.loads(raw)
             if (report["base"], report["head"]) != (base, head):
                 raise ValueError("Report revision mismatch")
             result.update(report=report, execution="completed")
     except (subprocess.SubprocessError, OSError, ValueError, KeyError) as exc:
+        result["failure_stage"] = stage
+        result["error_type"] = type(exc).__name__
         result["error"] = str(exc)[:1000]
         if isinstance(exc, subprocess.CalledProcessError):
             result["stderr"] = (exc.stderr or "")[-2000:]
@@ -67,7 +74,7 @@ def main():
         result = run(case)
         results.append(result)
         args.output.write_text(json.dumps(results, indent=2) + "\n")
-        print(case["id"], result["execution"], result["elapsed_seconds"], flush=True)
+        print(case["id"], result["execution"], result["elapsed_seconds"],\n              result.get("failure_stage", ""), result.get("error_type", ""), flush=True)
     print("Exploratory runs only; no accuracy claim.")
 
 
