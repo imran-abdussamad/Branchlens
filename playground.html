@@ -11,7 +11,7 @@
   return currency + " " + amount;
 }</textarea></label></section>
 <section><label>Unchanged caller · caller.ts<textarea id="caller" required maxlength="6000">import { formatPrice } from "./api";
-formatPrice(10);</textarea></label><small>Try adding a currency argument to the caller. This edits the caller in both snapshots, not only the head.</small></section>
+formatPrice(10);</textarea></label><small>Try making currency optional in the updated function (currency?: string). Caller edits apply to both snapshots, so a caller must be valid before the change to demonstrate a new incompatibility.</small></section>
 <button id="run">Run analysis</button></form>
 <p id="status" role="status"></p><section id="results" hidden><h2>Compiler-backed report</h2><pre id="output"></pre></section>
 <p>Two virtual files only. No code execution, external dependencies or repository access. A clean report does not prove runtime safety. Do not submit confidential code.</p></main>
