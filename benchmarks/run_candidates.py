@@ -65,10 +65,16 @@ def main():
     parser.add_argument("--manifest", type=Path, default=ROOT / "benchmarks/candidates.json")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--limit", type=int, default=20)
+    parser.add_argument("--case-id", action="append", default=[])
     args = parser.parse_args()
     if not 1 <= args.limit <= 20:
         parser.error("limit must be 1–20")
     cases = json.loads(args.manifest.read_text())
+    if args.case_id:
+        selected = set(args.case_id)
+        cases = [case for case in cases if case["id"] in selected]
+        if {case["id"] for case in cases} != selected:
+            parser.error("unknown case ID")
     results = []
     for case in cases[:args.limit]:
         result = run(case)
