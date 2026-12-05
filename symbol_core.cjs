@@ -29,7 +29,15 @@ const a=index(input.base),b=index(input.head),changed=new Set(input.changed), fi
 const isTest=f=>!/(^|\/)(fixtures?|__fixtures__|mocks?|__mocks__|snapshots?|__snapshots__)(\/|$)/i.test(f)&&/(\.(test|spec)\.[cm]?tsx?$|(^|\/)(__tests__|tests?)\/)/i.test(f);
 for(const [key,s] of b.symbols){if(a.symbols.get(key)?.text===s.text||isTest(s.path))continue;
  const old=a.calls.filter(c=>c.key===key); const current=b.calls.filter(c=>c.key===key);
- for(const c of current){if(!c.errors.length||!old.some(o=>o.path===c.path&&!o.errors.length&&(o.text===c.text||old.filter(x=>x.path===c.path).length===1&&current.filter(x=>x.path===c.path).length===1))||old.some(o=>o.path===c.path&&o.errors.length))continue;findings.push({rule:'Call compatibility',confidence:'Evidence',path:c.path,line:c.line,revision:input.head_sha,symbol:s.symbol,before:a.symbols.get(key)?.type,after:s.type,call:c.text,message:c.errors[0].message,code:c.errors[0].code,declaration:{path:s.path,line:s.line}});}
+ for(const c of current){// Only match unique, unchanged call expressions within the same file.
+ const previousMatches=old.filter(o=>o.path===c.path&&o.text===c.text);
+ const currentMatches=current.filter(o=>o.path===c.path&&o.text===c.text);
+ if(!c.errors.length)continue;
+ if(previousMatches.length!==1||currentMatches.length!==1){
+   b.gaps.push(c.path+':'+c.line+': ambiguous or changed call expression for '+s.symbol);
+   continue;
+ }
+ if(previousMatches[0].errors.length)continue;findings.push({rule:'Call compatibility',confidence:'Evidence',path:c.path,line:c.line,revision:input.head_sha,symbol:s.symbol,before:a.symbols.get(key)?.type,after:s.type,call:c.text,message:c.errors[0].message,code:c.errors[0].code,declaration:{path:s.path,line:s.line}});}
  const refs=[...new Map(current.filter(c=>isTest(c.path)).sort((x,y)=>Number(changed.has(y.path))-Number(changed.has(x.path))||x.path.localeCompare(y.path)||x.line-y.line).map(c=>[c.path,{path:c.path,line:c.line,changed:changed.has(c.path)}])).values()].slice(0,3);
  test_coverage.push({path:s.path,symbol:s.symbol,status:refs.length?'referenced':'no_reference',tests:refs});
 }
