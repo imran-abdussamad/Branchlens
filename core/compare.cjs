@@ -3,9 +3,19 @@
 // Compare compiler indexes; no filesystem or compiler dependency.
 function compare(a, b, input) {
 const changed=new Set(input.changed), findings=[],test_coverage=[], matchingGaps=[];
+function group(rows, key) {
+ const result=new Map();
+ for(const row of rows){const k=key(row);if(!result.has(k))result.set(k,[]);result.get(k).push(row);}
+ return result;
+}
+const oldCalls=group(a.calls,c=>c.key), newCalls=group(b.calls,c=>c.key);
+const oldRefs=group(a.references,r=>r.key);
+const refTokens=group(a.references,r=>JSON.stringify([r.path,r.text]));
+const newBroken=group(b.broken,d=>JSON.stringify([d.path,d.token]));
+const oldBroken=new Set(a.broken.map(d=>JSON.stringify([d.path,d.token,d.code])));
 const isTest=f=>!/(^|\/)(fixtures?|__fixtures__|mocks?|__mocks__|snapshots?|__snapshots__)(\/|$)/i.test(f)&&/(\.(test|spec)\.[cm]?tsx?$|(^|\/)(__tests__|tests?)\/)/i.test(f);
 for(const [key,s] of b.symbols){if(a.symbols.get(key)?.text===s.text||isTest(s.path))continue;
- const old=a.calls.filter(c=>c.key===key); const current=b.calls.filter(c=>c.key===key);
+ const old=(oldCalls.get(key)||[]); const current=(newCalls.get(key)||[]);
  for(const c of current){// Only match unique, unchanged call expressions within the same file.
  const previousMatches=old.filter(o=>o.path===c.path&&o.text===c.text);
  const currentMatches=current.filter(o=>o.path===c.path&&o.text===c.text);
@@ -19,11 +29,11 @@ for(const [key,s] of b.symbols){if(a.symbols.get(key)?.text===s.text||isTest(s.p
  test_coverage.push({path:s.path,symbol:s.symbol,status:refs.length?'referenced':'no_reference',tests:refs});
 }
 for(const [key,s] of a.symbols){if(b.symbols.has(key)||isTest(s.path))continue;
- const old=a.calls.filter(c=>c.key===key);
+ const old=(oldCalls.get(key)||[]);
  const candidates=[...b.symbols.entries()].filter(([k,t])=>!a.symbols.has(k)&&t.text.replace(t.symbol,'$NAME')===s.text.replace(s.symbol,'$NAME'));
  const rename=candidates.length===1?candidates[0][1].symbol:null;
- for(const c of a.references.filter(r=>r.key===key)){const lines=(input.base[c.path]||'').split(/\r?\n/); const source=lines[c.line-1]?.trim();
- for(const d of b.broken.filter(d=>d.path===c.path&&c.text===d.token&& (d.source===source || a.references.filter(r=>r.path===c.path&&r.text===c.text).every(r=>r.key===key))&&d.token&& !a.broken.some(o=>o.path===d.path&&o.token===d.token&&o.code===d.code))){findings.push({rule:'Removed symbol reference',confidence:'Evidence',path:d.path,line:d.line,revision:input.head_sha,symbol:s.symbol,message:d.message,code:d.code,declaration:{path:s.path,line:s.line,revision:input.base_sha},...(rename?{possible_replacement:rename}:{})});}}
+ for(const c of (oldRefs.get(key)||[])){const lines=(input.base[c.path]||'').split(/\r?\n/); const source=lines[c.line-1]?.trim();
+ for(const d of (newBroken.get(JSON.stringify([c.path,c.text]))||[]).filter(d=> (d.source===source || (refTokens.get(JSON.stringify([c.path,c.text]))||[]).every(r=>r.key===key))&&d.token&& !oldBroken.has(JSON.stringify([d.path,d.token,d.code])))){findings.push({rule:'Removed symbol reference',confidence:'Evidence',path:d.path,line:d.line,revision:input.head_sha,symbol:s.symbol,message:d.message,code:d.code,declaration:{path:s.path,line:s.line,revision:input.base_sha},...(rename?{possible_replacement:rename}:{})});}}
  const refs=[...new Map(old.filter(c=>isTest(c.path)).sort((x,y)=>Number(changed.has(y.path))-Number(changed.has(x.path))).map(c=>[c.path,{path:c.path,line:c.line,changed:changed.has(c.path)}])).values()].slice(0,3);
  test_coverage.push({path:s.path,symbol:s.symbol,status:refs.length?'referenced':'no_reference',tests:refs,revision:input.base_sha});
 }
