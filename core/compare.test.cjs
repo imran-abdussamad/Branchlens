@@ -37,3 +37,16 @@ test('ambiguous matching returns gaps without mutating indexes', () => {
   assert.deepEqual(head, before);
   assert.deepEqual(compare(base, head, input), result);
 });
+
+test('removed reference lookup ignores same token in unrelated file', () => {
+  const base = snapshot('string', []);
+  base.references = [{key, path:'b.ts', line:1, text:'f'}];
+  const head = {symbols:new Map(), calls:[], references:[], gaps:[],
+    broken:[{path:'b.ts', line:1, token:'f', code:2304, source:'f()', message:'Missing f'},
+            {path:'c.ts', line:1, token:'f', code:2304, source:'f()', message:'Missing f'}]};
+  const result = compare(base, head, {...input, base:{'b.ts':'f()'}});
+  assert.equal(result.findings.length, 1);
+  assert.equal(result.findings[0].path, 'b.ts');
+  base.broken = [head.broken[0]];
+  assert.equal(compare(base, head, {...input, base:{'b.ts':'f()'}}).findings.length, 0);
+});
