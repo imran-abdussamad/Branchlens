@@ -2,16 +2,18 @@ import json
 import threading
 import unittest
 from http.client import HTTPConnection
-from http.server import ThreadingHTTPServer
+from unittest.mock import patch
+import subprocess
+import socket
 
-from render_server import PreviewHandler
-from playground import SLOTS, MAX_BODY
+from render_server import PreviewHandler, PreviewServer
+from playground import SLOTS, MAX_BODY, Budget, RateLimited
 
 
 class PlaygroundTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.server = ThreadingHTTPServer(("127.0.0.1", 0), PreviewHandler)
+        cls.server = PreviewServer(("127.0.0.1", 0), PreviewHandler)
         cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
         cls.thread.start()
 
@@ -20,6 +22,11 @@ class PlaygroundTests(unittest.TestCase):
         cls.server.shutdown()
         cls.server.server_close()
         cls.thread.join()
+
+    def setUp(self):
+        budget = patch("playground.BUDGET", Budget())
+        budget.start()
+        self.addCleanup(budget.stop)
 
     def request(self, method, path, body=None, headers=None):
         conn = HTTPConnection("127.0.0.1", self.server.server_port, timeout=25)
@@ -64,3 +71,43 @@ class PlaygroundTests(unittest.TestCase):
             self.assertEqual(self.analyze(dict(before="x", after="x", caller="x"))[0], 429)
         finally:
             SLOTS.release()
+
+    def test_malformed_requests(self):
+        headers = {"Content-Type": "application/json", "X-BranchLens-Request": "playground"}
+        for body in ("{", "[" * 2000 + "]" * 2000):
+            self.assertEqual(self.request("POST", "/api/playground", body, headers)[0], 400)
+        self.assertEqual(self.request("POST", "/api/playground", "{}", 
+                         dict(headers, **{"Transfer-Encoding": "chunked"}))[0], 400)
+
+    def test_budget_refills(self):
+        now = [0]
+        budget = Budget(lambda: now[0])
+        for _ in range(3):
+            budget.take()
+        with self.assertRaises(RateLimited):
+            budget.take()
+        now[0] = 5
+        budget.take()
+        with self.assertRaises(RateLimited):
+            budget.take()
+
+    def test_timeout_releases_slot(self):
+        with patch("playground.subprocess.run", side_effect=subprocess.TimeoutExpired("node", 15)):
+            self.assertEqual(self.analyze(dict(before="x", after="x", caller="x"))[0], 504)
+        self.assertTrue(SLOTS.acquire(blocking=False))
+        SLOTS.release()
+
+    def test_rate_limit_response(self):
+        with patch("playground.BUDGET.take", side_effect=RateLimited()):
+            self.assertEqual(self.analyze(dict(before="x", after="x", caller="x"))[0], 429)
+
+    def test_worker_cap(self):
+        for _ in range(8):
+            self.assertTrue(self.server.slots.acquire(blocking=False))
+        try:
+            with socket.create_connection(self.server.server_address, timeout=2) as conn:
+                conn.settimeout(2)
+                self.assertEqual(conn.recv(1), b"")
+        finally:
+            for _ in range(8):
+                self.server.slots.release()
