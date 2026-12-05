@@ -6,11 +6,11 @@ Status: no independently reviewed cases yet. Do not interpret the synthetic smok
 
 Start with 20 historical PRs across at least three TypeScript repositories, including safe changes and signature changes. Record selection criteria before inspecting BranchLens results. Keep unsupported and failed runs. A merged PR that fixes all callers is a negative control, not automatically a positive case. If creating a declaration-only intermediate revision, label it as a mutation experiment separately.
 
-Candidate discovery sources (not ground truth):
-- https://github.com/date-fns/date-fns/pull/3886 (time-zone support)
-- https://github.com/date-fns/date-fns/pull/3885 (constructFrom fix)
-- https://github.com/date-fns/date-fns/pull/4016 (isValid/toDate)
-- https://github.com/microsoft/TypeScript-wiki/blob/main/Breaking-Changes.md (background taxonomy, not a labelled PR corpus)
+## Initial candidate corpus
+
+[candidates.json](candidates.json) records 20 verified merged PRs across date-fns (7), Zod (7), and TanStack Query (6), selected before running BranchLens. Selection used GitHub searches for merged PRs matching fix or breaking, including documentation-only controls and potential API changes. This is a convenience sample, not a random or representative population. PR base/head SHAs were captured from GitHub metadata; base is the reported PR base, not necessarily the historical merge base. Verify ancestry before scoring and record any corrections. Two earlier date-fns discovery links returned 404 and were not included. PR #4016 was open and excluded from the merged sample.
+
+All records are candidates with null expected labels and reports. Do not treat null as an empty expected set. A reviewer must independently inspect the complete eligible scope and compare compiler diagnostics before seeing BranchLens output. A lack of positive cases requires additional sampling rather than a perfect precision claim.
 
 ## Review before scoring
 
