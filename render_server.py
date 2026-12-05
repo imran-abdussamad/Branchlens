@@ -6,6 +6,8 @@ import playground
 import os
 import sys
 import tempfile
+import threading
+import time
 from pathlib import Path
 from http.server import ThreadingHTTPServer
 
@@ -13,7 +15,50 @@ import server
 from demo import seed
 
 
+class PreviewServer(ThreadingHTTPServer):
+    """Bound worker threads, including clients still sending headers."""
+    daemon_threads = True
+
+    def __init__(self, address, handler):
+        self.slots = threading.BoundedSemaphore(8)
+        super().__init__(address, handler)
+
+    def process_request(self, request, address):
+        if not self.slots.acquire(blocking=False):
+            self.shutdown_request(request)
+            return
+        try:
+            super().process_request(request, address)
+        except BaseException:
+            self.slots.release()
+            raise
+
+    def process_request_thread(self, request, address):
+        try:
+            super().process_request_thread(request, address)
+        finally:
+            self.slots.release()
+
+
 class PreviewHandler(server.Handler):
+    def setup(self):
+        self.request.settimeout(5)
+        super().setup()
+
+    def read_body(self, size):
+        deadline = time.monotonic() + 5
+        chunks = bytearray()
+        while len(chunks) < size:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError()
+            self.connection.settimeout(remaining)
+            chunk = self.rfile.read1(size - len(chunks))
+            if not chunk:
+                raise ValueError("Truncated request")
+            chunks.extend(chunk)
+        return bytes(chunks)
+
     def do_GET(self):
         path = urlparse(self.path).path
         if path == "/playground":
@@ -31,14 +76,19 @@ class PreviewHandler(server.Handler):
         if self.headers.get_content_type() != "application/json":
             return self.reply(415, b"Expected JSON.")
         try:
-            size = int(self.headers.get("Content-Length", "0"))
+            lengths = self.headers.get_all("Content-Length", [])
+            if self.headers.get("Transfer-Encoding") or len(lengths) != 1:
+                return self.reply(400, b"Invalid request framing.")
+            size = int(lengths[0])
             if not 0 < size <= playground.MAX_BODY:
                 return self.reply(413, b"Invalid request size.")
+            payload = json.loads(self.read_body(size))
             self.connection.settimeout(5)
-            payload = json.loads(self.rfile.read(size))
             result = playground.analyze(payload)
-        except (ValueError, UnicodeError):
+        except (ValueError, UnicodeError, RecursionError):
             return self.reply(400, b"Invalid source or JSON.")
+        except playground.RateLimited:
+            return self.reply(429, b"Rate limit reached. Try again shortly.", headers=[("Retry-After", "5")])
         except BlockingIOError:
             return self.reply(429, b"Compiler busy. Try again shortly.")
         except TimeoutError:
@@ -66,4 +116,4 @@ if __name__ == "__main__":
         server.DEMO = True
         server.init(server.ROOT)
         seed(server.ROOT)
-        ThreadingHTTPServer(("0.0.0.0", int(port)), PreviewHandler).serve_forever()
+        PreviewServer(("0.0.0.0", int(port)), PreviewHandler).serve_forever()
