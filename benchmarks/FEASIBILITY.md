@@ -24,3 +24,22 @@ inefficiencies in source code, not yet proven causes of the failed runs.
 Compare completion and elapsed times after regression verification.
 No upstream dependencies are installed; results may be incomplete.
 Independent labels and merge-base verification remain outstanding.
+
+## Optimised experiment (run #4)
+
+https://github.com/imran-abdussamad/Branchlens/actions/runs/47569530033
+
+| Repository | Completed | Failed | Mean elapsed seconds |
+| --- | ---: | ---: | ---: |
+| date-fns | 7 | 0 | 16.1 |
+| Zod | 0 | 7 | 33.2 |
+| TanStack Query | 0 | 6 | 121.0 |
+
+All seven returned reports were marked incomplete. All seven Zod failures
+ended in Node SIGABRT (allocation-related stack frames, consistent with
+heap exhaustion but the fatal message was truncated). All six TanStack
+failures exceeded the internal 120-second compiler timeout. Source:
+downloaded run artifact, stderr and incomplete flags, without inspecting
+finding labels. The completion rate remains 35%; accuracy is unknown.
+Next changes index comparison lookups and deduplicate overlapping compiler
+evidence during collection. These are hypotheses, not verified fixes.
