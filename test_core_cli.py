@@ -71,6 +71,21 @@ class CoreCLITests(unittest.TestCase):
         self.assertEqual(report["findings"], [])
         self.assertEqual(report["base"], report["head"])
 
+    def test_batch_snapshot_preserves_blob_boundaries(self):
+        from symbol_core import snapshot
+        samples = {"empty.ts": b"", "space name.ts": b"// no final newline",
+                   "nested.json": b'{"x":"value"}\n', "unicode.ts": "// café\n".encode()}
+        for name, data in samples.items():
+            (self.repo / name).write_bytes(data)
+        (self.repo / "ignored.txt").write_text("not source")
+        self.git("add", ".")
+        self.git("commit", "-qm", "snapshot fixtures")
+        actual = snapshot(self.repo, "HEAD")
+        for name, data in samples.items():
+            self.assertEqual(actual[name], data.decode())
+        self.assertNotIn("ignored.txt", actual)
+        self.assertNotIn("empty.ts", snapshot(self.repo, self.base))
+
     def test_invalid_revision_fails(self):
         result = subprocess.run(
             [sys.executable, str(CLI), "--repo", str(self.repo),
