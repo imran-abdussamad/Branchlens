@@ -102,12 +102,14 @@ class PlaygroundTests(unittest.TestCase):
             self.assertEqual(self.analyze(dict(before="x", after="x", caller="x"))[0], 429)
 
     def test_worker_cap(self):
-        for _ in range(8):
-            self.assertTrue(self.server.slots.acquire(blocking=False))
+        acquired = 0
         try:
+            for _ in range(8):
+                self.assertTrue(self.server.slots.acquire(timeout=2))
+                acquired += 1
             with socket.create_connection(self.server.server_address, timeout=2) as conn:
                 conn.settimeout(2)
                 self.assertEqual(conn.recv(1), b"")
         finally:
-            for _ in range(8):
+            for _ in range(acquired):
                 self.server.slots.release()
