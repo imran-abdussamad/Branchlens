@@ -74,7 +74,8 @@ def main():
         result = run(case)
         results.append(result)
         args.output.write_text(json.dumps(results, indent=2) + "\n")
-        print(case["id"], result["execution"], result["elapsed_seconds"],\n              result.get("failure_stage", ""), result.get("error_type", ""), flush=True)
+        print(case["id"], result["execution"], result["elapsed_seconds"],
+              result.get("failure_stage", ""), result.get("error_type", ""), flush=True)
     print("Exploratory runs only; no accuracy claim.")
 
 
