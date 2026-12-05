@@ -31,3 +31,18 @@ python benchmarks/evaluate.py manifest.json
 ```
 
 Precision and recall are micro-averaged exact-site metrics, undefined when their denominators are zero. Incomplete reviewed cases still count known missed findings as false negatives; unreviewed or unexecuted cases are counted separately. Report case counts and gaps alongside scores. The release gate is greater than 90% precision on independently labelled real PRs; recall and abstentions must be disclosed. No release claim until the corpus is reviewed.
+
+## Exploratory feasibility run
+
+```sh
+python benchmarks/run_candidates.py --output upstream-results.json
+```
+
+The upstream feasibility workflow saves results as an Actions artifact.
+It fetches pinned Git snapshots without checking out upstream files or running
+upstream package scripts, uses no installed upstream dependencies, bounds
+fetch and analysis time, and records failures as well as completed reports.
+Shallow fetching does not establish merge-base ancestry. These results are
+exploratory, not a blind accuracy evaluation. Reviewers must not consult
+the artifact before freezing their independent labels; anyone who has
+seen results must disclose that and use a fresh held-out sample if needed.
