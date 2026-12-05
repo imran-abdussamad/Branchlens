@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BranchLens · Playground</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5ef;color:#24392f;font:16px/1.5 system-ui,sans-serif}nav{background:#173d32;padding:16px 5%;color:white}nav a{color:white;font-weight:bold}main{max-width:1060px;margin:auto;padding:24px}h1{font:clamp(32px,5vw,56px)/1.1 Georgia,serif}section{background:white;border:1px solid #d4dbd3;border-radius:12px;padding:20px;margin:16px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}label{display:block;font-weight:bold}textarea{display:block;width:100%;min-height:160px;padding:12px;font:14px/1.5 monospace;border:1px solid #8a9c90;border-radius:6px;resize:vertical}button{background:#194e3b;color:white;border:0;border-radius:6px;padding:12px 20px;font:inherit;cursor:pointer}button:disabled{opacity:.6}pre{white-space:pre-wrap;overflow-wrap:anywhere}a{color:#176443}small{display:block;color:#53675c}
+</style></head><body><nav><a href="/">BranchLens</a> · Playground</nav>
+<main><h1>Test a TypeScript change</h1><p>Compare a function before and after a change. The same caller is checked against both revisions using the real compiler-backed engine.</p>
+<form id="form"><section class="grid"><label>Before · api.ts<textarea id="before" required maxlength="6000">export function formatPrice(amount: number) {
+  return String(amount);
+}</textarea></label><label>After · api.ts<textarea id="after" required maxlength="6000">export function formatPrice(amount: number, currency: string) {
+  return currency + " " + amount;
+}</textarea></label></section>
+<section><label>Unchanged caller · caller.ts<textarea id="caller" required maxlength="6000">import { formatPrice } from "./api";
+formatPrice(10);</textarea></label><small>Try adding a currency argument to the caller. This edits the caller in both snapshots, not only the head.</small></section>
+<button id="run">Run analysis</button></form>
+<p id="status" role="status"></p><section id="results" hidden><h2>Compiler-backed report</h2><pre id="output"></pre></section>
+<p>Two virtual files only. No code execution, external dependencies or repository access. A clean report does not prove runtime safety. Do not submit confidential code.</p></main>
+<script>
+const form=document.querySelector('#form'),run=document.querySelector('#run'),statusBox=document.querySelector('#status'),results=document.querySelector('#results'),output=document.querySelector('#output');
+form.addEventListener('submit',async event=>{
+ event.preventDefault();run.disabled=true;results.hidden=true;statusBox.textContent='Analysing both revisions…';
+ try{
+ const payload=Object.fromEntries(['before','after','caller'].map(key=>[key,document.getElementById(key).value]));
+ const response=await fetch('/api/playground',{method:'POST',headers:{'Content-Type':'application/json','X-BranchLens-Request':'playground'},body:JSON.stringify(payload)});
+ if(!response.ok)throw new Error(await response.text());
+ const report=await response.json();
+ statusBox.textContent=report.findings.length+' finding(s) · '+(report.incomplete?'Incomplete analysis':report.decision==='review'?'Review required':'No detected breakage');
+ output.textContent=JSON.stringify(report,null,2);results.hidden=false;
+ }catch(error){statusBox.textContent=error.message;}finally{run.disabled=false;}
+});
+</script></body></html>
