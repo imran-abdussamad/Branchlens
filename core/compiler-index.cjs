@@ -15,7 +15,9 @@ function index(files, dependencies = {}){
  if(!configs.length)projects.push({options:defaults,roots:[...map.keys()].filter(f=>/\.(?:ts|tsx|mts|cts)$/.test(f))});
  for(const {options,roots,references:projectReferences} of projects){
  const host=ts.createCompilerHost(options); const lib=host.getDefaultLibLocation(); const read=host.readFile, exists=host.fileExists;
- Object.assign(host,sys,{useSourceOfProjectReferenceRedirect:()=>true,useCaseSensitiveFileNames:()=>true,readFile:f=>map.get(f)??(f.startsWith(lib+'/lib.')?read(f):undefined),fileExists:f=>map.has(f)||(f.startsWith(lib+'/lib.')&&exists(f)),directoryExists:d=>dirs.has(d)||d===lib,getSourceFile(f,l){const s=this.readFile(f);return s===undefined?undefined:ts.createSourceFile(f,s,l,true);}});
+ // Only direct bundled declaration files may fall back to the real filesystem.
+ const isLib=f=>p.dirname(f)===lib && /^lib\.[a-z0-9.]+\.d\.ts$/.test(p.basename(f));
+ Object.assign(host,sys,{useSourceOfProjectReferenceRedirect:()=>true,useCaseSensitiveFileNames:()=>true,readFile:f=>map.get(f)??(isLib(f)?read(f):undefined),fileExists:f=>map.has(f)||(isLib(f)&&exists(f)),directoryExists:d=>dirs.has(d)||d===lib,getSourceFile(f,l){const s=this.readFile(f);return s===undefined?undefined:ts.createSourceFile(f,s,l,true);}});
  const program=ts.createProgram({rootNames:roots,options,host,projectReferences}), checker=program.getTypeChecker();
  gaps.push(...[...program.getOptionsDiagnostics(),...program.getGlobalDiagnostics()].map(d=>ts.flattenDiagnosticMessageText(d.messageText," ")));
  const loc=n=>({path:n.getSourceFile().fileName.slice(root.length+1),line:n.getSourceFile().getLineAndCharacterOfPosition(n.getStart()).line+1});
