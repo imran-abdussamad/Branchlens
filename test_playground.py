@@ -187,3 +187,15 @@ class PlaygroundTests(unittest.TestCase):
         self.assertIn("--permission", args)
         self.assertTrue(any(a.startswith("--allow-fs-read=") for a in args))
         self.assertFalse(any(a.startswith("--allow-fs-write") or a.startswith("--allow-child-process") for a in args))
+
+    def test_node_permission_denies_external_fixture(self):
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as directory:
+            fixture = Path(directory) / "outside.txt"
+            fixture.write_text("synthetic fixture")
+            result = subprocess.run(
+                ["node", "--permission", "--allow-fs-read=" + str(Path(__file__).resolve().parent),
+                 "-e", "try { require('fs').readFileSync(process.argv[1]); process.exitCode=2; } catch(e) { if(e.code !== 'ERR_ACCESS_DENIED') process.exitCode=3; }",
+                 str(fixture)], capture_output=True, timeout=10)
+            self.assertEqual(result.returncode, 0, result.stderr)
