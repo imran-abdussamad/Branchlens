@@ -65,6 +65,10 @@ class PreviewHandler(server.Handler):
         if path == "/playground":
             return self.reply(200, Path(__file__).with_name("playground.html").read_bytes(),
                               "text/html; charset=utf-8")
+        if path == "/ready":
+            ready = bool(getattr(self.server, "compiler_ready", False))
+            return self.reply(200 if ready else 503,
+                              json.dumps({"ready": ready}).encode(), "application/json")
         if path == "/health":
             return self.reply(200, b'{"status":"ok","mode":"preview"}', "application/json")
         super().do_GET()
@@ -113,6 +117,9 @@ class PreviewHandler(server.Handler):
             return self.reply(408, b"Request timed out.")
         except subprocess.TimeoutExpired:
             return self.reply(504, b"Compiler timed out.")
+        except playground.CompilerProtocolError:
+            logging.getLogger('branchlens.preview').warning('Invalid compiler report')
+            return self.reply(502, b'Invalid compiler response.')
         except (OSError, subprocess.CalledProcessError):
             return self.reply(503, b"Compiler unavailable.")
         return self.reply(200, json.dumps(result).encode(), "application/json")
@@ -135,4 +142,14 @@ if __name__ == "__main__":
         server.DEMO = True
         server.init(server.ROOT)
         seed(server.ROOT)
-        PreviewServer(("0.0.0.0", int(port)), PreviewHandler).serve_forever()
+        # Fail startup if the actual compiler cannot produce the expected report.
+        report = playground.analyze(dict(
+            before="export function f(x: number) { return x; }",
+            after="export function f(x: number, y: number) { return x+y; }",
+            caller="import { f } from './api';\\nf(1);"))
+        if report["incomplete"] or [f["code"] for f in report["findings"]] != [2554]:
+            raise RuntimeError("Compiler startup verification failed")
+        playground.BUDGET = playground.Budget()
+        with PreviewServer(("0.0.0.0", int(port)), PreviewHandler) as httpd:
+            httpd.compiler_ready = True
+            httpd.serve_forever()
