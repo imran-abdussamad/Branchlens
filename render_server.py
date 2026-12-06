@@ -1,5 +1,6 @@
 """Render entry point. Serve sample reports until the GitHub App is configured."""
 import json
+import logging
 import subprocess
 from urllib.parse import urlparse
 import playground
@@ -69,6 +70,23 @@ class PreviewHandler(server.Handler):
         super().do_GET()
 
     def do_POST(self):
+        self.playground_started = time.monotonic() if self.path == '/api/playground' else None
+        self.playground_status = None
+        try:
+            return self.handle_preview_post()
+        finally:
+            if self.playground_started is not None:
+                logging.getLogger('branchlens.preview').info(json.dumps({
+                    'event': 'playground_request',
+                    'status': self.playground_status,
+                    'elapsed_ms': round((time.monotonic() - self.playground_started) * 1000),
+                }))
+
+    def reply(self, status, body=b'', mime='text/plain', headers=()):
+        self.playground_status = status
+        return super().reply(status, body, mime, headers)
+
+    def handle_preview_post(self):
         if self.path != "/api/playground":
             return self.reply(403, b"Sample reports are read-only.")
         if self.headers.get("X-BranchLens-Request") != "playground":
@@ -105,6 +123,7 @@ class PreviewHandler(server.Handler):
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
     port = os.environ.get("PORT", "10000")
     if os.environ.get("GITHUB_APP_ID"):
         os.environ.setdefault("PUBLIC_URL", os.environ["RENDER_EXTERNAL_URL"])
