@@ -66,3 +66,14 @@ understand, reviewed or tested from generated implementation.
 Independent real-world labels, bounded live request measurements after
 telemetry deployment, residual security review, and explicit merge approval.
 No claim of validated precision or production readiness.
+
+## Automated live verification
+
+Run https://github.com/imran-abdussamad/Branchlens/actions/runs/47650396710
+passed on 2026-12-06 against the existing preview, before request telemetry
+redeployment. Three sequential synthetic requests returned expected diagnostics
+(TS2554, none, TS2345) with no analysis gaps. Client-observed durations were
+19.017, 18.199 and 19.501 seconds (mean 18.906 s). These include network and
+server time, not isolated compiler timings. This small sample is not a load
+test or a latency percentile estimate. Interactive latency remains a limitation.
+Telemetry CI run 47650396655 passed native and container jobs.
