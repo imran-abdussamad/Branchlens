@@ -42,6 +42,41 @@ class PreviewServer(ThreadingHTTPServer):
 
 
 class PreviewHandler(server.Handler):
+    # One request per connection; do not retain idle keep-alive workers.
+    protocol_version = 'HTTP/1.0'
+
+    def handle_one_request(self):
+        # Absolute header deadline, including slow trickle clients.
+        lock = threading.Lock()
+        active = True
+        def expire():
+            with lock:
+                if active:
+                    try:
+                        self.connection.shutdown(2)
+                    except OSError:
+                        pass
+        timer = threading.Timer(5, expire)
+        timer.daemon = True
+        self._header_deadline_cancel = lambda: cancel()
+        def cancel():
+            nonlocal active
+            with lock:
+                active = False
+            timer.cancel()
+        timer.start()
+        try:
+            super().handle_one_request()
+        finally:
+            cancel()
+            self.close_connection = True
+
+    def parse_request(self):
+        try:
+            return super().parse_request()
+        finally:
+            self._header_deadline_cancel()
+
     def setup(self):
         self.request.settimeout(5)
         super().setup()
@@ -88,7 +123,7 @@ class PreviewHandler(server.Handler):
 
     def reply(self, status, body=b'', mime='text/plain', headers=()):
         self.playground_status = status
-        return super().reply(status, body, mime, headers)
+        return super().reply(status, body, mime, [*headers, ('Connection', 'close')])
 
     def handle_preview_post(self):
         if self.path != "/api/playground":
@@ -146,7 +181,7 @@ if __name__ == "__main__":
         report = playground.analyze(dict(
             before="export function f(x: number) { return x; }",
             after="export function f(x: number, y: number) { return x+y; }",
-            caller="import { f } from './api';\\nf(1);"))
+            caller="import { f } from './api';\nf(1);"))
         if report["incomplete"] or [f["code"] for f in report["findings"]] != [2554]:
             raise RuntimeError("Compiler startup verification failed")
         playground.BUDGET = playground.Budget()
