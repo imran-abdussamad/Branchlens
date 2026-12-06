@@ -1,4 +1,5 @@
 import json
+import os
 import threading
 import unittest
 from http.client import HTTPConnection
@@ -7,7 +8,7 @@ import subprocess
 import socket
 
 from render_server import PreviewHandler, PreviewServer
-from playground import SLOTS, MAX_BODY, Budget, RateLimited
+from playground import SLOTS, MAX_BODY, Budget, RateLimited, compiler_timeout, MAX_COMPILER_TIMEOUT
 
 
 class PlaygroundTests(unittest.TestCase):
@@ -29,7 +30,7 @@ class PlaygroundTests(unittest.TestCase):
         self.addCleanup(budget.stop)
 
     def request(self, method, path, body=None, headers=None):
-        conn = HTTPConnection("127.0.0.1", self.server.server_port, timeout=25)
+        conn = HTTPConnection("127.0.0.1", self.server.server_port, timeout=MAX_COMPILER_TIMEOUT + 10)
         try:
             conn.request(method, path, body=body, headers=headers or {})
             response = conn.getresponse()
@@ -91,9 +92,16 @@ class PlaygroundTests(unittest.TestCase):
         with self.assertRaises(RateLimited):
             budget.take()
 
+    def test_compiler_timeout_bounds(self):
+        for raw, expected in (("30", 30), ("999", 45), ("0", 1), ("bad", 30)):
+            with patch.dict(os.environ, {"PLAYGROUND_COMPILER_TIMEOUT": raw}):
+                self.assertEqual(compiler_timeout(), expected)
+
     def test_timeout_releases_slot(self):
-        with patch("playground.subprocess.run", side_effect=subprocess.TimeoutExpired("node", 15)):
+        with patch.dict(os.environ, {"PLAYGROUND_COMPILER_TIMEOUT": "30"}), \
+             patch("playground.subprocess.run", side_effect=subprocess.TimeoutExpired("node", 30)) as run:
             self.assertEqual(self.analyze(dict(before="x", after="x", caller="x"))[0], 504)
+        self.assertEqual(run.call_args.kwargs["timeout"], 30)
         self.assertTrue(SLOTS.acquire(blocking=False))
         SLOTS.release()
 

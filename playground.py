@@ -1,10 +1,25 @@
 """Analyse two virtual TypeScript snapshots without executing submitted code."""
 import json
+import logging
 from pathlib import Path
 import subprocess
 import threading
 import os
 import time
+
+LOGGER = logging.getLogger(__name__)
+DEFAULT_COMPILER_TIMEOUT = 30
+MAX_COMPILER_TIMEOUT = 45
+
+
+def compiler_timeout():
+    """Read a bounded wall-clock budget from the trusted server environment."""
+    try:
+        value = int(os.environ.get("PLAYGROUND_COMPILER_TIMEOUT", DEFAULT_COMPILER_TIMEOUT))
+    except ValueError:
+        return DEFAULT_COMPILER_TIMEOUT
+    return max(1, min(MAX_COMPILER_TIMEOUT, value))
+
 
 MAX_BODY = 24000
 MAX_SOURCE = 6000
@@ -50,13 +65,21 @@ def analyze(payload):
                     head={"api.ts": payload["after"], "caller.ts": payload["caller"]},
                     base_sha="playground-base", head_sha="playground-head",
                     changed=["api.ts"], gaps=[], dependencies={})
-        result = subprocess.run(
-            ["node", "--max-old-space-size=192",
-             str(Path(__file__).with_name("symbol_core.cjs"))],
-            input=json.dumps(data).encode(), stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL, timeout=15, check=True,
-            env={"PATH": os.environ.get("PATH", os.defpath)},
-            cwd=Path(__file__).resolve().parent)
+        started = time.monotonic()
+        timeout = compiler_timeout()
+        try:
+            result = subprocess.run(
+                ["node", "--max-old-space-size=192",
+                 str(Path(__file__).with_name("symbol_core.cjs"))],
+                input=json.dumps(data).encode(), stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL, timeout=timeout, check=True,
+                env={"PATH": os.environ.get("PATH", os.defpath)},
+                cwd=Path(__file__).resolve().parent)
+        except subprocess.TimeoutExpired:
+            LOGGER.warning("Playground compiler timeout after %.2fs (budget=%ss)",
+                           time.monotonic() - started, timeout)
+            raise
+        LOGGER.info("Playground compiler completed in %.2fs", time.monotonic() - started)
         return json.loads(result.stdout)
     finally:
         SLOTS.release()
