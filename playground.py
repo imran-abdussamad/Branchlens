@@ -92,7 +92,9 @@ def analyze(payload):
         timeout = compiler_timeout()
         try:
             result = subprocess.run(
-                ["node", "--max-old-space-size=192",
+                ["node", "--permission",
+                 "--allow-fs-read=" + str(Path(__file__).resolve().parent),
+                 "--max-old-space-size=192",
                  str(Path(__file__).with_name("symbol_core.cjs"))],
                 input=json.dumps(data).encode(), stdout=subprocess.PIPE,
                 stderr=subprocess.DEVNULL, timeout=timeout, check=True,
