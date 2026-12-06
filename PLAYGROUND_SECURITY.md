@@ -62,3 +62,21 @@ Issue #2 remains open pending review and verification of residual risks.
   contract. Do not trust arbitrary forwarded IP headers; current global
   token bucket remains. Independent security assessment is outstanding.
 - No deployment or default branch merge performed.
+
+## Container scan remediation
+
+Run 47698239068 failed the high-severity gate with 129 high/critical
+CVE/package rows (not 129 unique vulnerabilities). Findings include Git,
+libcurl, Kerberos, LDAP and base OS libraries; some were marked won't fix.
+These are scanner findings, not evidence of exploitability or compromise.
+
+Dockerfile.preview now uses Debian Trixie slim, updates OS packages and
+omits Git installation. It starts the read-only Waitress candidate.
+The original Dockerfile remains for CLI/integration tests. The scan
+now targets the dedicated preview image with the same high-severity gate;
+the original image remains unapproved for production. New CI checks the
+preview image's default entrypoint and constrained operation with no
+external network, read-only root, dropped capabilities and no-new-privileges.
+Network-disabled CI is not equivalent to network isolation on Render.
+Base tags remain mutable; image digest pinning and exact artifact promotion
+are outstanding. Do not suppress findings to obtain a passing scan.
