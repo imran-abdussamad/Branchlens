@@ -20,7 +20,7 @@ function previewHome(repos){
   const featuredCard = featured ? section('Find the broken TypeScript call',
     '<p>A pricing function now requires a currency. See the caller that still passes one argument and the compiler message that identifies it.</p>'+
     '<a class="button" href="/report/'+Number(featured.id)+'">Open the TypeScript example</a>') : '';
-  return '<h1>Sample pull request reviews</h1>'+featuredCard+
+  return '<h1>Sample pull request reviews</h1>'+section('Try your own TypeScript change','<p>Run the compiler against two virtual revisions with an unchanged caller.</p><a class="button" href="/playground">Open interactive playground</a>')+featuredCard+
     (others.length ? section('More sample reviews',list(others.map(report =>
       '<a href="/report/'+Number(report.id)+'">#'+Number(report.num)+' · '+esc(report.title)+'</a>'))) : '');
 }

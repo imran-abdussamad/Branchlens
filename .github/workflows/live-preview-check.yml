@@ -1,0 +1,41 @@
+name: Live preview verification
+on:
+  workflow_dispatch:
+  push:
+    branches: [fix/core-callsite-matching]
+    paths: ['.github/workflows/live-preview-check.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify public preview with three sequential requests
+        run: |
+          python - <<'PY'
+          import json, time, urllib.request
+          root = "https://branchlens-preview.onrender.com"
+          with urllib.request.urlopen(root + "/health", timeout=90) as response:
+              assert json.load(response)["status"] == "ok"
+          before = "export function f(x: number) { return String(x); }"
+          caller = "import { f } from './api';\nf(10);"
+          cases = [
+              ("arity", "export function f(x: number, y: string) { return y + x; }", [2554]),
+              ("compatible", "export function f(x: number, y: string = 'USD') { return y + x; }", []),
+              ("type", "export function f(x: string) { return x; }", [2345]),
+          ]
+          for name, after, expected in cases:
+              req = urllib.request.Request(root + "/api/playground",
+                  data=json.dumps(dict(before=before, after=after, caller=caller)).encode(),
+                  headers={"Content-Type": "application/json", "X-BranchLens-Request": "playground"})
+              started = time.monotonic()
+              with urllib.request.urlopen(req, timeout=60) as response:
+                  report = json.load(response)
+              elapsed = round(time.monotonic() - started, 3)
+              codes = [f["code"] for f in report["findings"]]
+              print(json.dumps(dict(case=name, seconds=elapsed, codes=codes, incomplete=report["incomplete"])), flush=True)
+              assert codes == expected and not report["incomplete"]
+              assert report["decision"] == ("review" if expected else "no_detected_breakage")
+              time.sleep(6)
+          PY
