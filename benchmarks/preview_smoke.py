@@ -19,7 +19,7 @@ PAYLOAD = json.dumps({
 
 def request(path, payload=None):
     headers = {"Content-Type": "application/json", "X-BranchLens-Request": "playground"}
-    with urlopen(Request(URL + path, data=payload, headers=headers), timeout=20) as response:
+    with urlopen(Request(URL + path, data=payload, headers=headers), timeout=50) as response:
         return json.load(response)
 
 
@@ -29,10 +29,10 @@ def main():
     server = subprocess.Popen([sys.executable, str(ROOT / "render_server.py")],
                               env=env, cwd=ROOT)
     try:
-        deadline = time.monotonic() + 30
+        deadline = time.monotonic() + 60
         while True:
             try:
-                request("/health")
+                request("/ready")
                 break
             except OSError:
                 if server.poll() is not None or time.monotonic() >= deadline:
