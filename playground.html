@@ -3,6 +3,8 @@
 <title>BranchLens · Playground</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f5f5ef;color:#24392f;font:16px/1.5 system-ui,sans-serif}nav{background:#173d32;padding:16px 5%;color:white}nav a{color:white;font-weight:bold}main{max-width:1060px;margin:auto;padding:24px}h1{font:clamp(32px,5vw,56px)/1.1 Georgia,serif}section{background:white;border:1px solid #d4dbd3;border-radius:12px;padding:20px;margin:16px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}label{display:block;font-weight:bold}textarea{display:block;width:100%;min-height:160px;padding:12px;font:14px/1.5 monospace;border:1px solid #8a9c90;border-radius:6px;resize:vertical}button{background:#194e3b;color:white;border:0;border-radius:6px;padding:12px 20px;font:inherit;cursor:pointer}button:disabled{opacity:.6}pre{white-space:pre-wrap;overflow-wrap:anywhere}a{color:#176443}small{display:block;color:#53675c}
+
+[hidden]{display:none!important}section{min-width:0}.summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.metric,.finding{border:1px solid #d4dbd3;border-radius:8px;padding:14px;min-width:0}.metric strong{display:block;font-size:28px}.finding{margin:12px 0;border-left:4px solid #a66a25}.finding h3{margin:0 0 8px}.finding pre{background:#f5f5ef;padding:10px;border-radius:6px;margin:4px 0 12px;font-size:14px}.finding p,li{overflow-wrap:anywhere}.muted{color:#53675c}.notice{padding:12px;border-radius:6px;background:#f8f0df;color:#654315}.good{background:#e7f2e9;color:#194e3b}details{margin-top:20px}summary{cursor:pointer;font-weight:bold}#output{font-size:13px}button:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid #327f66;outline-offset:3px}@media(max-width:480px){main{padding:16px}section{padding:14px}#run{width:100%}}
 </style></head><body><nav><a href="/">BranchLens</a> · Playground</nav>
 <main><h1>Test a TypeScript change</h1><p>Compare a function before and after a change. The same caller is checked against both revisions using the real compiler-backed engine.</p>
 <form id="form"><section class="grid"><label>Before · api.ts<textarea id="before" required maxlength="6000">export function formatPrice(amount: number) {
@@ -13,19 +15,62 @@
 <section><label>Unchanged caller · caller.ts<textarea id="caller" required maxlength="6000">import { formatPrice } from "./api";
 formatPrice(10);</textarea></label><small>Try making currency optional in the updated function (currency?: string). Caller edits apply to both snapshots, so a caller must be valid before the change to demonstrate a new incompatibility.</small></section>
 <button id="run">Run analysis</button></form>
-<p id="status" role="status"></p><section id="results" hidden><h2>Compiler-backed report</h2><pre id="output"></pre></section>
+<p id="status" role="status" aria-live="polite"></p><section id="results" hidden aria-labelledby="report-title"><h2 id="report-title">Compiler-backed report</h2><div id="report-summary"></div><div id="findings"></div><div id="gaps"></div><div id="actions"></div><details id="raw"><summary>View raw JSON</summary><pre id="output"></pre></details></section>
 <p>Two virtual files only. No code execution, external dependencies or repository access. A clean report does not prove runtime safety. Do not submit confidential code.</p></main>
 <script>
 const form=document.querySelector('#form'),run=document.querySelector('#run'),statusBox=document.querySelector('#status'),results=document.querySelector('#results'),output=document.querySelector('#output');
+function element(tag,text,cls){
+ const node=document.createElement(tag);
+ if(text!==undefined)node.textContent=String(text);
+ if(cls)node.className=cls;
+ return node;
+}
+function listSection(target,title,items){
+ target.replaceChildren();
+ if(!items.length)return;
+ const list=element('ul');
+ for(const item of items)list.append(element('li',item));
+ target.append(element('h3',title),list);
+}
+function renderReport(report){
+ const findings=report.findings, gaps=report.analysis_gaps;
+ if(!Array.isArray(findings)||!Array.isArray(gaps)||!Array.isArray(report.next_actions)||!['review','incomplete','no_detected_breakage'].includes(report.decision))throw new Error('Unexpected report format. Please retry.');
+ const decision=report.decision==='review'?'Review required':report.decision==='incomplete'||report.incomplete?'Incomplete analysis':'No detected breakage';
+ const summary=document.querySelector('#report-summary'), cards=document.querySelector('#findings');
+ summary.replaceChildren();cards.replaceChildren();
+ const metrics=element('div',undefined,'summary');
+ for(const [label,value] of [['Findings',findings.length],['Analysis gaps',gaps.length]]){
+  const metric=element('div',undefined,'metric');metric.append(element('span',label),element('strong',value));metrics.append(metric);
+ }
+ summary.append(element('p',decision,decision==='No detected breakage'?'notice good':'notice'),metrics);
+ if(report.incomplete)summary.append(element('p','Analysis is incomplete. Additional problems may not have been detected.','notice'));
+ if(!findings.length)cards.append(element('p','No supported new breakage was detected in this comparison. This does not establish runtime safety.','muted'));
+ for(const finding of findings){
+  const card=element('article',undefined,'finding');
+  card.append(element('h3',finding.rule+' · '+finding.symbol),element('p',finding.path+':'+finding.line+(finding.code!=null?' · TS'+finding.code:''),'muted'),element('p',finding.message));
+  for(const [label,value] of [['Previous signature',finding.before],['Updated signature',finding.after],['Affected call',finding.call]]){
+   if(value!=null)card.append(element('strong',label),element('pre',value));
+  }
+  if(finding.declaration)card.append(element('p','Declaration: '+finding.declaration.path+':'+finding.declaration.line,'muted'));
+  if(finding.possible_replacement)card.append(element('p','Possible replacement: '+finding.possible_replacement));
+  cards.append(card);
+ }
+ listSection(document.querySelector('#gaps'),'Analysis gaps',gaps);
+ listSection(document.querySelector('#actions'),'Recommended next actions',report.next_actions);
+ output.textContent=JSON.stringify(report,null,2);document.querySelector('#raw').open=false;
+ statusBox.textContent=findings.length+' finding(s) · '+decision+(report.incomplete&&decision==='Review required'?' · Incomplete analysis':'');
+ results.hidden=false;
+}
 form.addEventListener('submit',async event=>{
- event.preventDefault();run.disabled=true;results.hidden=true;statusBox.textContent='Analysing both revisions…';
+ event.preventDefault();run.disabled=true;run.textContent='Analysing…';form.setAttribute('aria-busy','true');results.hidden=true;statusBox.textContent='Analysing both revisions…';
  try{
  const payload=Object.fromEntries(['before','after','caller'].map(key=>[key,document.getElementById(key).value]));
  const response=await fetch('/api/playground',{method:'POST',headers:{'Content-Type':'application/json','X-BranchLens-Request':'playground'},body:JSON.stringify(payload)});
- if(!response.ok)throw new Error(await response.text());
- const report=await response.json();
- statusBox.textContent=report.findings.length+' finding(s) · '+(report.incomplete?'Incomplete analysis':report.decision==='review'?'Review required':'No detected breakage');
- output.textContent=JSON.stringify(report,null,2);results.hidden=false;
- }catch(error){statusBox.textContent=error.message;}finally{run.disabled=false;}
+ if(!response.ok){
+  const messages={400:'Check the code inputs and try again.',408:'Request timed out. Please retry.',413:'Code is too large. Shorten the inputs.',429:'The playground is busy. Wait a few seconds and retry.',503:'Compiler unavailable. Please retry later.',504:'Compiler timed out. Try a smaller example.'};
+  throw new Error(messages[response.status]||'Analysis failed (HTTP '+response.status+'). Please retry.');
+ }
+ renderReport(await response.json());
+ }catch(error){statusBox.textContent=error.message||'Analysis failed. Please retry.';}finally{run.disabled=false;run.textContent='Run analysis';form.setAttribute('aria-busy','false');}
 });
 </script></body></html>
