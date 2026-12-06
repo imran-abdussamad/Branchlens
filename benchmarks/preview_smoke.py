@@ -26,7 +26,8 @@ def request(path, payload=None):
 def main():
     env = dict(os.environ, PORT="10000")
     env.pop("GITHUB_APP_ID", None)
-    server = subprocess.Popen([sys.executable, str(ROOT / "render_server.py")],
+    entrypoint = "preview_wsgi.py" if env.get("BRANCHLENS_SMOKE_WSGI") == "1" else "render_server.py"
+    server = subprocess.Popen([sys.executable, str(ROOT / entrypoint)],
                               env=env, cwd=ROOT)
     try:
         deadline = time.monotonic() + 60
