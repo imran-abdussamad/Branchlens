@@ -6,6 +6,7 @@ from http.client import HTTPConnection
 from unittest.mock import patch
 import subprocess
 import socket
+import time
 
 from render_server import PreviewHandler, PreviewServer
 from playground import SLOTS, MAX_BODY, Budget, RateLimited, compiler_timeout, MAX_COMPILER_TIMEOUT
@@ -159,3 +160,30 @@ class PlaygroundTests(unittest.TestCase):
         for changes in (dict(incomplete=True), dict(decision="review"), dict(findings=[None])):
             with self.assertRaises(CompilerProtocolError):
                 decode_report(json.dumps(dict(report, **changes)))
+
+    def test_absolute_header_deadline(self):
+        with socket.create_connection(self.server.server_address, timeout=2) as conn:
+            conn.settimeout(1)
+            conn.sendall(b"GET /health HTTP/1.1\r\nX-Slow: ")
+            started = time.monotonic()
+            closed = False
+            while time.monotonic() - started < 7:
+                try:
+                    conn.sendall(b"x")
+                    if conn.recv(1) == b"":
+                        closed = True
+                        break
+                except socket.timeout:
+                    continue
+                except (BrokenPipeError, ConnectionResetError):
+                    closed = True
+                    break
+            self.assertTrue(closed, "Slow header connection remained open")
+
+    def test_compiler_permission_flags(self):
+        with patch("playground.subprocess.run", side_effect=subprocess.CalledProcessError(1, "node")) as run:
+            self.assertEqual(self.analyze(dict(before="x", after="x", caller="x"))[0], 503)
+        args = run.call_args.args[0]
+        self.assertIn("--permission", args)
+        self.assertTrue(any(a.startswith("--allow-fs-read=") for a in args))
+        self.assertFalse(any(a.startswith("--allow-fs-write") or a.startswith("--allow-child-process") for a in args))
