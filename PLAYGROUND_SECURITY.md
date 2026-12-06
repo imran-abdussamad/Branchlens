@@ -38,3 +38,27 @@ Issue #2 remains open pending review and verification of residual risks.
   review, controlled staging checks and independent security review.
 - Scheduled GitHub Actions run only on the default branch; the audit schedule
   will not be active until an approved merge. No automatic production release.
+
+## Additional hardening candidate
+
+- Previous regression run 47697613009 passed native and Docker tests.
+  At 0.15 CPU and 512 MiB, the local five-request probe measured median
+  19.908 s, maximum 20.5 s, cgroup peak 168923136 bytes.
+- Linux compiler launcher applies CPU, file-size, file-descriptor and core
+  dump limits before exec. Node permissions remain enabled. Neither is a
+  complete OS sandbox; network isolation is still absent.
+- Waitress 3.0.2 WSGI candidate (preview_wsgi.py) uses four threads,
+  bounded connections and request sizes, strips untrusted proxy headers,
+  and exposes only read-only sample routes plus the analysis endpoint.
+  Its idle channel timeout is not an absolute header deadline. Do not
+  replace the existing preview until proxy behavior is verified.
+- CI tests the candidate with a read-only root filesystem, temporary
+  writable /tmp, dropped Linux capabilities and no-new-privileges.
+  These Docker flags are local CI controls, not verified Render settings.
+- Container advisory scan uses Anchore/Grype; high/critical findings block
+  that workflow. Review results and remediation before promotion.
+- Dependency audit including Waitress passed in run 47698238575.
+- Per-user rate limits require a verified trusted identity or proxy
+  contract. Do not trust arbitrary forwarded IP headers; current global
+  token bucket remains. Independent security assessment is outstanding.
+- No deployment or default branch merge performed.
