@@ -48,7 +48,7 @@ jobs:
           persist-credentials: false
       - run: docker build --pull -f Dockerfile.preview -t branchlens-preview-ci .
       - run: docker run --rm branchlens-preview-ci python -m unittest -v test_playground test_preview_wsgi
-      - run: docker run --rm --read-only --tmpfs /tmp:rw,noexec,nosuid,nodev,size=32m --cap-drop=ALL --security-opt=no-new-privileges --memory=512m --memory-swap=512m --cpus=0.15 -e BRANCHLENS_SMOKE_WSGI=1 branchlens-preview-ci python benchmarks/preview_smoke.py
+      - run: docker run --rm --network none --read-only --tmpfs /tmp:rw,noexec,nosuid,nodev,size=32m --cap-drop=ALL --security-opt=no-new-privileges --memory=512m --memory-swap=512m --cpus=0.15 -e BRANCHLENS_SMOKE_WSGI=1 branchlens-preview-ci python benchmarks/preview_smoke.py
       - run: |
           docker run -d --name preview-image -p 127.0.0.1:10000:10000 branchlens-preview-ci
           trap 'docker logs preview-image; docker rm -f preview-image' EXIT
