@@ -1,0 +1,23 @@
+name: Preview container audit
+on:
+  push:
+    branches: [fix/core-callsite-matching]
+    paths: ['Dockerfile', 'requirements.txt', '.github/workflows/container-audit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: docker build --pull -t branchlens-audit .
+      - uses: anchore/scan-action@v6
+        with:
+          image: branchlens-audit
+          fail-build: true
+          severity-cutoff: high
+          output-format: table
