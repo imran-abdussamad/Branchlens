@@ -121,3 +121,20 @@ class PlaygroundTests(unittest.TestCase):
         finally:
             for _ in range(acquired):
                 self.server.slots.release()
+
+    def test_request_telemetry_excludes_source(self):
+        payload = dict(before="private-marker", after="x", caller="x")
+        with patch("playground.analyze", return_value={"findings": []}), \
+             self.assertLogs("branchlens.preview", level="INFO") as captured:
+            self.assertEqual(self.analyze(payload)[0], 200)
+        event = json.loads(captured.records[0].getMessage())
+        self.assertEqual(set(event), {"event", "status", "elapsed_ms"})
+        self.assertEqual(event["event"], "playground_request")
+        self.assertEqual(event["status"], 200)
+        self.assertGreaterEqual(event["elapsed_ms"], 0)
+        self.assertNotIn("private-marker", captured.records[0].getMessage())
+
+    def test_rejected_request_telemetry(self):
+        with self.assertLogs("branchlens.preview", level="INFO") as captured:
+            self.assertEqual(self.analyze({})[0], 400)
+        self.assertEqual(json.loads(captured.records[0].getMessage())["status"], 400)
