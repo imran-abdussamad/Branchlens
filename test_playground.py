@@ -199,3 +199,13 @@ class PlaygroundTests(unittest.TestCase):
                  "-e", "try { require('fs').readFileSync(process.argv[1]); process.exitCode=2; } catch(e) { if(e.code !== 'ERR_ACCESS_DENIED') process.exitCode=3; }",
                  str(fixture)], capture_output=True, timeout=10)
             self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_os_limits_are_applied(self):
+        import sys
+        from pathlib import Path
+        result = subprocess.run(
+            [sys.executable, str(Path(__file__).with_name("compiler_limits.py")),
+             sys.executable, "-c",
+             "import resource,json; print(json.dumps([resource.getrlimit(k)[0] for k in (resource.RLIMIT_CORE,resource.RLIMIT_FSIZE,resource.RLIMIT_NOFILE,resource.RLIMIT_CPU)]))"],
+            capture_output=True, timeout=10, check=True)
+        self.assertEqual(json.loads(result.stdout), [0, 0, 64, 30])
