@@ -6,6 +6,7 @@ import subprocess
 import threading
 import os
 import time
+import sys
 
 LOGGER = logging.getLogger(__name__)
 DEFAULT_COMPILER_TIMEOUT = 30
@@ -92,7 +93,8 @@ def analyze(payload):
         timeout = compiler_timeout()
         try:
             result = subprocess.run(
-                ["node", "--permission",
+                [sys.executable, str(Path(__file__).with_name("compiler_limits.py")),
+                 "node", "--permission",
                  "--allow-fs-read=" + str(Path(__file__).resolve().parent),
                  "--max-old-space-size=192",
                  str(Path(__file__).with_name("symbol_core.cjs"))],
