@@ -138,3 +138,24 @@ class PlaygroundTests(unittest.TestCase):
         with self.assertLogs("branchlens.preview", level="INFO") as captured:
             self.assertEqual(self.analyze({})[0], 400)
         self.assertEqual(json.loads(captured.records[0].getMessage())["status"], 400)
+
+    def test_readiness_distinct_from_liveness(self):
+        self.assertEqual(self.request("GET", "/health")[0], 200)
+        self.assertEqual(self.request("GET", "/ready")[0], 503)
+        with patch.object(self.server, "compiler_ready", True, create=True):
+            self.assertEqual(self.request("GET", "/ready"), (200, b'{"ready": true}'))
+
+    def test_invalid_compiler_output_is_backend_failure(self):
+        from types import SimpleNamespace
+        for raw in (b'not JSON', b'{}', b'[]'):
+            with patch("playground.subprocess.run", return_value=SimpleNamespace(stdout=raw)):
+                self.assertEqual(self.analyze(dict(before="x", after="x", caller="x"))[0], 502)
+
+    def test_report_consistency(self):
+        from playground import decode_report, CompilerProtocolError
+        report = dict(version=2, engine="typescript-checker", decision="no_detected_breakage",
+                      incomplete=False, findings=[], analysis_gaps=[], test_coverage=[], next_actions=[])
+        self.assertEqual(decode_report(json.dumps(report)), report)
+        for changes in (dict(incomplete=True), dict(decision="review"), dict(findings=[None])):
+            with self.assertRaises(CompilerProtocolError):
+                decode_report(json.dumps(dict(report, **changes)))
