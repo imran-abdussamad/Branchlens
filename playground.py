@@ -26,6 +26,29 @@ MAX_SOURCE = 6000
 SLOTS = threading.BoundedSemaphore(1)
 
 
+class CompilerProtocolError(Exception):
+    """Compiler returned an invalid or unsupported report."""
+
+
+def decode_report(raw):
+    try:
+        report = json.loads(raw)
+    except (ValueError, UnicodeError, RecursionError) as exc:
+        raise CompilerProtocolError('Invalid compiler response') from exc
+    if (not isinstance(report, dict) or report.get('version') != 2
+            or report.get('engine') != 'typescript-checker'
+            or report.get('decision') not in ('review', 'incomplete', 'no_detected_breakage')
+            or not isinstance(report.get('incomplete'), bool)
+            or any(not isinstance(report.get(key), list) for key in
+                   ('findings', 'analysis_gaps', 'test_coverage', 'next_actions'))
+            or any(not isinstance(item, dict) for item in report['findings'])
+            or report['incomplete'] != bool(report['analysis_gaps'])
+            or report['decision'] != ('review' if report['findings'] else
+                                      'incomplete' if report['incomplete'] else 'no_detected_breakage')):
+        raise CompilerProtocolError('Invalid compiler report schema')
+    return report
+
+
 class RateLimited(Exception):
     pass
 
@@ -80,6 +103,6 @@ def analyze(payload):
                            time.monotonic() - started, timeout)
             raise
         LOGGER.info("Playground compiler completed in %.2fs", time.monotonic() - started)
-        return json.loads(result.stdout)
+        return decode_report(result.stdout)
     finally:
         SLOTS.release()
