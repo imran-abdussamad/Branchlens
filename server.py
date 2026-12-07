@@ -100,8 +100,10 @@ class Handler(BaseHTTPRequestHandler):
             db.execute('delete from sessions where expires<?',(time.time(),))
             db.execute('insert into sessions values(?,?,?,?)',(hashlib.sha256(session.encode()).hexdigest(),token,actor,time.time()+3600))
             db.commit()
-            return redirect('/',[('Set-Cookie',cookie('sid',session,3600)),('Set-Cookie',cookie('state','',0))])
-        if path=='/' or path.startswith('/report/'):
+            return redirect('/overview',[('Set-Cookie',cookie('sid',session,3600)),('Set-Cookie',cookie('state','',0))])
+        if path=='/' and 'demo' in parse_qs(url.query, keep_blank_values=True):
+            return redirect('/overview')
+        if path in ('/', '/overview') or path.startswith('/report/'):
             return self.reply(200,Path(__file__).with_name('index.html').read_bytes(),'text/html; charset=utf-8')
         if not path.startswith('/api/'):
             return self.reply(404)
