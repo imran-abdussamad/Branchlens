@@ -63,7 +63,7 @@ class ReviewFlow(unittest.TestCase):
         with patch.object(server,'ROOT',self.root),patch.dict(os.environ,dict(WEBHOOK_SECRET='secret',GITHUB_APP_ID='123',GITHUB_APP_SLUG='impact',PUBLIC_URL=url)):
             signature=hmac.new(b'secret',payload,hashlib.sha256).hexdigest()
             def deliver(sig):
-                req=urllib.request.Request(url+'/webhook',payload,{'X-Hub-Signature-256':'sha256='+sig,'X-GitHub-Delivery':'delivery123','X-GitHub-Event':'pull_request'})
+                req=urllib.request.Request(url+'/webhook',payload,{'X-Hub-Signature-256':'sha256='+sig,'Content-Type':'application/json','X-GitHub-Delivery':'delivery123','X-GitHub-Event':'pull_request'})
                 with urllib.request.urlopen(req) as res:
                     return res.status
             with self.assertRaises(HTTPError) as error:
@@ -87,7 +87,7 @@ class ReviewFlow(unittest.TestCase):
                 with urllib.request.urlopen(url+'/api/report/1') as res:
                     report=json.load(res)
                 target=report['report']['findings'][0]['id']
-                req=urllib.request.Request(url+'/api/report/1',json.dumps(dict(kind='useful',target=target)).encode(),{'X-Impact-Request':'review'})
+                req=urllib.request.Request(url+'/api/report/1',json.dumps(dict(kind='useful',target=target)).encode(),{'Content-Type':'application/json','X-Impact-Request':'review'})
                 with urllib.request.urlopen(req) as res:
                     self.assertTrue(json.load(res)['saved'])
                 with urllib.request.urlopen(url+'/api/report/1') as res:
