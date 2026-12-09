@@ -10,6 +10,7 @@ import logging
 import os
 from pathlib import Path
 import secrets
+import sqlite3
 import threading
 import time
 from urllib.error import HTTPError
@@ -22,6 +23,7 @@ from session_crypto import session_cipher
 
 ROOT=Path(os.getenv('IMPACT_DATA','data'))
 DEMO=False
+WORKER=None
 
 
 def cookie(name,value,ttl):
@@ -51,6 +53,8 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def handle_one(self):
+        if self.command=='GET' and urlparse(self.path).path in ('/healthz','/readyz'):
+            return self.health(urlparse(self.path).path)
         try:
             with transaction(ROOT) as db:
                 self.route(db)
@@ -65,6 +69,18 @@ class Handler(BaseHTTPRequestHandler):
         except Exception:
             logging.exception('Request failed')
             self.reply(500,b'Request failed')
+
+    def health(self,path):
+        ready=True
+        if path=='/readyz':
+            try:
+                from contextlib import closing
+                with closing(sqlite3.connect(f'{(ROOT / "impact.sqlite").resolve().as_uri()}?mode=ro', uri=True, timeout=1)) as db:
+                    db.execute('select 1 from jobs limit 1').fetchone()
+                ready=DEMO or (WORKER is not None and WORKER.is_alive())
+            except (sqlite3.Error,OSError):
+                ready=False
+        self.reply(200 if ready else 503,json.dumps({'status':'ok' if ready else 'unavailable','mode':'preview' if DEMO else 'live'}).encode(),'application/json')
 
     do_GET=do_POST=handle_one
 
@@ -246,7 +262,8 @@ if __name__=='__main__':
         session_cipher()  # Fail closed if the encryption key is missing or invalid.
         with transaction(ROOT) as db:
             db.execute("delete from sessions where token not like 'gAAAA%'")
-        threading.Thread(target=run,args=(ROOT,),daemon=True).start()
+        WORKER=threading.Thread(target=run,args=(ROOT,),daemon=True)
+        WORKER.start()
     address='127.0.0.1' if DEMO else os.getenv('BIND_ADDRESS','127.0.0.1')
     print(f'Listening on http://{address}:{args.port}',flush=True)
     ThreadingHTTPServer((address,args.port),Handler).serve_forever()
