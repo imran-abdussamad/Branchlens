@@ -1,6 +1,7 @@
 import json, subprocess, os
 from pathlib import Path
 from review import git,paths
+from analysis_process import analysis_environment, node_command
 
 MAX_FILE_BYTES = 2_000_000
 MAX_SNAPSHOT_BYTES = 32_000_000
@@ -46,4 +47,4 @@ def analyze_core(repo,base,head):
                 dependencies[rel]=f.read_text(errors='replace')
         gaps.append('Installed dependency declarations shared across revisions; dependency version changes are not verified')
     data=dict(dependencies=dependencies,base=snapshot(base),head=snapshot(head),base_sha=base,head_sha=head,changed=changed,gaps=gaps)
-    return json.loads(subprocess.check_output(['node',str(Path(__file__).with_name('symbol_core.cjs'))],input=json.dumps(data).encode(),timeout=120))
+    return json.loads(subprocess.check_output(node_command('symbol_core.cjs'),input=json.dumps(data).encode(),timeout=120,env=analysis_environment()))
