@@ -58,6 +58,11 @@ jobs:
         with:
           persist-credentials: false
       - run: docker build -t branchlens:ci .
+      - name: Verify disposable analyzer
+        env:
+          BRANCHLENS_ANALYZER_BACKEND: container
+          BRANCHLENS_ANALYZER_IMAGE: branchlens:ci
+        run: python -m unittest -v test_analysis_process
       - name: Verify restricted preview container
         run: |
           docker run -d --name branchlens-ci --network none --read-only --cap-drop ALL --security-opt no-new-privileges --memory 1g --cpus 2 --pids-limit 128 --tmpfs /tmp:rw,nosuid,nodev,size=128m branchlens:ci
