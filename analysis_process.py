@@ -29,7 +29,7 @@ def node_command(adapter):
         return [docker, 'run', '--rm', '-i', '--network=none', '--read-only',
                 '--cap-drop=ALL', '--security-opt=no-new-privileges', '--memory=1g',
                 '--cpus=1', '--pids-limit=64', '--user=1000:1000',
-                '--entrypoint=node', image, '--permission', '--max-old-space-size=512',
+                '--pull=never', '--entrypoint=timeout', image, '--signal=KILL', '50s', 'node', '--permission', '--max-old-space-size=512',
                 '--allow-fs-read=/app/' + name, '--allow-fs-read=/app/framework.cjs',
                 '--allow-fs-read=/app/vendor/*', '/app/' + name]
     if backend != 'local':
