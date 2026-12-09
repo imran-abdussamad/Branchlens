@@ -18,6 +18,7 @@ import urllib.request
 import github
 from store import connect, init, receive, event
 from worker import run
+from session_crypto import session_cipher
 
 ROOT=Path(os.getenv('IMPACT_DATA','data'))
 DEMO=False
@@ -118,7 +119,7 @@ class Handler(BaseHTTPRequestHandler):
             actor=github.api('/user',token)['login']
             session=secrets.token_urlsafe(32)
             db.execute('delete from sessions where expires<?',(time.time(),))
-            db.execute('insert into sessions values(?,?,?,?)',(hashlib.sha256(session.encode()).hexdigest(),token,actor,time.time()+3600))
+            db.execute('insert into sessions values(?,?,?,?)',(hashlib.sha256(session.encode()).hexdigest(),session_cipher().encrypt(token.encode()).decode(),actor,time.time()+3600))
             db.commit()
             return redirect('/overview',[('Set-Cookie',cookie('sid',session,3600)),('Set-Cookie',cookie('state','',0))])
         if path=='/' and 'demo' in parse_qs(url.query, keep_blank_values=True):
@@ -137,7 +138,7 @@ class Handler(BaseHTTPRequestHandler):
             if DEMO:
                 return True
             try:
-                perms=github.api('/repos/'+repo,session['token']).get('permissions',{})
+                perms=github.api('/repos/'+repo,session_cipher().decrypt(session['token'].encode()).decode()).get('permissions',{})
                 return perms.get('admin' if admin else 'pull',False)
             except HTTPError as exc:
                 if exc.code in (403,404):
@@ -242,6 +243,9 @@ if __name__=='__main__':
                 parser.error('Missing '+key)
         if not os.environ['PUBLIC_URL'].startswith('https://'):
             parser.error('PUBLIC_URL must use HTTPS')
+        session_cipher()  # Fail closed if the encryption key is missing or invalid.
+        with connect(ROOT) as db:
+            db.execute("delete from sessions where token not like 'gAAAA%'")
         threading.Thread(target=run,args=(ROOT,),daemon=True).start()
     address='127.0.0.1' if DEMO else os.getenv('BIND_ADDRESS','127.0.0.1')
     print(f'Listening on http://{address}:{args.port}',flush=True)
