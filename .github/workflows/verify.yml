@@ -21,5 +21,5 @@ jobs:
         with:
           node-version: '22'
       - run: python -m pip install -r requirements.txt
-      - run: python -m unittest -v test_core_projects test_security_limits test_http_security test_session_crypto
+      - run: python -m unittest -v test_core_projects test_security_limits test_http_security test_session_crypto test_analysis_process
       - run: python benchmark_core.py
