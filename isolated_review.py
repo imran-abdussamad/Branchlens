@@ -7,6 +7,11 @@ from engine import analyze
 from store import init, transaction
 
 def main():
+    if sys.platform.startswith('linux'):
+        import resource
+        # Applies to this process and inherited child limits, not the API server.
+        resource.setrlimit(resource.RLIMIT_FSIZE, (64_000_000, 64_000_000))
+        resource.setrlimit(resource.RLIMIT_CPU, (240, 250))
     request = json.load(sys.stdin)
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
