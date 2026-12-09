@@ -6,6 +6,7 @@ from analysis_process import analysis_environment, node_command
 MAX_FILE_BYTES = 2_000_000
 MAX_SNAPSHOT_BYTES = 32_000_000
 MAX_SOURCE_FILES = 10_000
+MAX_TREE_ENTRIES = 100_000
 
 class AnalysisLimitExceeded(RuntimeError):
     """Analysis cannot safely proceed within configured resource limits."""
@@ -15,7 +16,10 @@ def analyze_core(repo,base,head):
     def snapshot(ref):
         result={}
         total = 0
-        for entry in git(repo,'ls-tree','-rlz',ref).split(b'\0'):
+        entries=git(repo,'ls-tree','-rlz',ref).split(b'\0')
+        if len(entries)>MAX_TREE_ENTRIES+1:
+            raise AnalysisLimitExceeded('Repository tree exceeds entry limit')
+        for entry in entries:
             if not entry:
                 continue
             meta, raw = entry.split(b'\t',1)
@@ -37,13 +41,20 @@ def analyze_core(repo,base,head):
     dep_root=os.environ.get('BRANCHLENS_DEPENDENCY_ROOT')
     if dep_root:
         root=Path(dep_root).resolve()
+        total_dependencies=0
         for directory, dirs, names in os.walk(root, followlinks=False):
             dirs[:]=[d for d in dirs if d not in ('.git','.branchlens') and not (Path(directory)/d).is_symlink()]
             for name in names:
                 f=Path(directory)/name
                 rel=f.relative_to(root).as_posix()
                 if 'node_modules' not in rel.split('/') or f.is_symlink() or not (name.endswith(('.d.ts','.d.mts','.d.cts')) or name=='package.json'): continue
-                if f.stat().st_size>2_000_000: continue
+                size=f.stat().st_size
+                if size>MAX_FILE_BYTES:
+                    gaps.append('Dependency declaration exceeds file limit: '+rel)
+                    continue
+                total_dependencies+=size
+                if total_dependencies>MAX_SNAPSHOT_BYTES or len(dependencies)>=MAX_SOURCE_FILES:
+                    raise AnalysisLimitExceeded('Dependency declarations exceed analysis resource limits')
                 dependencies[rel]=f.read_text(errors='replace')
         gaps.append('Installed dependency declarations shared across revisions; dependency version changes are not verified')
     data=dict(dependencies=dependencies,base=snapshot(base),head=snapshot(head),base_sha=base,head_sha=head,changed=changed,gaps=gaps)
