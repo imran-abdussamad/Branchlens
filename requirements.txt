@@ -1,2 +1,2 @@
 PyYAML>=6.0.2,<7
-cryptography>=46,<49
+cryptography>=50,<51
