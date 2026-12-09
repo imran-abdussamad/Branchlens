@@ -2,12 +2,32 @@ import json, subprocess, os
 from pathlib import Path
 from review import git,paths
 
+MAX_FILE_BYTES = 2_000_000
+MAX_SNAPSHOT_BYTES = 32_000_000
+MAX_SOURCE_FILES = 10_000
+
+class AnalysisLimitExceeded(RuntimeError):
+    """Analysis cannot safely proceed within configured resource limits."""
+
+
 def analyze_core(repo,base,head):
     def snapshot(ref):
         result={}
-        for path in paths(git(repo,'ls-tree','-rz','--name-only',ref)):
-            if path.endswith(('.ts','.tsx','.mts','.cts','package.json','.json')) and not any(x in path.split('/') for x in ('node_modules','.branchlens')):
-                result[path]=git(repo,'show',ref+':'+path).decode('utf-8','replace')
+        total = 0
+        for entry in git(repo,'ls-tree','-rlz',ref).split(b'\0'):
+            if not entry:
+                continue
+            meta, raw = entry.split(b'\t',1)
+            mode, kind, oid, size = meta.split()
+            path = raw.decode('utf-8','strict')
+            if kind != b'blob' or mode == b'120000':
+                continue
+            if path.endswith(('.ts','.tsx','.mts','.cts','.json')) and not any(x in path.split('/') for x in ('node_modules','.branchlens')):
+                count = int(size)
+                total += count
+                if count > MAX_FILE_BYTES or total > MAX_SNAPSHOT_BYTES or len(result) >= MAX_SOURCE_FILES:
+                    raise AnalysisLimitExceeded('Repository snapshot exceeds analysis resource limits')
+                result[path]=git(repo,'cat-file','blob',oid.decode('ascii')).decode('utf-8','replace')
         return result
     changed=paths(git(repo,'diff','--name-only','-z',base,head))
     gaps=['Unsupported changed source: '+p for p in changed if p.endswith(('.py','.go','.js','.jsx'))]
