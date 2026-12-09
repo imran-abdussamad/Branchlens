@@ -99,16 +99,26 @@ def run_locked(root):
     with transaction(root) as db:
         db.execute("update jobs set state=case when attempts>=5 then 'failed' else 'queued' end where state='running'")
     while True:
-        with transaction(root) as db:
-            job=db.execute("update jobs set state='running',attempts=attempts+1 where id=(select id from jobs where state='queued' and attempts<5 and available<=? order by id limit 1) returning *",(time.time(),)).fetchone()
-            db.commit()
-            if job:
-                try:
-                    process(root,db,job)
-                    db.execute("update jobs set state='done',error=null where id=?",(job['id'],))
-                except Exception as exc:
-                    db.rollback()
-                    logging.warning('Job %s failed: %s',job['id'],type(exc).__name__)
-                    db.execute('update jobs set state=?,error=?,available=? where id=?',('failed' if job['attempts']>=5 else 'queued',type(exc).__name__,time.time()+5*2**job['attempts'],job['id']))
+        try:
+            job=run_once(root)
+        except Exception:
+            logging.exception('Worker database operation failed')
+            time.sleep(5)
+            continue
         if not job:
             time.sleep(1)
+
+
+def run_once(root):
+    with transaction(root) as db:
+        job=db.execute("update jobs set state='running',attempts=attempts+1 where id=(select id from jobs where state='queued' and attempts<5 and available<=? order by id limit 1) returning *",(time.time(),)).fetchone()
+        db.commit()
+        if job:
+            try:
+                process(root,db,job)
+                db.execute("update jobs set state='done',error=null where id=?",(job['id'],))
+            except Exception as exc:
+                db.rollback()
+                logging.warning('Job %s failed: %s',job['id'],type(exc).__name__)
+                db.execute('update jobs set state=?,error=?,available=? where id=?',('failed' if job['attempts']>=5 else 'queued',type(exc).__name__,time.time()+5*2**job['attempts'],job['id']))
+    return bool(job)
