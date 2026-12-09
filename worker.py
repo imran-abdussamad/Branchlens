@@ -8,6 +8,8 @@ import github
 import subprocess
 import sys
 import signal
+import tempfile
+from contextlib import contextmanager
 from analysis_process import analysis_environment
 from store import connect,event, transaction
 
@@ -54,9 +56,10 @@ def process(root,db,job):
         github.finish_check(repo,run_id,token,'neutral','Neutral — outside configured branches',branch)
         return
     try:
-        directory=github.checkout(root/'repos',repo,num,branch,token)
-        base,head=pr['base']['sha'],pr['head']['sha']
-        report=isolated_review(directory,base,head,config)
+        with tempfile.TemporaryDirectory(prefix='branchlens-fetch-',dir=root) as work:
+            directory=github.checkout(Path(work),repo,num,branch,token)
+            base,head=pr['base']['sha'],pr['head']['sha']
+            report=isolated_review(directory,base,head,config)
         from datetime import datetime
         report['opened_at']=datetime.fromisoformat(pr['created_at'].replace('Z','+00:00')).timestamp()
         from summary import explain
@@ -75,7 +78,24 @@ def process(root,db,job):
         raise
 
 
+@contextmanager
+def worker_lock(root):
+    # SQLite service is deliberately single-worker. Prevent overlapping recovery.
+    import fcntl
+    with (Path(root)/'worker.lock').open('a') as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX | fcntl.LOCK_NB)
+        try:
+            yield
+        finally:
+            fcntl.flock(lock,fcntl.LOCK_UN)
+
+
 def run(root):
+    with worker_lock(root):
+        run_locked(root)
+
+
+def run_locked(root):
     with transaction(root) as db:
         db.execute("update jobs set state=case when attempts>=5 then 'failed' else 'queued' end where state='running'")
     while True:
