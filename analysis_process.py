@@ -20,6 +20,20 @@ def node_command(adapter):
     name = Path(adapter).name
     if name not in ADAPTERS:
         raise ValueError('Unknown analysis adapter')
+    backend = os.environ.get('BRANCHLENS_ANALYZER_BACKEND', 'local')
+    if backend == 'container':
+        docker = shutil.which('docker')
+        if not docker:
+            raise RuntimeError('Container analyzer requires Docker')
+        image = os.environ.get('BRANCHLENS_ANALYZER_IMAGE', 'branchlens-analyzer:local')
+        return [docker, 'run', '--rm', '-i', '--network=none', '--read-only',
+                '--cap-drop=ALL', '--security-opt=no-new-privileges', '--memory=1g',
+                '--cpus=1', '--pids-limit=64', '--user=1000:1000',
+                '--entrypoint=node', image, '--permission', '--max-old-space-size=512',
+                '--allow-fs-read=/app/' + name, '--allow-fs-read=/app/framework.cjs',
+                '--allow-fs-read=/app/vendor/*', '/app/' + name]
+    if backend != 'local':
+        raise ValueError('Unknown analyzer backend')
     node = shutil.which('node')
     if not node:
         raise RuntimeError('Node.js is required for analysis')
