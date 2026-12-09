@@ -1,4 +1,6 @@
 import json
+import os
+from cryptography.fernet import Fernet
 import tempfile
 from pathlib import Path
 import threading
@@ -32,6 +34,7 @@ class ReviewGuidance(unittest.TestCase):
             repo.mkdir()
             base,head=sample(repo)
             init(root)
+            key=Fernet.generate_key()
             with connect(root) as db:
                 r=analyze(repo,base,head,DEFAULT,db)
                 self.assertIn('total',r['summary'])
@@ -40,18 +43,18 @@ class ReviewGuidance(unittest.TestCase):
                 db.execute('insert into repos values(?,?,?)',('shop/api',1,json.dumps(DEFAULT)))
                 db.execute('insert into reports(repo,num,title,head,data,created) values(?,?,?,?,?,0)',('shop/api',1,'Review',head,json.dumps(r)))
                 import hashlib
-                db.execute('insert into sessions values(?,?,?,?)',(hashlib.sha256(b'session').hexdigest(),'token','reviewer',9999999999))
+                db.execute('insert into sessions values(?,?,?,?)',(hashlib.sha256(b'session').hexdigest(),Fernet(key).encrypt(b'token').decode(),'reviewer',9999999999))
             svc=ThreadingHTTPServer(('127.0.0.1',0),server.Handler)
             threading.Thread(target=svc.serve_forever,daemon=True).start()
             url=f'http://127.0.0.1:{svc.server_port}/api/report/1'
             edge=['api/checkout.py','billing/invoice.py']
             def send(kind,edge=edge):
-                req=urllib.request.Request(url,json.dumps(dict(kind=kind,edge=edge)).encode(),{'Cookie':'sid=session','X-Impact-Request':'review'})
+                req=urllib.request.Request(url,json.dumps(dict(kind=kind,edge=edge)).encode(),{'Content-Type':'application/json','Cookie':'sid=session','X-Impact-Request':'review'})
                 with urllib.request.urlopen(req) as res:
                     return json.load(res)
             perms={'pull':True,'admin':False}
             try:
-                with patch.object(server,'ROOT',root),patch.object(server.github,'api',return_value={'permissions':perms}):
+                with patch.dict(os.environ,BRANCHLENS_SESSION_KEY=key.decode()),patch.object(server,'ROOT',root),patch.object(server.github,'api',return_value={'permissions':perms}):
                     self.assertTrue(send('suggest correction')['saved'])
                     with self.assertRaises(HTTPError) as err:
                         send('apply correction')

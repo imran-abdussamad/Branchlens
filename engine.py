@@ -7,7 +7,7 @@ import json
 from pathlib import PurePosixPath as Path
 import re
 import subprocess
-from symbol_core import analyze_core
+from symbol_core import analyze_core, AnalysisLimitExceeded
 from review import git
 import frontend
 import go_support
@@ -62,7 +62,10 @@ def snapshot(repo, rev, config, db):
     frontend_entries = []
     configs = {}
     source_text = {}
-    for entry in git(repo,'ls-tree','-rlz',rev).split(b'\0'):
+    total=0
+    entries=git(repo,'ls-tree','-rlz',rev).split(b'\0')
+    if len(entries)>100001: raise AnalysisLimitExceeded('Repository tree exceeds entry limit')
+    for entry in entries:
         if not entry:
             continue
         meta, raw = entry.split(b'\t',1)
@@ -70,6 +73,8 @@ def snapshot(repo, rev, config, db):
         path = raw.decode('utf-8','replace')
         if kind != b'blob' or any(fnmatchcase(path,g) for g in config['ignore']):
             continue
+        total+=min(int(size),524288)
+        if total>64_000_000: raise AnalysisLimitExceeded('Legacy snapshot exceeds resource limit')
         files[path] = None
         if mode != b'120000' and (path.endswith('.json') or Path(path).name=='go.mod') and int(size)<=524288:
             configs[path]=git(repo,'cat-file','blob',oid.decode()).decode('utf-8-sig','replace')
@@ -212,13 +217,18 @@ def walk(seeds, edges):
 def _revision_text(repo, rev, changed_paths=None, changes=False):
     """Read bounded API/migration text directly from a Git revision."""
     result={}
-    for entry in git(repo,'ls-tree','-rlz',rev).split(b'\0'):
+    total=0
+    entries=git(repo,'ls-tree','-rlz',rev).split(b'\0')
+    if len(entries)>100001: raise AnalysisLimitExceeded('Repository tree exceeds entry limit')
+    for entry in entries:
         if not entry: continue
         meta,raw=entry.split(b'\t',1)
         mode,kind,oid,size=meta.split()
         if kind!=b'blob' or mode==b'120000' or int(size)>524288: continue
         path=raw.decode('utf-8','replace')
         if path.endswith(('.sql','.yaml','.yml','.py','.go','.js','.jsx','.ts','.tsx','.mjs','.cjs','.java','.rb','.php','.cs')) or Path(path).name.lower() in ('openapi.json','swagger.json') or ('openapi' in path.lower() and path.endswith('.json')):
+            total+=int(size)
+            if total>64_000_000: raise AnalysisLimitExceeded('Contract snapshot exceeds resource limit')
             result[path]=git(repo,'cat-file','blob',oid.decode()).decode('utf-8-sig','replace')
     return result
 

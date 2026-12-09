@@ -3,24 +3,27 @@ import argparse
 import hashlib
 import hmac
 from http import HTTPStatus
-from http.cookies import SimpleCookie
+from http.cookies import SimpleCookie, CookieError
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import logging
 import os
 from pathlib import Path
 import secrets
+import sqlite3
 import threading
 import time
 from urllib.error import HTTPError
 from urllib.parse import parse_qs, quote, urlencode, urlparse
 import urllib.request
 import github
-from store import connect, init, receive, event
+from store import connect, init, receive, event, transaction
 from worker import run
+from session_crypto import session_cipher
 
 ROOT=Path(os.getenv('IMPACT_DATA','data'))
 DEMO=False
+WORKER=None
 
 
 def cookie(name,value,ttl):
@@ -29,6 +32,10 @@ def cookie(name,value,ttl):
 
 
 class Handler(BaseHTTPRequestHandler):
+    timeout = 15
+    server_version = 'BranchLens'
+    sys_version = ''
+
     def log_message(self,*args):
         pass  # OAuth callback URLs contain short-lived codes.
 
@@ -46,18 +53,34 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def handle_one(self):
+        if self.command=='GET' and urlparse(self.path).path in ('/healthz','/readyz'):
+            return self.health(urlparse(self.path).path)
         try:
-            with connect(ROOT) as db:
+            with transaction(ROOT) as db:
                 self.route(db)
+        except (TimeoutError, ConnectionError):
+            self.close_connection = True
         except PermissionError:
             self.reply(403,b'Access denied. Sign in again if your session expired.')
-        except (ValueError,KeyError,TypeError):
+        except (ValueError,KeyError,TypeError,CookieError):
             self.reply(400,b'Invalid request')
         except HTTPError as exc:
             self.reply(403 if exc.code in (401,403,404) else 502,b'GitHub request unsuccessful')
         except Exception:
             logging.exception('Request failed')
             self.reply(500,b'Request failed')
+
+    def health(self,path):
+        ready=True
+        if path=='/readyz':
+            try:
+                from contextlib import closing
+                with closing(sqlite3.connect(f'{(ROOT / "impact.sqlite").resolve().as_uri()}?mode=ro', uri=True, timeout=1)) as db:
+                    db.execute('select 1 from jobs limit 1').fetchone()
+                ready=DEMO or (WORKER is not None and WORKER.is_alive())
+            except (sqlite3.Error,OSError):
+                ready=False
+        self.reply(200 if ready else 503,json.dumps({'status':'ok' if ready else 'unavailable','mode':'preview' if DEMO else 'live'}).encode(),'application/json')
 
     do_GET=do_POST=handle_one
 
@@ -74,10 +97,22 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(200,json.dumps(data).encode(),'application/json')
         body=b''
         if self.command=='POST':
-            size=int(self.headers.get('Content-Length','0'))
-            if not 0<size<=4_000_000:
+            lengths = self.headers.get_all('Content-Length', [])
+            if self.headers.get_all('Transfer-Encoding') or len(lengths) != 1 or not lengths[0].isascii() or not lengths[0].isdecimal() or len(lengths[0]) > 10:
+                self.close_connection = True
+                return self.reply(400,b'Invalid request framing')
+            size=int(lengths[0])
+            limit=4_000_000 if path=='/webhook' else 65_536
+            if not 0<size<=limit:
+                self.close_connection = True
                 return self.reply(413)
+            if self.headers.get_content_type() != 'application/json':
+                self.close_connection = True
+                return self.reply(415)
             body=self.rfile.read(size)
+            if len(body)!=size:
+                self.close_connection = True
+                return self.reply(400,b'Incomplete request body')
         if path=='/webhook' and self.command=='POST' and not DEMO:
             signature='sha256='+hmac.new(os.environ['WEBHOOK_SECRET'].encode(),body,'sha256').hexdigest()
             if not hmac.compare_digest(signature,self.headers.get('X-Hub-Signature-256','')):
@@ -85,6 +120,8 @@ class Handler(BaseHTTPRequestHandler):
             receive(db,self.headers['X-GitHub-Delivery'],self.headers['X-GitHub-Event'],json.loads(body))
             db.commit()
             return self.reply(202)
+        if self.command=='POST' and not path.startswith('/api/'):
+            return self.reply(405,headers=[('Allow','GET')])
         if path=='/login' and not DEMO:
             state=secrets.token_urlsafe(32)
             return redirect('https://github.com/login/oauth/authorize?'+urlencode(dict(client_id=os.environ['GITHUB_CLIENT_ID'],state=state,redirect_uri=os.environ['PUBLIC_URL']+'/callback')),[('Set-Cookie',cookie('state',state,600))])
@@ -98,7 +135,7 @@ class Handler(BaseHTTPRequestHandler):
             actor=github.api('/user',token)['login']
             session=secrets.token_urlsafe(32)
             db.execute('delete from sessions where expires<?',(time.time(),))
-            db.execute('insert into sessions values(?,?,?,?)',(hashlib.sha256(session.encode()).hexdigest(),token,actor,time.time()+3600))
+            db.execute('insert into sessions values(?,?,?,?)',(hashlib.sha256(session.encode()).hexdigest(),session_cipher().encrypt(token.encode()).decode(),actor,time.time()+3600))
             db.commit()
             return redirect('/overview',[('Set-Cookie',cookie('sid',session,3600)),('Set-Cookie',cookie('state','',0))])
         if path=='/' and 'demo' in parse_qs(url.query, keep_blank_values=True):
@@ -117,12 +154,16 @@ class Handler(BaseHTTPRequestHandler):
             if DEMO:
                 return True
             try:
-                perms=github.api('/repos/'+repo,session['token']).get('permissions',{})
+                perms=github.api('/repos/'+repo,session_cipher().decrypt(session['token'].encode()).decode()).get('permissions',{})
                 return perms.get('admin' if admin else 'pull',False)
             except HTTPError as exc:
                 if exc.code in (403,404):
                     return False
                 raise
+        if path=='/api/home' and self.command!='GET':
+            return self.reply(405,headers=[('Allow','GET')])
+        if path=='/api/config' and self.command!='POST':
+            return self.reply(405,headers=[('Allow','POST')])
         if path=='/api/home':
             repos=[]
             for row in db.execute('select * from repos order by name'):
@@ -218,7 +259,11 @@ if __name__=='__main__':
                 parser.error('Missing '+key)
         if not os.environ['PUBLIC_URL'].startswith('https://'):
             parser.error('PUBLIC_URL must use HTTPS')
-        threading.Thread(target=run,args=(ROOT,),daemon=True).start()
+        session_cipher()  # Fail closed if the encryption key is missing or invalid.
+        with transaction(ROOT) as db:
+            db.execute("delete from sessions where token not like 'gAAAA%'")
+        WORKER=threading.Thread(target=run,args=(ROOT,),daemon=True)
+        WORKER.start()
     address='127.0.0.1' if DEMO else os.getenv('BIND_ADDRESS','127.0.0.1')
     print(f'Listening on http://{address}:{args.port}',flush=True)
     ThreadingHTTPServer((address,args.port),Handler).serve_forever()

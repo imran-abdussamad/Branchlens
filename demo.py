@@ -4,7 +4,7 @@ import tempfile
 import time
 from pathlib import Path
 from engine import analyze
-from store import connect,DEFAULT
+from store import connect,DEFAULT, transaction
 
 
 def sample(directory, frontend=False, framework=False):
@@ -48,7 +48,7 @@ def sample(directory, frontend=False, framework=False):
 
 
 def seed(root):
-    with connect(root) as db:
+    with transaction(root) as db:
         cfg=dict(DEFAULT,services={'Billing':'billing/*','Checkout':'api/*','Storefront':'src/*'})
         repo='example/checkout'
         db.execute('insert or ignore into repos values(?,?,?)',(repo,0,json.dumps(cfg)))

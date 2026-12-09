@@ -8,7 +8,7 @@ import subprocess
 
 
 def git(repo, *args):
-    return subprocess.check_output(['git', '-C', str(repo), *args])
+    return subprocess.check_output(['git', '-C', str(repo), *args], timeout=60, stdin=subprocess.DEVNULL)
 
 
 def paths(data):

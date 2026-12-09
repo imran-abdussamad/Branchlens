@@ -1,4 +1,6 @@
 import json
+import os
+from contextlib import contextmanager
 import sqlite3
 import time
 from pathlib import Path
@@ -7,14 +9,32 @@ DEFAULT = dict(branches=['*'],ignore=['vendor/*','node_modules/*','.venv/*'],ser
 
 
 def connect(root):
-    root.mkdir(parents=True,exist_ok=True)
-    db = sqlite3.connect(root/'impact.sqlite',timeout=30)
+    root = Path(root)
+    root.mkdir(mode=0o700,parents=True,exist_ok=True)
+    path = root / 'impact.sqlite'
+    if os.name == 'posix':
+        fd = os.open(path, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+        try:
+            os.fchmod(fd, 0o600)
+        finally:
+            os.close(fd)
+    db = sqlite3.connect(path,timeout=30)
     db.row_factory=sqlite3.Row
     return db
 
 
+@contextmanager
+def transaction(root):
+    db = connect(root)
+    try:
+        with db:
+            yield db
+    finally:
+        db.close()
+
+
 def init(root):
-    with connect(root) as db:
+    with transaction(root) as db:
         db.executescript("""
         pragma journal_mode=WAL;
         create table if not exists cache(key text primary key,data text);
@@ -22,7 +42,11 @@ def init(root):
         create table if not exists jobs(id integer primary key,delivery text unique,repo text,num integer,state text,attempts integer default 0,available real default 0,error text);
         create table if not exists reports(id integer primary key,repo text,num integer,title text,head text,data text,created real,unique(repo,num,head));
         create table if not exists events(id integer primary key,repo text,report integer,actor text,kind text,target text,at real);
+        create table if not exists deliveries(id text primary key, received real not null);
+        create index if not exists jobs_ready on jobs(state,available,id);
+        create index if not exists reports_repo_created on reports(repo,created);
         create table if not exists sessions(key text primary key,token text,actor text,expires real);
+        create index if not exists sessions_expires on sessions(expires);
         """)
 
 
@@ -31,6 +55,10 @@ def event(db,repo,report,actor,kind,target=''):
 
 
 def receive(db, delivery, kind, payload):
+    if not isinstance(delivery, str) or not 0 < len(delivery) <= 128:
+        raise ValueError('Invalid webhook delivery identifier')
+    if not db.execute('insert or ignore into deliveries values(?,?)',(delivery,time.time())).rowcount:
+        return
     action = payload.get('action')
     install = payload.get('installation',{}).get('id')
     if not install:

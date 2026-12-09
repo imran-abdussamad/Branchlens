@@ -5,8 +5,44 @@ import os
 import time
 from pathlib import Path
 import github
-from engine import analyze
-from store import connect,event
+import subprocess
+import sys
+import signal
+import tempfile
+from contextlib import contextmanager
+from analysis_process import analysis_environment
+from store import connect,event, transaction
+
+
+def isolated_review(directory,base,head,config):
+    payload=json.dumps(dict(repo=str(Path(directory).resolve()),base=base,head=head,config=config)).encode()
+    env=analysis_environment()
+    # Preserve only administrator-selected execution backend, not credentials.
+    for name in ('BRANCHLENS_ANALYZER_BACKEND','BRANCHLENS_ANALYZER_IMAGE'):
+        if name in os.environ: env[name]=os.environ[name]
+    with tempfile.TemporaryFile() as output_file:
+        return _run_review(payload,env,output_file)
+
+
+def _run_review(payload,env,output_file):
+    proc=subprocess.Popen([sys.executable,str(Path(__file__).with_name('isolated_review.py'))],
+                          stdin=subprocess.PIPE,stdout=output_file,env=env,
+                          start_new_session=(os.name=='posix'))
+    try:
+        proc.communicate(payload,timeout=300)
+    except subprocess.TimeoutExpired:
+        if os.name=='posix':
+            try: os.killpg(proc.pid,signal.SIGKILL)
+            except ProcessLookupError: pass
+        else: proc.kill()
+        proc.communicate()
+        raise
+    if proc.returncode:
+        raise RuntimeError('Review subprocess failed')
+    if output_file.tell()>32_000_000:
+        raise ValueError('Review output exceeds limit')
+    output_file.seek(0)
+    return json.load(output_file)
 
 
 def process(root,db,job):
@@ -15,7 +51,7 @@ def process(root,db,job):
     if not settings:
         return
     config=json.loads(settings['config'])
-    token=github.installation_token(settings['installation'])
+    token=github.installation_token(settings['installation'],repo)
     endpoint=f'/repos/{repo}/pulls/{num}'
     pr=github.api(endpoint,token)
     branch=pr['base']['ref']
@@ -26,9 +62,10 @@ def process(root,db,job):
         github.finish_check(repo,run_id,token,'neutral','Neutral — outside configured branches',branch)
         return
     try:
-        directory=github.checkout(root/'repos',repo,num,branch,token)
-        base,head=pr['base']['sha'],pr['head']['sha']
-        report=analyze(directory,base,head,config,db)
+        with tempfile.TemporaryDirectory(prefix='branchlens-fetch-',dir=root) as work:
+            directory=github.checkout(Path(work),repo,num,branch,token)
+            base,head=pr['base']['sha'],pr['head']['sha']
+            report=isolated_review(directory,base,head,config)
         from datetime import datetime
         report['opened_at']=datetime.fromisoformat(pr['created_at'].replace('Z','+00:00')).timestamp()
         from summary import explain
@@ -47,20 +84,47 @@ def process(root,db,job):
         raise
 
 
+@contextmanager
+def worker_lock(root):
+    # SQLite service is deliberately single-worker. Prevent overlapping recovery.
+    import fcntl
+    with (Path(root)/'worker.lock').open('a') as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX | fcntl.LOCK_NB)
+        try:
+            yield
+        finally:
+            fcntl.flock(lock,fcntl.LOCK_UN)
+
+
 def run(root):
-    with connect(root) as db:
-        db.execute("update jobs set state='queued' where state='running'")
+    with worker_lock(root):
+        run_locked(root)
+
+
+def run_locked(root):
+    with transaction(root) as db:
+        db.execute("update jobs set state=case when attempts>=5 then 'failed' else 'queued' end where state='running'")
     while True:
-        with connect(root) as db:
-            job=db.execute("update jobs set state='running',attempts=attempts+1 where id=(select id from jobs where state='queued' and available<=? order by id limit 1) returning *",(time.time(),)).fetchone()
-            db.commit()
-            if job:
-                try:
-                    process(root,db,job)
-                    db.execute("update jobs set state='done',error=null where id=?",(job['id'],))
-                except Exception as exc:
-                    db.rollback()
-                    logging.warning('Job %s failed: %s',job['id'],type(exc).__name__)
-                    db.execute('update jobs set state=?,error=?,available=? where id=?',('failed' if job['attempts']>=5 else 'queued',type(exc).__name__,time.time()+5*2**job['attempts'],job['id']))
+        try:
+            job=run_once(root)
+        except Exception:
+            logging.exception('Worker database operation failed')
+            time.sleep(5)
+            continue
         if not job:
             time.sleep(1)
+
+
+def run_once(root):
+    with transaction(root) as db:
+        job=db.execute("update jobs set state='running',attempts=attempts+1 where id=(select id from jobs where state='queued' and attempts<5 and available<=? order by id limit 1) returning *",(time.time(),)).fetchone()
+        db.commit()
+        if job:
+            try:
+                process(root,db,job)
+                db.execute("update jobs set state='done',error=null where id=?",(job['id'],))
+            except Exception as exc:
+                db.rollback()
+                logging.warning('Job %s failed: %s',job['id'],type(exc).__name__)
+                db.execute('update jobs set state=?,error=?,available=? where id=?',('failed' if job['attempts']>=5 else 'queued',type(exc).__name__,time.time()+5*2**job['attempts'],job['id']))
+    return bool(job)
