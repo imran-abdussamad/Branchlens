@@ -15,7 +15,7 @@ def process(root,db,job):
     if not settings:
         return
     config=json.loads(settings['config'])
-    token=github.installation_token(settings['installation'])
+    token=github.installation_token(settings['installation'],repo)
     endpoint=f'/repos/{repo}/pulls/{num}'
     pr=github.api(endpoint,token)
     branch=pr['base']['ref']
