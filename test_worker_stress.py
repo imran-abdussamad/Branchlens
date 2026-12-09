@@ -56,11 +56,15 @@ class WorkerStress(unittest.TestCase):
 
     def test_transient_poll_failure(self):
         stop=threading.Event()
-        def finish(root):
+        attempts=[]
+        def poll(root):
+            attempts.append(root)
+            if len(attempts)==1:
+                raise RuntimeError('temporary failure')
             stop.set()
             return False
-        with patch.object(worker,'run_once',side_effect=[RuntimeError('temporary failure'),False]) as poll:
-            with patch.object(stop,'wait',side_effect=lambda seconds: stop.set()):
+        with patch.object(worker,'run_once',side_effect=poll):
+            with patch.object(stop,'wait',return_value=False):
                 worker.run(self.root,stop)
-        self.assertEqual(poll.call_count,1)
+        self.assertEqual(len(attempts),2)
         self.assertTrue(stop.is_set())
