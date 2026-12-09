@@ -2,6 +2,7 @@
 import json
 import posixpath
 import subprocess
+from analysis_process import analysis_environment, node_command
 from pathlib import Path
 from review import git
 
@@ -17,8 +18,8 @@ def index(repo, entries, files, db, warnings):
             return
         batch = [{'path': paths[0], 'source': git(repo, 'cat-file', 'blob', oid).decode('utf-8-sig', 'replace')}
                  for (_, oid), paths in pending.items()]
-        result = subprocess.run(['node', str(ADAPTER)], input=json.dumps(batch), text=True,
-                                capture_output=True, check=True, timeout=60)
+        result = subprocess.run(node_command(ADAPTER), input=json.dumps(batch), text=True,
+                                capture_output=True, check=True, timeout=60, env=analysis_environment())
         for ((key, _), paths), facts in zip(pending.items(), json.loads(result.stdout), strict=True):
             db.execute('insert or ignore into cache values(?,?)', (key, json.dumps(facts)))
             for path in paths:
@@ -73,8 +74,8 @@ def configured_targets(files, configs):
     if not requests or not configs:
         return {}
     payload = dict(files=list(files), configs=configs, imports=requests)
-    result = subprocess.run(['node',str(ADAPTER.with_name('resolve.cjs'))],
-                            input=json.dumps(payload),text=True,capture_output=True,check=True,timeout=60)
+    result = subprocess.run(node_command('resolve.cjs'),
+                            input=json.dumps(payload),text=True,capture_output=True,check=True,timeout=60, env=analysis_environment())
     return dict(zip(requests,json.loads(result.stdout),strict=True))
 
 
