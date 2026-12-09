@@ -5,8 +5,36 @@ import os
 import time
 from pathlib import Path
 import github
-from engine import analyze
+import subprocess
+import sys
+import signal
+from analysis_process import analysis_environment
 from store import connect,event, transaction
+
+
+def isolated_review(directory,base,head,config):
+    payload=json.dumps(dict(repo=str(Path(directory).resolve()),base=base,head=head,config=config)).encode()
+    env=analysis_environment()
+    # Preserve only administrator-selected execution backend, not credentials.
+    for name in ('BRANCHLENS_ANALYZER_BACKEND','BRANCHLENS_ANALYZER_IMAGE'):
+        if name in os.environ: env[name]=os.environ[name]
+    proc=subprocess.Popen([sys.executable,str(Path(__file__).with_name('isolated_review.py'))],
+                          stdin=subprocess.PIPE,stdout=subprocess.PIPE,env=env,
+                          start_new_session=(os.name=='posix'))
+    try:
+        output,_=proc.communicate(payload,timeout=300)
+    except subprocess.TimeoutExpired:
+        if os.name=='posix':
+            try: os.killpg(proc.pid,signal.SIGKILL)
+            except ProcessLookupError: pass
+        else: proc.kill()
+        proc.communicate()
+        raise
+    if proc.returncode:
+        raise RuntimeError('Review subprocess failed')
+    if len(output)>32_000_000:
+        raise ValueError('Review output exceeds limit')
+    return json.loads(output)
 
 
 def process(root,db,job):
@@ -28,7 +56,7 @@ def process(root,db,job):
     try:
         directory=github.checkout(root/'repos',repo,num,branch,token)
         base,head=pr['base']['sha'],pr['head']['sha']
-        report=analyze(directory,base,head,config,db)
+        report=isolated_review(directory,base,head,config)
         from datetime import datetime
         report['opened_at']=datetime.fromisoformat(pr['created_at'].replace('Z','+00:00')).timestamp()
         from summary import explain
