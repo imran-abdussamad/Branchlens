@@ -3,7 +3,7 @@ import argparse
 import hashlib
 import hmac
 from http import HTTPStatus
-from http.cookies import SimpleCookie
+from http.cookies import SimpleCookie, CookieError
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import logging
@@ -29,6 +29,10 @@ def cookie(name,value,ttl):
 
 
 class Handler(BaseHTTPRequestHandler):
+    timeout = 15
+    server_version = 'BranchLens'
+    sys_version = ''
+
     def log_message(self,*args):
         pass  # OAuth callback URLs contain short-lived codes.
 
@@ -49,9 +53,11 @@ class Handler(BaseHTTPRequestHandler):
         try:
             with connect(ROOT) as db:
                 self.route(db)
+        except (TimeoutError, ConnectionError):
+            self.close_connection = True
         except PermissionError:
             self.reply(403,b'Access denied. Sign in again if your session expired.')
-        except (ValueError,KeyError,TypeError):
+        except (ValueError,KeyError,TypeError,CookieError):
             self.reply(400,b'Invalid request')
         except HTTPError as exc:
             self.reply(403 if exc.code in (401,403,404) else 502,b'GitHub request unsuccessful')
@@ -74,10 +80,22 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(200,json.dumps(data).encode(),'application/json')
         body=b''
         if self.command=='POST':
-            size=int(self.headers.get('Content-Length','0'))
-            if not 0<size<=4_000_000:
+            lengths = self.headers.get_all('Content-Length', [])
+            if self.headers.get_all('Transfer-Encoding') or len(lengths) != 1 or not lengths[0].isascii() or not lengths[0].isdecimal() or len(lengths[0]) > 10:
+                self.close_connection = True
+                return self.reply(400,b'Invalid request framing')
+            size=int(lengths[0])
+            limit=4_000_000 if path=='/webhook' else 65_536
+            if not 0<size<=limit:
+                self.close_connection = True
                 return self.reply(413)
+            if self.headers.get_content_type() != 'application/json':
+                self.close_connection = True
+                return self.reply(415)
             body=self.rfile.read(size)
+            if len(body)!=size:
+                self.close_connection = True
+                return self.reply(400,b'Incomplete request body')
         if path=='/webhook' and self.command=='POST' and not DEMO:
             signature='sha256='+hmac.new(os.environ['WEBHOOK_SECRET'].encode(),body,'sha256').hexdigest()
             if not hmac.compare_digest(signature,self.headers.get('X-Hub-Signature-256','')):
@@ -85,6 +103,8 @@ class Handler(BaseHTTPRequestHandler):
             receive(db,self.headers['X-GitHub-Delivery'],self.headers['X-GitHub-Event'],json.loads(body))
             db.commit()
             return self.reply(202)
+        if self.command=='POST' and not path.startswith('/api/'):
+            return self.reply(405,headers=[('Allow','GET')])
         if path=='/login' and not DEMO:
             state=secrets.token_urlsafe(32)
             return redirect('https://github.com/login/oauth/authorize?'+urlencode(dict(client_id=os.environ['GITHUB_CLIENT_ID'],state=state,redirect_uri=os.environ['PUBLIC_URL']+'/callback')),[('Set-Cookie',cookie('state',state,600))])
@@ -123,6 +143,10 @@ class Handler(BaseHTTPRequestHandler):
                 if exc.code in (403,404):
                     return False
                 raise
+        if path=='/api/home' and self.command!='GET':
+            return self.reply(405,headers=[('Allow','GET')])
+        if path=='/api/config' and self.command!='POST':
+            return self.reply(405,headers=[('Allow','POST')])
         if path=='/api/home':
             repos=[]
             for row in db.execute('select * from repos order by name'):
