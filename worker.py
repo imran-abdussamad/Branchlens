@@ -9,6 +9,7 @@ import subprocess
 import sys
 import signal
 import tempfile
+import threading
 from contextlib import contextmanager
 from analysis_process import analysis_environment
 from store import connect,event, transaction
@@ -96,23 +97,29 @@ def worker_lock(root):
             fcntl.flock(lock,fcntl.LOCK_UN)
 
 
-def run(root):
-    with worker_lock(root):
-        run_locked(root)
-
-
-def run_locked(root):
+def recover_interrupted(root):
+    # Caller must hold worker_lock; never recover jobs owned by a live worker.
     with transaction(root) as db:
-        db.execute("update jobs set state=case when attempts>=5 then 'failed' else 'queued' end where state='running'")
-    while True:
+        db.execute("update jobs set state=case when attempts>=5 then 'failed' else 'queued' end,error='Interrupted',available=0 where state='running'")
+
+
+def run(root,stop=None):
+    with worker_lock(root):
+        run_locked(root,stop)
+
+
+def run_locked(root,stop=None):
+    stop=stop if stop is not None else threading.Event()
+    recover_interrupted(root)
+    while not stop.is_set():
         try:
             job=run_once(root)
         except Exception:
             logging.exception('Worker database operation failed')
-            time.sleep(5)
+            stop.wait(5)
             continue
         if not job:
-            time.sleep(1)
+            stop.wait(1)
 
 
 def run_once(root):

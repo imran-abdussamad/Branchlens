@@ -30,4 +30,4 @@ if __name__ == "__main__":
         server.DEMO = True
         server.init(server.ROOT)
         seed(server.ROOT)
-        ThreadingHTTPServer(("0.0.0.0", int(port)), PreviewHandler).serve_forever()
+        server.serve_until_stopped(ThreadingHTTPServer(("0.0.0.0", int(port)), PreviewHandler))
