@@ -50,3 +50,27 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install pip-audit
       - run: python -m pip_audit -r requirements.txt
+  container-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: docker build -t branchlens:ci .
+      - name: Verify restricted preview container
+        run: |
+          docker run -d --name branchlens-ci --network none --read-only --cap-drop ALL --security-opt no-new-privileges --memory 1g --cpus 2 --pids-limit 128 --tmpfs /tmp:rw,nosuid,nodev,size=128m branchlens:ci
+          for i in $(seq 1 60); do
+            if docker exec branchlens-ci python -c "import json,urllib.request,os; assert os.getuid()!=0; assert json.load(urllib.request.urlopen('http://127.0.0.1:10000/readyz',timeout=2))=={'status':'ok','mode':'preview'}"; then
+              exit 0
+            fi
+            sleep 2
+          done
+          exit 1
+      - name: Container diagnostics
+        if: always()
+        run: docker logs branchlens-ci || true
+      - name: Cleanup
+        if: always()
+        run: docker rm -f branchlens-ci || true
