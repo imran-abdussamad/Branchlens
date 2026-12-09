@@ -24,6 +24,10 @@ Store the key in the hosting provider's secret configuration, not Git, logs or c
 
 Use a dedicated persistent private data directory owned by the service user. Verify existing directory permissions, backups and restore procedures. Run one service instance and one worker only. Preview mode is sample data, not evidence of live GitHub integration.
 
+## Optional container analyzer backend
+
+On a trusted Docker host, build the reviewed image with `docker build -t branchlens-analyzer:local .` and set `BRANCHLENS_ANALYZER_BACKEND=container` and `BRANCHLENS_ANALYZER_IMAGE=branchlens-analyzer:local`. The launcher uses no host mounts, no forwarded application environment, no network, a read-only root filesystem, a non-root user, dropped capabilities, no-new-privileges, 1 GiB memory, one CPU, 64 PIDs and a 50-second in-container timeout. Image pulling is disabled during analysis. Build and update the trusted image separately. Docker daemon access is privileged; do not expose its socket to an internet-facing service. This backend requires a trusted external execution host and is not a supported assumption for Render. It isolates the three Node adapters only; Git fetch, Python parsing and other legacy paths remain outside this boundary. The local backend remains the default. Container lifecycle cleanup under daemon/client failure requires operational validation.
+
 ## Release gates (not yet satisfied)
 
 - Full regression suite and dependency advisory audit pass; review vendored TypeScript separately.
