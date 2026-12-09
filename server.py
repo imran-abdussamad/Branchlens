@@ -16,7 +16,7 @@ from urllib.error import HTTPError
 from urllib.parse import parse_qs, quote, urlencode, urlparse
 import urllib.request
 import github
-from store import connect, init, receive, event
+from store import connect, init, receive, event, transaction
 from worker import run
 from session_crypto import session_cipher
 
@@ -52,7 +52,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def handle_one(self):
         try:
-            with connect(ROOT) as db:
+            with transaction(ROOT) as db:
                 self.route(db)
         except (TimeoutError, ConnectionError):
             self.close_connection = True
@@ -244,7 +244,7 @@ if __name__=='__main__':
         if not os.environ['PUBLIC_URL'].startswith('https://'):
             parser.error('PUBLIC_URL must use HTTPS')
         session_cipher()  # Fail closed if the encryption key is missing or invalid.
-        with connect(ROOT) as db:
+        with transaction(ROOT) as db:
             db.execute("delete from sessions where token not like 'gAAAA%'")
         threading.Thread(target=run,args=(ROOT,),daemon=True).start()
     address='127.0.0.1' if DEMO else os.getenv('BIND_ADDRESS','127.0.0.1')
