@@ -18,14 +18,16 @@ def api(path, token, data=None, method=None):
         return json.load(response)
 
 
-def installation_token(installation):
+def installation_token(installation, repo):
+    if not re.fullmatch(r'[\w.-]+/[\w.-]+',repo,re.ASCII) or any(part in ('.','..') for part in repo.split('/')):
+        raise ValueError('Invalid repository')
     def encode(value):
         return base64.urlsafe_b64encode(value).rstrip(b'=')
     now = int(time.time())
     payload = encode(b'{"alg":"RS256","typ":"JWT"}')+b'.'+encode(json.dumps(dict(iat=now-60,exp=now+480,iss=os.environ['GITHUB_APP_ID'])).encode())
     signature = subprocess.check_output(['openssl','dgst','-sha256','-sign',os.environ['GITHUB_PRIVATE_KEY']],input=payload,timeout=15,env=analysis_environment())
     jwt = (payload+b'.'+encode(signature)).decode()
-    return api(f'/app/installations/{int(installation)}/access_tokens',jwt,{})['token']
+    return api(f'/app/installations/{int(installation)}/access_tokens',jwt,{'repositories':[repo.split('/')[1]],'permissions':{'contents':'read','pull_requests':'read','checks':'write'}})['token']
 
 
 def checkout(root, repo, number, base_branch, token):
