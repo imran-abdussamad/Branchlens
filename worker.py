@@ -20,11 +20,16 @@ def isolated_review(directory,base,head,config):
     # Preserve only administrator-selected execution backend, not credentials.
     for name in ('BRANCHLENS_ANALYZER_BACKEND','BRANCHLENS_ANALYZER_IMAGE'):
         if name in os.environ: env[name]=os.environ[name]
+    with tempfile.TemporaryFile() as output_file:
+        return _run_review(payload,env,output_file)
+
+
+def _run_review(payload,env,output_file):
     proc=subprocess.Popen([sys.executable,str(Path(__file__).with_name('isolated_review.py'))],
-                          stdin=subprocess.PIPE,stdout=subprocess.PIPE,env=env,
+                          stdin=subprocess.PIPE,stdout=output_file,env=env,
                           start_new_session=(os.name=='posix'))
     try:
-        output,_=proc.communicate(payload,timeout=300)
+        proc.communicate(payload,timeout=300)
     except subprocess.TimeoutExpired:
         if os.name=='posix':
             try: os.killpg(proc.pid,signal.SIGKILL)
@@ -34,9 +39,10 @@ def isolated_review(directory,base,head,config):
         raise
     if proc.returncode:
         raise RuntimeError('Review subprocess failed')
-    if len(output)>32_000_000:
+    if output_file.tell()>32_000_000:
         raise ValueError('Review output exceeds limit')
-    return json.loads(output)
+    output_file.seek(0)
+    return json.load(output_file)
 
 
 def process(root,db,job):
