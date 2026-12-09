@@ -6,7 +6,7 @@ import time
 from pathlib import Path
 import github
 from engine import analyze
-from store import connect,event
+from store import connect,event, transaction
 
 
 def process(root,db,job):
@@ -48,11 +48,11 @@ def process(root,db,job):
 
 
 def run(root):
-    with connect(root) as db:
-        db.execute("update jobs set state='queued' where state='running'")
+    with transaction(root) as db:
+        db.execute("update jobs set state=case when attempts>=5 then 'failed' else 'queued' end where state='running'")
     while True:
-        with connect(root) as db:
-            job=db.execute("update jobs set state='running',attempts=attempts+1 where id=(select id from jobs where state='queued' and available<=? order by id limit 1) returning *",(time.time(),)).fetchone()
+        with transaction(root) as db:
+            job=db.execute("update jobs set state='running',attempts=attempts+1 where id=(select id from jobs where state='queued' and attempts<5 and available<=? order by id limit 1) returning *",(time.time(),)).fetchone()
             db.commit()
             if job:
                 try:
