@@ -11,6 +11,8 @@ from http.server import BaseHTTPRequestHandler,HTTPServer
 from unittest.mock import patch
 
 from agent_tools import query
+from engine import analyze
+from store import DEFAULT, init, transaction
 from demo import sample
 from summary import explain
 from ci.selected import run
@@ -33,8 +35,11 @@ class Agents(unittest.TestCase):
     def test_cli_patch_mcp_queries(self):
         patchtext=git(self.repo,'diff',self.base,self.head).decode()
         report=query(self.repo,self.root/'cache','impact_of_diff',{'base':self.base,'patch':patchtext})
-        self.assertEqual(report['tests'],[])
-        self.assertEqual(report['test_coverage'][0]['status'],'no_reference')
+        self.assertEqual(report['version'],2)
+        self.assertEqual(report['decision'],'incomplete')
+        self.assertTrue(report['incomplete'])
+        self.assertTrue(any('billing/invoice.py' in gap for gap in report['analysis_gaps']))
+        self.assertEqual(report['findings'],[])
         self.assertEqual(git(self.repo,'status','--porcelain'),b'')
         requests=[{'id':1,'method':'initialize'}, {'id':2,'method':'tools/list'},
                   {'id':3,'method':'tools/call','params':{'name':'tests_for','arguments':{'path':'billing/invoice.py'}}}]
@@ -64,7 +69,11 @@ class Agents(unittest.TestCase):
         server=HTTPServer(('127.0.0.1',0),Model)
         self.addCleanup(server.server_close);self.addCleanup(server.shutdown)
         threading.Thread(target=server.serve_forever,daemon=True).start()
-        report=query(self.repo,self.root/'cache','impact_of_diff',{'base':self.base})
+        cache=self.root/'cache'
+        init(cache)
+        with transaction(cache) as db:
+            report=analyze(self.repo,self.base,self.head,DEFAULT,db)
+        self.assertTrue(report['findings'])
         with patch.dict(os.environ,TRIAGE_ENDPOINT=f'http://127.0.0.1:{server.server_port}/v1/chat/completions'):
             self.assertIn('Reviewer priority',explain(report));self.assertEqual(report['triage']['source'],'model')
             self.assertEqual(explain(report),report['summary']);self.assertEqual(report['triage']['source'],'deterministic')
@@ -77,8 +86,10 @@ class Agents(unittest.TestCase):
         git(self.repo,'add','.');git(self.repo,'commit','-qm','Add node test')
         lib.write_text('exports.sum=()=>2');git(self.repo,'commit','-qam','Update total')
         r=query(self.repo,self.root/'cache','impact_of_diff',{'base':'HEAD~1'})
-        self.assertEqual(r['tests'],[test.name])
-        self.assertEqual(run(self.repo,r['tests'][0]),0)
+        self.assertEqual(r['version'],2)
+        selected=query(self.repo,self.root/'cache','tests_for',{'path':lib.name})
+        self.assertIn(test.name,selected['results'])
+        self.assertEqual(run(self.repo,test.name),0)
         lib.write_text('exports.sum=()=>3');self.assertEqual(run(self.repo,test.name),1)
         test.write_text("require('node:test').skip('skipped',()=>{})");self.assertEqual(run(self.repo,test.name),3)
         self.assertEqual(status({'conclusion':'success','steps':[{'name':'No executed tests','conclusion':'success'}]}),'Skipped / empty')
