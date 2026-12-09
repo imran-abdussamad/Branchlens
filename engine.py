@@ -217,7 +217,10 @@ def walk(seeds, edges):
 def _revision_text(repo, rev, changed_paths=None, changes=False):
     """Read bounded API/migration text directly from a Git revision."""
     result={}
-    for entry in git(repo,'ls-tree','-rlz',rev).split(b'\0'):
+    total=0
+    entries=git(repo,'ls-tree','-rlz',rev).split(b'\0')
+    if len(entries)>100001: raise AnalysisLimitExceeded('Repository tree exceeds entry limit')
+    for entry in entries:
         if not entry: continue
         meta,raw=entry.split(b'\t',1)
         mode,kind,oid,size=meta.split()
