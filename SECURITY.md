@@ -9,6 +9,7 @@ BranchLens statically inspects repository content. Treat every repository, Git o
 - Authenticated encryption of OAuth tokens using Fernet.
 - Owner-only database file permissions on POSIX; newly created data directories use mode 0700.
 - Bounded API request bodies, socket inactivity timeouts and explicit HTTP framing validation.
+- On POSIX, the shared Git inspection helper enforces a 32 MB stdout limit while reading and a 60-second deadline per invocation. Network fetch and aggregate job storage are separate limits.
 - Compiler snapshots bounded to 2,000,000 bytes per file, 32,000,000 bytes and 10,000 files per revision.
 - Node adapters run with an allowlisted environment, restricted filesystem permissions, a V8 old-generation heap limit and wall-clock timeout.
 
@@ -41,3 +42,9 @@ Do not expose live scanning to arbitrary repositories until isolation and resour
 ## Reporting
 
 Report suspected vulnerabilities privately to the repository maintainer. Do not include access tokens, private repository contents or other secrets in public issues.
+
+### Database backup and restore (Linux)
+
+Use the service account and an existing private backup directory on a durable volume. From the BranchLens checkout, run `python database_snapshot.py /data/impact.sqlite /backups/branchlens-YYYYMMDD.sqlite` with a fresh filename. The SQLite backup includes committed WAL transactions and checks integrity before publishing. Protect backups like the original database and keep the session encryption key separately.
+
+For a restore drill, create a fresh private directory with `mkdir -m 700 /restore/branchlens`. Run `python database_snapshot.py /backups/branchlens-YYYYMMDD.sqlite /restore/branchlens/impact.sqlite`. Verify known report IDs and repository counts against your recovery records. For an actual cutover, stop the old worker first, point IMPACT_DATA at the restored directory, start a single instance with its original secrets and check /readyz. Reconcile deliveries received since the snapshot before resuming work. Preserve the original data directory for rollback.

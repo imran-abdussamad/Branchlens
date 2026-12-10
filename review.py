@@ -4,11 +4,47 @@ import ast
 from collections import defaultdict, deque
 from html import escape
 from pathlib import Path
+import os
+import selectors
 import subprocess
+import time
+
+
+MAX_GIT_OUTPUT = 32_000_000
+GIT_TIMEOUT = 60
+
+
+class AnalysisLimitExceeded(RuntimeError):
+    """Analysis cannot safely proceed within configured resource limits."""
 
 
 def git(repo, *args):
-    return subprocess.check_output(['git', '-C', str(repo), *args], timeout=60, stdin=subprocess.DEVNULL)
+    command = ['git', '-C', str(repo), *args]
+    if os.name != 'posix':
+        # Windows selectors cannot monitor subprocess pipes.
+        return subprocess.check_output(command, timeout=GIT_TIMEOUT, stdin=subprocess.DEVNULL)
+    deadline = time.monotonic() + GIT_TIMEOUT
+    output = bytearray()
+    with subprocess.Popen(command, stdout=subprocess.PIPE, stdin=subprocess.DEVNULL) as child:
+        try:
+            with selectors.DefaultSelector() as selector:
+                selector.register(child.stdout, selectors.EVENT_READ)
+                while True:
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0 or not selector.select(remaining):
+                        raise subprocess.TimeoutExpired(command, GIT_TIMEOUT)
+                    chunk = os.read(child.stdout.fileno(), 65536)
+                    if not chunk:
+                        break
+                    if len(output) + len(chunk) > MAX_GIT_OUTPUT:
+                        raise AnalysisLimitExceeded('Git output exceeds byte limit')
+                    output.extend(chunk)
+            if child.wait(timeout=max(0, deadline - time.monotonic())):
+                raise subprocess.CalledProcessError(child.returncode, command)
+        finally:
+            if child.poll() is None:
+                child.kill()
+    return bytes(output)
 
 
 def paths(data):

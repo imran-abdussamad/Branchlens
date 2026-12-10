@@ -21,7 +21,8 @@ class PreviewHandler(server.Handler):
 if __name__ == "__main__":
     port = os.environ.get("PORT", "10000")
     if os.environ.get("GITHUB_APP_ID"):
-        os.environ.setdefault("PUBLIC_URL", os.environ["RENDER_EXTERNAL_URL"])
+        if not os.environ.get("PUBLIC_URL") and os.environ.get("RENDER_EXTERNAL_URL"):
+            os.environ["PUBLIC_URL"] = os.environ["RENDER_EXTERNAL_URL"]
         os.environ["BIND_ADDRESS"] = "0.0.0.0"
         os.execv(sys.executable, [sys.executable, "server.py", "--port", port])
 

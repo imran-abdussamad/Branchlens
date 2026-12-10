@@ -5,7 +5,6 @@ Manifest is JSON: [{"repo":"/trusted/local/checkout","base":"<sha>","head":"<sha
 Labels must be prepared independently of BranchLens outputs.
 """
 import argparse
-from collections import Counter
 import json
 from pathlib import Path
 import re
@@ -49,11 +48,21 @@ def evaluate(cases):
                 recall=tp/(tp+fn) if tp+fn else None,
                 abstentions=abstentions,results=rows)
 
+def passes_precision_gate(result):
+    # Compare exact counts so a rounded display value cannot change the decision.
+    return 10 * result['tp'] > 9 * (result['tp'] + result['fp'])
+
+
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('manifest',type=Path)
+    parser.add_argument('--require-release-precision', action='store_true',
+                        help='Exit unsuccessfully unless measured precision exceeds 90 percent')
     args=parser.parse_args()
     cases=json.loads(args.manifest.read_text())
     if not isinstance(cases,list) or not cases:
         parser.error('Provide a nonempty independently labelled corpus')
-    print(json.dumps(evaluate(cases),indent=2))
+    result = evaluate(cases)
+    print(json.dumps(result, indent=2))
+    if args.require_release_precision and not passes_precision_gate(result):
+        parser.exit(1, 'Precision gate requires measurable precision strictly above 90 percent.\n')
