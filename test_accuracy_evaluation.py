@@ -1,6 +1,6 @@
 import unittest
 from unittest.mock import patch
-from evaluate_accuracy import evaluate
+from evaluate_accuracy import evaluate, passes_precision_gate
 
 class AccuracyEvaluation(unittest.TestCase):
     def test_metrics_and_abstentions(self):
@@ -18,3 +18,8 @@ class AccuracyEvaluation(unittest.TestCase):
         self.assertEqual((result['tp'],result['fp'],result['fn'],result['abstentions']),(1,1,2,1))
         self.assertEqual(result['precision'],0.5)
         self.assertAlmostEqual(result['recall'],1/3)
+
+    def test_release_precision_boundary(self):
+        for tp, fp, expected in ((0, 0, False), (9, 1, False), (10, 1, True)):
+            with self.subTest(tp=tp, fp=fp):
+                self.assertEqual(passes_precision_gate(dict(tp=tp, fp=fp)), expected)

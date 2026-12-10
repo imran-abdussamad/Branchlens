@@ -28,11 +28,11 @@ The working-tree mode considers tracked changes only. For committed revisions us
 ## Verification
 
 ```sh
-python -m unittest test_core_projects
+python -m unittest discover -v
 python benchmark_core.py
 ```
 
-The benchmark contains six synthetic cases. These are smoke tests, not evidence of real-world precision or recall. Some legacy tests still require migration.
+The benchmark contains six synthetic cases. These are smoke tests, not evidence of real-world precision or recall.
 
 ## Design boundaries
 
@@ -47,3 +47,5 @@ See [CORE.md](CORE.md) for detailed configuration, project resolution, limitatio
 ## Release criteria
 
 Before claiming production-grade accuracy, validate against independently labelled real pull requests, report precision, recall and abstentions, and meet the documented precision target of greater than 90%.
+
+With an independently labelled manifest, run `python evaluate_accuracy.py manifest.json --require-release-precision`. This prints exact-site counts, recall and abstentions and fails for undefined precision or precision at or below 90%. Corpus provenance and representativeness require separate review.

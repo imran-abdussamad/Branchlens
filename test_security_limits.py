@@ -1,3 +1,5 @@
+import os
+import tempfile
 import subprocess
 import unittest
 from unittest.mock import patch
@@ -33,11 +35,17 @@ class SecurityLimits(unittest.TestCase):
                 self.assertEqual(payload['base'], {})
                 self.assertEqual(payload['head'], {})
 
-    def test_git_timeout(self):
-        with patch.object(review.subprocess, 'check_output', return_value=b'') as run:
-            review.git('.', 'status')
-            self.assertEqual(run.call_args.kwargs['timeout'], 60)
-            self.assertEqual(run.call_args.kwargs['stdin'], subprocess.DEVNULL)
+    @unittest.skipUnless(os.name == 'posix', 'Hosted POSIX runtime')
+    def test_git_output_deadline_and_byte_limit(self):
+        with tempfile.TemporaryDirectory() as repo:
+            subprocess.run(['git', 'init', '-q', repo], check=True)
+            with patch.object(review, 'MAX_GIT_OUTPUT', 1):
+                with self.assertRaises(review.AnalysisLimitExceeded):
+                    review.git(repo, 'rev-parse', '--git-dir')
+            with patch.object(review, 'GIT_TIMEOUT', 0):
+                with self.assertRaises(subprocess.TimeoutExpired):
+                    review.git(repo, 'rev-parse', '--git-dir')
+            self.assertEqual(review.git(repo, 'rev-parse', '--git-dir'), b'.git\n')
 
 
 if __name__ == '__main__':
