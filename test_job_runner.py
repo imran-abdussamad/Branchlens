@@ -68,6 +68,8 @@ class JobRunnerTests(unittest.TestCase):
         with patch("job_runner.shutil.which", return_value="/usr/bin/docker"), \
              patch("job_runner._docker_environment", return_value={"DOCKER_HOST": "tcp://runner:2376"}), \
              patch("job_runner._run_docker", side_effect=fake_docker), \
+             patch("job_runner._start_volume_keeper", return_value="a" * 64), \
+             patch("job_runner._remove_container"), \
              patch("job_runner._run_container", side_effect=fake_container):
             report = job_runner.run_isolated_job(
                 "owner/repo", 12, "main", "short-lived-installation-token",
