@@ -19,21 +19,77 @@ MAX_OUTPUT_BYTES = 32_000_000
 REPO_PATTERN = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", re.ASCII)
 
 
+def _read_secret_file(variable, limit):
+    path = os.environ.get(variable)
+    if not path:
+        raise RuntimeError(f"Container runner requires {variable}")
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
+    fd = os.open(path, flags)
+    try:
+        import stat
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            raise ValueError(f"{variable} must point to a regular secret file")
+        data = os.read(fd, limit + 1)
+    finally:
+        os.close(fd)
+    if not data or len(data) > limit:
+        raise ValueError(f"{variable} is empty or exceeds its size limit")
+    return data
+
+
 def _docker_environment(config_dir):
     env = {
         key: os.environ[key]
-        for key in (
-            "PATH", "SYSTEMROOT", "WINDIR", "LANG", "LC_ALL",
-            "DOCKER_HOST", "DOCKER_TLS_VERIFY", "DOCKER_CERT_PATH",
-            "DOCKER_API_VERSION",
-        )
+        for key in ("PATH", "SYSTEMROOT", "WINDIR", "LANG", "LC_ALL", "DOCKER_API_VERSION")
         if key in os.environ
     }
-    if not env.get("DOCKER_HOST"):
+    host = os.environ.get("DOCKER_HOST")
+    if not host:
         raise RuntimeError("Container job backend requires an explicit DOCKER_HOST")
+
+    env["DOCKER_HOST"] = host
     env["HOME"] = str(config_dir)
     env["DOCKER_CONFIG"] = str(config_dir)
-    return env
+
+    if host.startswith("ssh://"):
+        ssh_dir = Path(config_dir) / ".ssh"
+        ssh_dir.mkdir(mode=0o700)
+        private_key = _read_secret_file("BRANCHLENS_RUNNER_SSH_KEY_FILE", 16384)
+        known_hosts = _read_secret_file("BRANCHLENS_RUNNER_SSH_KNOWN_HOSTS_FILE", 65536)
+        key_path = ssh_dir / "id_ed25519"
+        known_hosts_path = ssh_dir / "known_hosts"
+        key_path.write_bytes(private_key)
+        key_path.chmod(0o600)
+        known_hosts_path.write_bytes(known_hosts)
+        known_hosts_path.chmod(0o600)
+        ssh_config = (
+            "Host *\\n"
+            f"  IdentityFile {key_path}\\n"
+            "  IdentitiesOnly yes\\n"
+            f"  UserKnownHostsFile {known_hosts_path}\\n"
+            "  StrictHostKeyChecking yes\\n"
+            "  BatchMode yes\\n"
+            "  PasswordAuthentication no\\n"
+            "  KbdInteractiveAuthentication no\\n"
+            "  ForwardAgent no\\n"
+            "  ClearAllForwardings yes\\n"
+            "  ConnectTimeout 10\\n"
+            "  ServerAliveInterval 15\\n"
+            "  ServerAliveCountMax 2\\n"
+        )
+        config_path = ssh_dir / "config"
+        config_path.write_text(ssh_config)
+        config_path.chmod(0o600)
+        return env
+
+    if host.startswith("tcp://"):
+        if os.environ.get("DOCKER_TLS_VERIFY") != "1" or not os.environ.get("DOCKER_CERT_PATH"):
+            raise RuntimeError("TCP Docker endpoints require mutual TLS verification")
+        env["DOCKER_TLS_VERIFY"] = "1"
+        env["DOCKER_CERT_PATH"] = os.environ["DOCKER_CERT_PATH"]
+        return env
+
+    raise RuntimeError("Use a private ssh:// Docker endpoint or tcp:// with mutual TLS")
 
 
 def _run_docker(docker, args, env, input_data=None, timeout=30, output_limit=65536):
