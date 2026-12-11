@@ -79,8 +79,19 @@ class JobRunnerTests(unittest.TestCase):
         self.assertEqual(calls[0][1]["token"], "short-lived-installation-token")
         self.assertNotIn("token", calls[1][1])
         self.assertNotIn("short-lived-installation-token", json.dumps(calls[1][1]))
-        self.assertIn("o=size=512m,uid=0,gid=0,mode=0755", docker_calls[0])
+        self.assertIn("o=size=512m,uid=1000,gid=1000,mode=0755", docker_calls[0])
         self.assertEqual(docker_calls[-1][:3], ["volume", "rm", "-f"])
+
+    def test_volume_keeper_preserves_tmpfs_mount_without_network(self):
+        args = job_runner._keeper_args("branchlens-job-test", "branchlens-job:test")
+        self.assertIn("--network=none", args)
+        self.assertIn("--read-only", args)
+        self.assertIn("--user=1000:1000", args)
+        self.assertEqual(
+            args[args.index("--mount") + 1],
+            "type=volume,src=branchlens-job-test,dst=/workspace",
+        )
+        self.assertEqual(args[-2:], ["branchlens-job:test", "infinity"])
 
     def test_unknown_container_mode_is_rejected(self):
         with self.assertRaises(ValueError):
