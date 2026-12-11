@@ -85,6 +85,10 @@ def main():
     if sys.argv[1] == "fetch":
         fetch()
     else:
+        if sys.platform.startswith("linux"):
+            import resource
+            resource.setrlimit(resource.RLIMIT_FSIZE, (64_000_000, 64_000_000))
+            resource.setrlimit(resource.RLIMIT_CPU, (240, 250))
         analyze()
 
 
