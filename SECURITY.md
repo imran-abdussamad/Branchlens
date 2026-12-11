@@ -35,15 +35,31 @@ Build the trusted job image from this repository and preload it on the runner da
     docker build -t branchlens-job:release .
     docker image inspect branchlens-job:release
 
+### Preferred connection: SSH with pinned host identity
+
 Configure the application with:
 
 - `BRANCHLENS_JOB_BACKEND=container`
 - `BRANCHLENS_JOB_IMAGE=branchlens-job:release` (prefer an immutable digest reference)
+- `DOCKER_HOST=ssh://branchlens-runner@runner.example.com`
+- `BRANCHLENS_RUNNER_SSH_KEY_FILE=/etc/secrets/branchlens-runner-key`
+- `BRANCHLENS_RUNNER_SSH_KNOWN_HOSTS_FILE=/etc/secrets/branchlens-runner-known-hosts`
+
+Store the private key and the independently verified SSH host key in Render Secret Files (or the equivalent secret-file facility on the application host). The client writes temporary SSH configuration with strict host-key checking, batch mode, agent forwarding disabled and a private temporary identity. Do not disable host-key checking or generate trusted fingerprints from an unauthenticated network scan.
+
+On the dedicated Linux runner, create a dedicated SSH account and install only the application's public key. Restrict that key in `authorized_keys` to the Docker API transport command (`docker system dial-stdio`), with port forwarding, agent forwarding, PTY and X11 disabled. The account needs Docker daemon access; membership in the Docker group is effectively root-equivalent. Treat the key as a privileged production credential, use a single-tenant runner, and never run unrelated workloads or secrets on that host. Restrict inbound SSH to the application's known outbound IP ranges or a private VPN path. Do not expose TCP port 2375/2376 publicly.
+
+### Alternative connection: mutual TLS
+
+If SSH transport is unavailable, configure:
+
 - `DOCKER_HOST=tcp://runner.internal:2376`
 - `DOCKER_TLS_VERIFY=1`
 - `DOCKER_CERT_PATH=/run/secrets/docker-client`
 
-The Docker CLI is included in the application image. The remote runner must already have the exact trusted image because job execution uses `--pull=never`. Use a dedicated runner host, mutual TLS, network ACLs, and an egress policy that allows the fetch stage to reach only the required GitHub endpoints. Docker's default bridge network is not itself an egress allowlist. Do not mount a shared Docker socket into an internet-facing application or share this daemon with unrelated workloads: access to the Docker API is highly privileged.
+The client certificate directory must contain `ca.pem`, `cert.pem` and `key.pem`. The firewall must restrict the listener to the application's known source IPs or a private network. Plain TCP Docker endpoints and local Unix Docker sockets are rejected by the job runner.
+
+The Docker CLI and SSH client are included in the application image. The remote runner must already have the exact trusted image because job execution uses `--pull=never`. Use a dedicated runner host, enforced egress policy and network ACLs. Docker's default bridge network is not itself an egress allowlist; use a controlled egress proxy or host firewall policy for the fetch stage. Do not mount a shared Docker socket into an internet-facing application or share this daemon with unrelated workloads: access to the Docker API is highly privileged.
 
 A networkless, minimal keeper process holds the tmpfs volume mount across stages; it runs only `sleep` and receives no repository input. The fetch container has bridge networking and a writable 512 MiB tmpfs-backed repository volume owned by the unprivileged fetch UID; the analysis container has `--network=none` and a read-only repository volume. Both use a read-only root filesystem, dropped Linux capabilities, no-new-privileges, 1 GiB memory, one CPU, 64 PIDs, a 128 MiB temporary filesystem and a job deadline. The analyzer output and request are byte-limited. The repository volume consumes runner memory, so cap concurrent jobs and monitor host memory. The application secrets and OAuth credentials are not forwarded to either container. The short-lived installation token is present only in the fetch container and its Git subprocess environment.
 
