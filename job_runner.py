@@ -90,12 +90,59 @@ def _container_args(mode, volume, cidfile, image):
     # Fetch writes the disposable volume. Analysis runs as the image's
     # unprivileged application user and receives the volume read-only.
     if mode == "fetch":
-        args.append("--user=0:0")
+        args.append("--user=1000:1000")
     else:
         args.append("--env=BRANCHLENS_ANALYZER_BACKEND=local")
         args.append("--user=1000:1000")
     args.extend(["--entrypoint=python", image, "/app/job_sandbox.py", mode])
     return args
+
+
+def _remove_container(docker, env, container_id):
+    if not isinstance(container_id, str) or not re.fullmatch(r"[0-9a-f]{64}", container_id):
+        return
+    try:
+        _run_docker(
+            docker, ["rm", "-f", container_id], env,
+            timeout=15, output_limit=1024,
+        )
+    except (RuntimeError, TimeoutError, ValueError):
+        logging.warning("Could not confirm job container cleanup")
+
+
+def _keeper_args(volume, image):
+    return [
+        "run", "--rm", "--detach",
+        "--network=none",
+        "--read-only",
+        "--cap-drop=ALL",
+        "--security-opt=no-new-privileges",
+        "--memory=128m", "--memory-swap=128m", "--cpus=0.25",
+        "--pids-limit=8",
+        "--mount", f"type=volume,src={volume},dst=/workspace",
+        "--pull=never",
+        "--user=1000:1000",
+        "--entrypoint=sleep", image, "infinity",
+    ]
+
+
+def _start_volume_keeper(docker, env, volume, image):
+    with tempfile.TemporaryDirectory(prefix="branchlens-keeper-cid-") as directory:
+        cidfile = Path(directory) / "container.cid"
+        args = _keeper_args(volume, image)
+        args[3:3] = ["--cidfile", str(cidfile)]
+        try:
+            output = _run_docker(docker, args, env, timeout=30, output_limit=1024)
+        except TimeoutError:
+            try:
+                _remove_container(docker, env, cidfile.read_text().strip())
+            except OSError:
+                pass
+            raise
+        container_id = output.decode("ascii", "replace").strip()
+        if not re.fullmatch(r"[0-9a-f]{64}", container_id):
+            raise RuntimeError("Could not identify disposable volume keeper")
+        return container_id
 
 
 def _run_container(docker, env, mode, volume, image, payload, timeout):
@@ -112,14 +159,9 @@ def _run_container(docker, env, mode, volume, image, payload, timeout):
             )
         except TimeoutError:
             try:
-                container_id = cidfile.read_text().strip()
-                if re.fullmatch(r"[0-9a-f]{64}", container_id):
-                    _run_docker(
-                        docker, ["rm", "-f", container_id], env,
-                        timeout=15, output_limit=1024,
-                    )
-            except (OSError, RuntimeError, TimeoutError, ValueError):
-                logging.warning("Could not confirm timed-out job container cleanup")
+                _remove_container(docker, env, cidfile.read_text().strip())
+            except OSError:
+                logging.warning("Could not read timed-out job container ID")
             raise
 
 
@@ -173,7 +215,12 @@ def run_isolated_job(repo, number, branch, token, base, head, config):
             timeout=30,
             output_limit=1024,
         )
+        keeper_id = None
         try:
+            # Keep the tmpfs-backed volume mounted across the short-lived fetch
+            # and analysis containers. The keeper itself has no network and
+            # executes only sleep; it never receives repository data as code.
+            keeper_id = _start_volume_keeper(docker, env, volume, image)
             _run_container(
                 docker, env, "fetch", volume, image,
                 {"repo": repo, "number": number, "branch": branch, "token": token},
@@ -189,6 +236,8 @@ def run_isolated_job(repo, number, branch, token, base, head, config):
                 raise ValueError("Analyzer returned an invalid report")
             return report
         finally:
+            if keeper_id:
+                _remove_container(docker, env, keeper_id)
             try:
                 _run_docker(
                     docker, ["volume", "rm", "-f", volume], env,
