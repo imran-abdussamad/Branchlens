@@ -1,5 +1,5 @@
 FROM node:22-bookworm-slim
-RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-venv git openssl ca-certificates && rm -rf /var/lib/apt/lists/* \
+RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-venv git docker.io openssh-client openssl ca-certificates && rm -rf /var/lib/apt/lists/* \
     && python3 -m venv /opt/branchlens-venv
 ENV PATH="/opt/branchlens-venv/bin:$PATH" PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PORT=10000 IMPACT_DATA=/data
 WORKDIR /app

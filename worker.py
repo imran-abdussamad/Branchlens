@@ -63,10 +63,19 @@ def process(root,db,job):
         github.finish_check(repo,run_id,token,'neutral','Neutral — outside configured branches',branch)
         return
     try:
-        with tempfile.TemporaryDirectory(prefix='branchlens-fetch-',dir=root) as work:
-            directory=github.checkout(Path(work),repo,num,branch,token)
-            base,head=pr['base']['sha'],pr['head']['sha']
-            report=isolated_review(directory,base,head,config)
+        base,head=pr['base']['sha'],pr['head']['sha']
+        backend=os.environ.get('BRANCHLENS_JOB_BACKEND','local')
+        if backend=='container':
+            from job_runner import run_isolated_job
+            report=run_isolated_job(repo,num,branch,token,base,head,config)
+        elif backend=='local':
+            # Development compatibility only. Hosted V1 deployments must use
+            # the full-job container backend before accepting untrusted repos.
+            with tempfile.TemporaryDirectory(prefix='branchlens-fetch-',dir=root) as work:
+                directory=github.checkout(Path(work),repo,num,branch,token)
+                report=isolated_review(directory,base,head,config)
+        else:
+            raise RuntimeError('Unknown repository job backend')
         from datetime import datetime
         report['opened_at']=datetime.fromisoformat(pr['created_at'].replace('Z','+00:00')).timestamp()
         from summary import explain

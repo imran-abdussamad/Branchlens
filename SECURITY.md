@@ -26,7 +26,49 @@ Store the key in the hosting provider's secret configuration, not Git, logs or c
 
 Use a dedicated persistent private data directory owned by the service user. Verify existing directory permissions, backups and restore procedures. Run one service instance and one worker only. Preview mode is sample data, not evidence of live GitHub integration.
 
+## Full-job container backend (V1 target)
+
+Set `BRANCHLENS_JOB_BACKEND=container` to run both Git fetch and analysis in disposable job containers. The application process obtains the short-lived GitHub installation token and passes it only to the fetch container over standard input. The fetch container uses the fixed GitHub repository URL, disables redirects and submodules, and writes the bare repository to a uniquely named disposable Docker volume. The analysis container receives that volume read-only, has no network, runs as UID 1000, and receives no GitHub token or application secrets. The volume is removed after the job, including error paths.
+
+Build the trusted job image from this repository and preload it on the runner daemon:
+
+    docker build -t branchlens-job:release .
+    docker image inspect branchlens-job:release
+
+### Preferred connection: SSH with pinned host identity
+
+Configure the application with:
+
+- `BRANCHLENS_JOB_BACKEND=container`
+- `BRANCHLENS_JOB_IMAGE=branchlens-job:release` (prefer an immutable digest reference)
+- `DOCKER_HOST=ssh://branchlens-runner@runner.example.com`
+- `BRANCHLENS_RUNNER_SSH_KEY_FILE=/etc/secrets/branchlens-runner-key`
+- `BRANCHLENS_RUNNER_SSH_KNOWN_HOSTS_FILE=/etc/secrets/branchlens-runner-known-hosts`
+
+Store the private key and the independently verified SSH host key in Render Secret Files (or the equivalent secret-file facility on the application host). The client writes temporary SSH configuration with strict host-key checking, batch mode, agent forwarding disabled and a private temporary identity. Do not disable host-key checking or generate trusted fingerprints from an unauthenticated network scan.
+
+On the dedicated Linux runner, create a dedicated SSH account and install only the application's public key. Restrict that key in `authorized_keys` to the Docker API transport command (`docker system dial-stdio`), with port forwarding, agent forwarding, PTY and X11 disabled. The account needs Docker daemon access; membership in the Docker group is effectively root-equivalent. Treat the key as a privileged production credential, use a single-tenant runner, and never run unrelated workloads or secrets on that host. Restrict inbound SSH to the application's known outbound IP ranges or a private VPN path. Do not expose TCP port 2375/2376 publicly.
+
+### Alternative connection: mutual TLS
+
+If SSH transport is unavailable, configure:
+
+- `DOCKER_HOST=tcp://runner.internal:2376`
+- `DOCKER_TLS_VERIFY=1`
+- `DOCKER_CERT_PATH=/run/secrets/docker-client`
+
+The client certificate directory must contain `ca.pem`, `cert.pem` and `key.pem`. The firewall must restrict the listener to the application's known source IPs or a private network. Plain TCP Docker endpoints and local Unix Docker sockets are rejected by the job runner.
+
+The Docker CLI and SSH client are included in the application image. The remote runner must already have the exact trusted image because job execution uses `--pull=never`. Use a dedicated runner host, enforced egress policy and network ACLs. Docker's default bridge network is not itself an egress allowlist; use a controlled egress proxy or host firewall policy for the fetch stage. Do not mount a shared Docker socket into an internet-facing application or share this daemon with unrelated workloads: access to the Docker API is highly privileged.
+
+A networkless, minimal keeper process holds the tmpfs volume mount across stages; it runs only `sleep` and receives no repository input. The fetch container has bridge networking and a writable 512 MiB tmpfs-backed repository volume owned by the unprivileged fetch UID; the analysis container has `--network=none` and a read-only repository volume. Both use a read-only root filesystem, dropped Linux capabilities, no-new-privileges, 1 GiB memory, one CPU, 64 PIDs, a 128 MiB temporary filesystem and a job deadline. The analyzer output and request are byte-limited. The repository volume consumes runner memory, so cap concurrent jobs and monitor host memory. The application secrets and OAuth credentials are not forwarded to either container. The short-lived installation token is present only in the fetch container and its Git subprocess environment.
+
+This backend is an opt-in execution boundary, not proof of complete isolation. Validate the daemon's user-namespace and seccomp configuration, runner egress policy, image provenance, storage cleanup, cancellation and timeout behavior in staging. A daemon outage can leave an orphaned disposable volume; monitor and periodically reconcile volumes labelled `branchlens.ephemeral=true`. The local job backend remains the development default and is not acceptable for hosted V1 scanning of untrusted repositories. Render's standard runtime does not provide this Docker runner; use a separately managed runner service or keep live scanning disabled there until a supported isolated execution service is available.
+
 ## Optional container analyzer backend
+
+The older `BRANCHLENS_ANALYZER_BACKEND=container` option isolates only the Node adapters. It is useful for CLI development and is not a substitute for `BRANCHLENS_JOB_BACKEND=container`, because it does not isolate Git fetch or Python analysis. On a trusted Docker host, build the image with `docker build -t branchlens-analyzer:local .` and set `BRANCHLENS_ANALYZER_BACKEND=container` and `BRANCHLENS_ANALYZER_IMAGE=branchlens-analyzer:local`. The launcher uses no host mounts, no forwarded application environment, no network, a read-only root filesystem, a non-root user, dropped capabilities, no-new-privileges, 1 GiB memory, one CPU, 64 PIDs and a 50-second in-container timeout. Image pulling is disabled during analysis. Docker daemon access is privileged; do not expose its socket to an internet-facing service.
+
 
 On a trusted Docker host, build the reviewed image with `docker build -t branchlens-analyzer:local .` and set `BRANCHLENS_ANALYZER_BACKEND=container` and `BRANCHLENS_ANALYZER_IMAGE=branchlens-analyzer:local`. The launcher uses no host mounts, no forwarded application environment, no network, a read-only root filesystem, a non-root user, dropped capabilities, no-new-privileges, 1 GiB memory, one CPU, 64 PIDs and a 50-second in-container timeout. Image pulling is disabled during analysis. Build and update the trusted image separately. Docker daemon access is privileged; do not expose its socket to an internet-facing service. This backend requires a trusted external execution host and is not a supported assumption for Render. It isolates the three Node adapters only; Git fetch, Python parsing and other legacy paths remain outside this boundary. The local backend remains the default. Container lifecycle cleanup under daemon/client failure requires operational validation.
 

@@ -21,7 +21,7 @@ jobs:
         with:
           node-version: '22'
       - run: python -m pip install -r requirements.txt
-      - run: python -m unittest -v test_core_projects test_security_limits test_http_security test_session_crypto test_analysis_process test_store_security
+      - run: python -m unittest -v test_core_projects test_security_limits test_http_security test_session_crypto test_analysis_process test_store_security test_job_runner
       - run: python benchmark_core.py
   full-suite:
     runs-on: ubuntu-latest
@@ -58,6 +58,23 @@ jobs:
         with:
           persist-credentials: false
       - run: docker build -t branchlens:ci .
+      - name: Verify isolated job stdin transport
+        run: |
+          printf '{"stdin":"attached"}' | docker run --rm -i --network none --read-only --cap-drop ALL --security-opt no-new-privileges --memory 128m --pids-limit 8 --entrypoint python branchlens:ci -c "import json,sys; assert json.load(sys.stdin)=={'stdin':'attached'}"
+      - name: Verify bounded tmpfs repository volume lifecycle
+        run: |
+          set -euo pipefail
+          VOLUME="branchlens-job-smoke-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          KEEPER="branchlens-volume-keeper-smoke"
+          cleanup() {
+            docker rm -f "$KEEPER" >/dev/null 2>&1 || true
+            docker volume rm -f "$VOLUME" >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+          docker volume create --driver local --opt type=tmpfs --opt device=tmpfs --opt o=size=32m,uid=1000,gid=1000,mode=0755 "$VOLUME"
+          docker run -d --rm --name "$KEEPER" --network none --read-only --cap-drop ALL --security-opt no-new-privileges --memory 128m --pids-limit 8 --mount "type=volume,src=$VOLUME,dst=/workspace" --entrypoint=sleep branchlens:ci infinity
+          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 --mount "type=volume,src=$VOLUME,dst=/workspace" --entrypoint=python branchlens:ci -c "from pathlib import Path; Path('/workspace/smoke.txt').write_text('ok')"
+          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 --mount "type=volume,src=$VOLUME,dst=/workspace,readonly" --entrypoint=python branchlens:ci -c "from pathlib import Path; assert Path('/workspace/smoke.txt').read_text()=='ok'"
       - name: Verify disposable analyzer
         env:
           BRANCHLENS_ANALYZER_BACKEND: container
