@@ -74,7 +74,7 @@ def _container_args(mode, volume, cidfile, image):
     readonly = ",readonly" if mode == "analyze" else ""
     network = "bridge" if mode == "fetch" else "none"
     args = [
-        "run", "--rm", "--cidfile", str(cidfile),
+        "run", "--rm", "-i", "--cidfile", str(cidfile),
         "--network", network,
         "--read-only",
         "--cap-drop=ALL",
