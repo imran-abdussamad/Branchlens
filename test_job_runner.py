@@ -1,6 +1,8 @@
 import json
 import os
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 import job_runner
@@ -53,6 +55,47 @@ class JobRunnerTests(unittest.TestCase):
     def test_container_backend_requires_explicit_docker_host(self):
         with patch.dict(os.environ, {}, clear=True):
             with self.assertRaisesRegex(RuntimeError, "DOCKER_HOST"):
+                job_runner._docker_environment("/tmp/docker-config")
+
+    def test_ssh_runner_uses_pinned_host_key_and_private_temporary_identity(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            key = root / "runner_key"
+            known_hosts = root / "known_hosts"
+            docker_home = root / "docker-home"
+            docker_home.mkdir()
+            key.write_text("test-private-key-material")
+            known_hosts.write_text("runner.example ssh-ed25519 AAAATESTKEY")
+            with patch.dict(os.environ, {
+                "DOCKER_HOST": "ssh://branchlens@runner.example",
+                "BRANCHLENS_RUNNER_SSH_KEY_FILE": str(key),
+                "BRANCHLENS_RUNNER_SSH_KNOWN_HOSTS_FILE": str(known_hosts),
+                "GITHUB_PRIVATE_KEY": "/run/secrets/github.pem",
+                "BRANCHLENS_SESSION_KEY": "session-secret",
+            }, clear=True):
+                env = job_runner._docker_environment(docker_home)
+
+            ssh_dir = docker_home / ".ssh"
+            config = (ssh_dir / "config").read_text()
+            self.assertEqual(env["DOCKER_HOST"], "ssh://branchlens@runner.example")
+            self.assertEqual((ssh_dir / "id_ed25519").read_text(), "test-private-key-material")
+            self.assertEqual((ssh_dir / "known_hosts").read_text(), "runner.example ssh-ed25519 AAAATESTKEY")
+            self.assertIn("StrictHostKeyChecking yes", config)
+            self.assertIn("IdentitiesOnly yes", config)
+            self.assertEqual((ssh_dir / "id_ed25519").stat().st_mode & 0o777, 0o600)
+            self.assertEqual((ssh_dir / "config").stat().st_mode & 0o777, 0o600)
+            self.assertNotIn("BRANCHLENS_RUNNER_SSH_KEY_FILE", env)
+            self.assertNotIn("GITHUB_PRIVATE_KEY", env)
+            self.assertNotIn("BRANCHLENS_SESSION_KEY", env)
+
+    def test_tcp_runner_requires_mutual_tls(self):
+        with patch.dict(os.environ, {"DOCKER_HOST": "tcp://runner.internal:2376"}, clear=True):
+            with self.assertRaisesRegex(RuntimeError, "mutual TLS"):
+                job_runner._docker_environment("/tmp/docker-config")
+
+    def test_unix_docker_socket_is_rejected_for_hosted_runner(self):
+        with patch.dict(os.environ, {"DOCKER_HOST": "unix:///var/run/docker.sock"}, clear=True):
+            with self.assertRaisesRegex(RuntimeError, "private ssh"):
                 job_runner._docker_environment("/tmp/docker-config")
 
 
