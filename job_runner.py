@@ -141,6 +141,10 @@ def _start_volume_keeper(docker, env, volume, image):
             raise
         container_id = output.decode("ascii", "replace").strip()
         if not re.fullmatch(r"[0-9a-f]{64}", container_id):
+            try:
+                _remove_container(docker, env, cidfile.read_text().strip())
+            except OSError:
+                pass
             raise RuntimeError("Could not identify disposable volume keeper")
         return container_id
 
@@ -208,7 +212,7 @@ def run_isolated_job(repo, number, branch, token, base, head, config):
                 "volume", "create", "--driver", "local",
                 "--opt", "type=tmpfs",
                 "--opt", "device=tmpfs",
-                "--opt", "o=size=512m,uid=0,gid=0,mode=0755",
+                "--opt", "o=size=512m,uid=1000,gid=1000,mode=0755",
                 "--label", "branchlens.ephemeral=true", volume,
             ],
             env,
