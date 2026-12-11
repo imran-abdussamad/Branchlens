@@ -55,10 +55,10 @@ def evaluate(cases):
 
 def wilson_interval(successes, total, z=1.96):
     """Return a two-sided Wilson score interval, or None for an undefined rate."""
+    if type(successes) is not int or type(total) is not int or total < 0 or not 0 <= successes <= total:
+        raise ValueError('Invalid binomial counts')
     if total == 0:
         return None
-    if type(successes) is not int or type(total) is not int or not 0 <= successes <= total:
-        raise ValueError('Invalid binomial counts')
     if not math.isfinite(z) or z <= 0:
         raise ValueError('Invalid confidence multiplier')
     proportion = successes / total
