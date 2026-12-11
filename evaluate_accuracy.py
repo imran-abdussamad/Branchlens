@@ -6,6 +6,7 @@ Labels must be prepared independently of BranchLens outputs.
 """
 import argparse
 import json
+import math
 from pathlib import Path
 import re
 import time
@@ -43,10 +44,32 @@ def evaluate(cases):
                          tp=sorted(hit),fp=sorted(extra),fn=sorted(missed),
                          incomplete=incomplete,gaps=report['analysis_gaps'],
                          seconds=round(time.monotonic()-started,3)))
-    return dict(cases=len(cases),tp=tp,fp=fp,fn=fn,
-                precision=tp/(tp+fp) if tp+fp else None,
-                recall=tp/(tp+fn) if tp+fn else None,
-                abstentions=abstentions,results=rows)
+    return dict(
+        cases=len(cases), tp=tp, fp=fp, fn=fn,
+        precision=tp/(tp+fp) if tp+fp else None,
+        recall=tp/(tp+fn) if tp+fn else None,
+        precision_95ci=wilson_interval(tp, tp + fp),
+        recall_95ci=wilson_interval(tp, tp + fn),
+        abstentions=abstentions, results=rows,
+    )
+
+def wilson_interval(successes, total, z=1.96):
+    """Return a two-sided Wilson score interval, or None for an undefined rate."""
+    if type(successes) is not int or type(total) is not int or total < 0 or not 0 <= successes <= total:
+        raise ValueError('Invalid binomial counts')
+    if total == 0:
+        return None
+    if not math.isfinite(z) or z <= 0:
+        raise ValueError('Invalid confidence multiplier')
+    proportion = successes / total
+    z2 = z * z
+    denominator = 1 + z2 / total
+    center = (proportion + z2 / (2 * total)) / denominator
+    margin = z * math.sqrt(
+        proportion * (1 - proportion) / total + z2 / (4 * total * total)
+    ) / denominator
+    return [max(0.0, center - margin), min(1.0, center + margin)]
+
 
 def passes_precision_gate(result):
     # Compare exact counts so a rounded display value cannot change the decision.
