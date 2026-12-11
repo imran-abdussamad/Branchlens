@@ -11,6 +11,7 @@ class JobRunnerTests(unittest.TestCase):
         args = job_runner._container_args(
             "fetch", "branchlens-job-test", "/tmp/cid", "branchlens-job:test"
         )
+        self.assertIn("-i", args)
         self.assertIn("--network", args)
         self.assertEqual(args[args.index("--network") + 1], "bridge")
         mount = args[args.index("--mount") + 1]
@@ -23,6 +24,7 @@ class JobRunnerTests(unittest.TestCase):
         args = job_runner._container_args(
             "analyze", "branchlens-job-test", "/tmp/cid", "branchlens-job:test"
         )
+        self.assertIn("-i", args)
         self.assertEqual(args[args.index("--network") + 1], "none")
         self.assertEqual(
             args[args.index("--mount") + 1],
