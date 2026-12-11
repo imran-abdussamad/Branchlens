@@ -1,3 +1,4 @@
+import json
 import os
 import unittest
 from unittest.mock import patch
@@ -51,6 +52,28 @@ class JobRunnerTests(unittest.TestCase):
         with patch.dict(os.environ, {}, clear=True):
             with self.assertRaisesRegex(RuntimeError, "DOCKER_HOST"):
                 job_runner._docker_environment("/tmp/docker-config")
+
+
+    def test_installation_token_is_only_sent_to_fetch_container(self):
+        calls = []
+        def fake_container(docker, env, mode, volume, image, payload, timeout):
+            calls.append((mode, payload))
+            return b'{"ok":true}' if mode == "fetch" else b'{"findings":[]}'
+
+        with patch("job_runner.shutil.which", return_value="/usr/bin/docker"), \
+             patch("job_runner._docker_environment", return_value={"DOCKER_HOST": "tcp://runner:2376"}), \
+             patch("job_runner._run_docker", return_value=b"branchlens-volume"), \
+             patch("job_runner._run_container", side_effect=fake_container):
+            report = job_runner.run_isolated_job(
+                "owner/repo", 12, "main", "short-lived-installation-token",
+                "a" * 40, "b" * 40, {"branches": ["main"]},
+            )
+
+        self.assertEqual(report, {"findings": []})
+        self.assertEqual([mode for mode, _ in calls], ["fetch", "analyze"])
+        self.assertEqual(calls[0][1]["token"], "short-lived-installation-token")
+        self.assertNotIn("token", calls[1][1])
+        self.assertNotIn("short-lived-installation-token", json.dumps(calls[1][1]))
 
     def test_unknown_container_mode_is_rejected(self):
         with self.assertRaises(ValueError):
