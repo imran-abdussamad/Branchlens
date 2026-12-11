@@ -14,7 +14,7 @@ BranchLens statically inspects repository content. Treat every repository, Git o
 - Node adapters run with an allowlisted environment, restricted filesystem permissions, a V8 old-generation heap limit and wall-clock timeout.
 - GitHub Actions workflows pin third-party actions to verified immutable commit SHAs; Dependabot is configured to monitor Actions, Python and Docker dependencies weekly.
 
-These controls are defense in depth, not proof of sandboxing. Git tree enumeration, Git fetch, dependency declaration collection and legacy analysis paths are not comprehensively bounded. Node permissions do not isolate network access or guarantee resistance to hostile input. The V8 heap limit does not cap total process memory.
+These controls are defense in depth, not proof of sandboxing. The local job backend and legacy analysis paths do not provide a unified OS-level boundary for untrusted repository processing. The full-job container backend described below adds bounded fetch storage and job-wide resource controls, but still requires a dedicated runner, enforced egress policy and hostile-input validation. Node permissions alone do not isolate network access or guarantee resistance to hostile input. The V8 heap limit does not cap total process memory.
 
 ## Deployment requirements
 
