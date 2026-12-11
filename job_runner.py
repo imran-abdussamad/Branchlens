@@ -151,7 +151,9 @@ def run_isolated_job(repo, number, branch, token, base, head, config):
     if not docker:
         raise RuntimeError("Container job backend requires the Docker CLI")
     image = os.environ.get("BRANCHLENS_JOB_IMAGE", "branchlens-job:local")
-    if not image or len(image) > 255 or any(ch.isspace() for ch in image):
+    if not isinstance(image, str) or not re.fullmatch(
+        r"[A-Za-z0-9][A-Za-z0-9._/:@-]{0,254}", image, re.ASCII
+    ):
         raise ValueError("Invalid trusted job image reference")
 
     with tempfile.TemporaryDirectory(prefix="branchlens-docker-config-") as config_dir:
