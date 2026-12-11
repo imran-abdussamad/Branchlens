@@ -12,6 +12,7 @@ BranchLens statically inspects repository content. Treat every repository, Git o
 - On POSIX, the shared Git inspection helper enforces a 32 MB stdout limit while reading and a 60-second deadline per invocation. Network fetch and aggregate job storage are separate limits.
 - Compiler snapshots bounded to 2,000,000 bytes per file, 32,000,000 bytes and 10,000 files per revision.
 - Node adapters run with an allowlisted environment, restricted filesystem permissions, a V8 old-generation heap limit and wall-clock timeout.
+- GitHub Actions workflows pin third-party actions to verified immutable commit SHAs; Dependabot is configured to monitor Actions, Python and Docker dependencies weekly.
 
 These controls are defense in depth, not proof of sandboxing. Git tree enumeration, Git fetch, dependency declaration collection and legacy analysis paths are not comprehensively bounded. Node permissions do not isolate network access or guarantee resistance to hostile input. The V8 heap limit does not cap total process memory.
 
