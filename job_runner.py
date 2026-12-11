@@ -63,19 +63,19 @@ def _docker_environment(config_dir):
         known_hosts_path.write_bytes(known_hosts)
         known_hosts_path.chmod(0o600)
         ssh_config = (
-            "Host *\\n"
-            f"  IdentityFile {key_path}\\n"
-            "  IdentitiesOnly yes\\n"
-            f"  UserKnownHostsFile {known_hosts_path}\\n"
-            "  StrictHostKeyChecking yes\\n"
-            "  BatchMode yes\\n"
-            "  PasswordAuthentication no\\n"
-            "  KbdInteractiveAuthentication no\\n"
-            "  ForwardAgent no\\n"
-            "  ClearAllForwardings yes\\n"
-            "  ConnectTimeout 10\\n"
-            "  ServerAliveInterval 15\\n"
-            "  ServerAliveCountMax 2\\n"
+            "Host *\n"
+            f"  IdentityFile {key_path}\n"
+            "  IdentitiesOnly yes\n"
+            f"  UserKnownHostsFile {known_hosts_path}\n"
+            "  StrictHostKeyChecking yes\n"
+            "  BatchMode yes\n"
+            "  PasswordAuthentication no\n"
+            "  KbdInteractiveAuthentication no\n"
+            "  ForwardAgent no\n"
+            "  ClearAllForwardings yes\n"
+            "  ConnectTimeout 10\n"
+            "  ServerAliveInterval 15\n"
+            "  ServerAliveCountMax 2\n"
         )
         config_path = ssh_dir / "config"
         config_path.write_text(ssh_config)
