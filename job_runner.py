@@ -162,7 +162,13 @@ def run_isolated_job(repo, number, branch, token, base, head, config):
         volume = "branchlens-job-" + secrets.token_hex(16)
         _run_docker(
             docker,
-            ["volume", "create", "--label", "branchlens.ephemeral=true", volume],
+            [
+                "volume", "create", "--driver", "local",
+                "--opt", "type=tmpfs",
+                "--opt", "device=tmpfs",
+                "--opt", "o=size=512m,uid=0,gid=0,mode=0755",
+                "--label", "branchlens.ephemeral=true", volume,
+            ],
             env,
             timeout=30,
             output_limit=1024,
