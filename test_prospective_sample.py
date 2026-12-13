@@ -1,0 +1,46 @@
+"""Validate the frozen sample without fetching or running external code in CI."""
+import hashlib
+import json
+from pathlib import Path
+import unittest
+
+from evaluate_accuracy import evidence
+
+BASE = Path(__file__).parent / 'evaluation' / 'tsc'
+
+
+class ProspectiveSample(unittest.TestCase):
+    def test_cohort_and_denominator(self):
+        data = (BASE / 'sample.json').read_bytes()
+        self.assertEqual(hashlib.sha256(data).hexdigest(),
+                         '426f008789e34aaaac8cb4ae5a3e9f36e065649c990253a0e1b322940df87a50')
+        sample = json.loads(data)
+        prs = [r['pr'] for r in sample]
+        self.assertEqual(len(set(prs)), len(sample))
+        reference = json.loads((BASE / 'compiler.json').read_text())
+        labels = json.loads((BASE / 'labels.json').read_text())
+        self.assertEqual([r['pr'] for r in labels], prs)
+        for case, label in zip(sample, labels):
+            for key in ('base', 'head'):
+                self.assertEqual(label[key], case[key])
+                self.assertIn(case[key], reference)
+            if label['status'] != 'compiled':
+                self.assertIsNone(label['expected'])
+        modes = json.loads((BASE / 'results.json').read_text())
+        self.assertEqual(set(modes), {'installed_types', 'without_types'})
+        for result in modes.values():
+            rows = result['results']
+            self.assertEqual([r['pr'] for r in rows], prs)
+            self.assertEqual(result['cases'], len(sample))
+            self.assertEqual(result['abstentions'], sum(r['incomplete'] for r in rows))
+            self.assertEqual(result['scored'], sum(r['scored'] for r in rows))
+            for row, label in zip(rows, labels):
+                self.assertEqual(row['scored'], label['expected'] is not None)
+            for metric in ('tp', 'fp', 'fn'):
+                self.assertEqual(result[metric], sum(len(r[metric]) for r in rows if r['scored']))
+            for key, value in evidence(result).items():
+                if isinstance(value, tuple):
+                    for x, y in zip(result[key], value):
+                        self.assertAlmostEqual(x, y)
+                else:
+                    self.assertEqual(result[key], value)

@@ -5,7 +5,7 @@ The checker compares resolved call symbols across Git snapshots and reports newl
 
 Every call and `new` expression to a project declaration is compared, including when only a type the declaration depends on has changed. A new compiler error that no finding explains (for example in JSX or a typed assignment) is listed as an analysis gap, so the result is `incomplete`, not `no_detected_breakage`. npm lockfiles are skipped; other JSON files over the file limit are reported as gaps. Commit ranges are compared from the merge base. Test selection lists TypeScript tests that call a changed symbol directly, plus changed TypeScript tests.
 
-Run `python benchmark_core.py` for six synthetic cases. This is a smoke test, not independent validation. Release gate: independently labelled real PRs, exact call-site matching, >90% precision, report recall and abstentions, and no expansion until validated. Existing legacy tests targeting the former preflight schema need migration; no claim of full suite passing.
+Run `python benchmark_core.py` for six synthetic cases. This is a smoke test, not independent validation. Release gate: independently labelled real PRs, exact call-site matching, at least 20 labelled predictions and a two-sided 95% Wilson lower precision bound above 90%, report recall and abstentions, and no expansion until validated. Existing legacy tests targeting the former preflight schema need migration; no claim of full suite passing.
 
 Run `python -m unittest test_core_projects` for removal, safe rename and multi-project regression tests.
 

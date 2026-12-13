@@ -40,4 +40,4 @@ node evaluation/coverage/verify_queue.cjs
 python evaluation/coverage/replay.py --jobs 4 > coverage.json
 ```
 
-The last command exits unsuccessfully if original precision is undefined or at most 90%, recall is undefined or below 80%, or 10% or more of reports are incomplete. It does not use the supplemental score to pass the gate.
+The last command exits unsuccessfully if fewer than 20 original predictions are labelled, the two-sided 95% Wilson lower bound is at most 90%, recall is undefined or below 80%, or 10% or more of reports are incomplete. It does not use the supplemental score to pass the gate.

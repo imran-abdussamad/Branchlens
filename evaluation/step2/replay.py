@@ -11,15 +11,17 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
-from evaluate_accuracy import passes_precision_gate
+from evaluate_accuracy import evidence, passes_precision_gate
 
 
 def summarize(rows):
     tp, fp, fn = (sum(len(r[key]) for r in rows) for key in ('tp', 'fp', 'fn'))
-    return dict(cases=len(rows), tp=tp, fp=fp, fn=fn,
+    result = dict(cases=len(rows), tp=tp, fp=fp, fn=fn,
                 precision=tp/(tp+fp) if tp+fp else None,
                 recall=tp/(tp+fn) if tp+fn else None,
                 abstentions=sum(r['incomplete'] for r in rows))
+    result.update(evidence(result))
+    return result
 
 
 def run(case):
@@ -60,4 +62,4 @@ if __name__ == '__main__':
         result = report(cases, list(pool.map(run, cases)))
     print(json.dumps(result, indent=2))
     if not passes_precision_gate(result['all_cases']):
-        sys.exit('Precision must be measurable and strictly above 90%.')
+        sys.exit('Require 20 labelled predictions and a 95% Wilson lower bound above 90%.')

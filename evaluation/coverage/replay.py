@@ -13,7 +13,7 @@ from check_queue import enumerate_tests
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
-from evaluate_accuracy import passes_precision_gate
+from evaluate_accuracy import evidence, passes_precision_gate
 
 PACKS = {'mitt': 'mitt', 'tiny-invariant': 'tiny', 'p-queue': 'queue',
          'consola': 'consola', 'defu': 'node', 'ky': 'ky', 'ofetch': 'ofetch',
@@ -44,6 +44,7 @@ def summarize(rows):
     result = dict(cases=len(rows), tp=tp, fp=fp, fn=fn,
                   precision=tp/(tp+fp) if tp+fp else None,
                   recall=tp/(tp+fn) if tp+fn else None, abstentions=incomplete)
+    result.update(evidence(result))
     result['passes_targets'] = (passes_precision_gate(result)
                                 and 5*tp >= 4*(tp+fn) and tp > 0
                                 and 10*incomplete < len(rows))

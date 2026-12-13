@@ -46,6 +46,8 @@ See [CORE.md](CORE.md) for detailed configuration, project resolution, limitatio
 
 ## Release criteria
 
-Before claiming production-grade accuracy, validate against independently labelled real pull requests, report precision, recall and abstentions, and meet the documented precision target of greater than 90%.
+Run `python evaluate_accuracy.py manifest.json --require-release-precision` on independently labelled cases. Passing requires at least 20 labelled predictions (true positives plus false positives) and a two-sided 95% Wilson lower bound strictly above 90%. An empty prediction set has undefined precision and fails. Even 20 correct out of 20 falls short. The first perfect count to clear the bound is 35 out of 35.
 
-With an independently labelled manifest, run `python evaluate_accuracy.py manifest.json --require-release-precision`. This prints exact-site counts, recall and abstentions and fails for undefined precision or precision at or below 90%. Corpus provenance and representativeness require separate review.
+The report includes raw counts, Wilson interval, recall and abstention rate. Incomplete and failed analyses count toward abstentions even if they return findings. Findings in one PR can be correlated, so review the diversity of positive PRs separately. A numerical pass alone does not establish release readiness.
+
+See the [prospective on-disk compiler sample](evaluation/tsc/README.md) for the frozen PR list, dependency modes, exclusions and results.
