@@ -77,7 +77,7 @@ def query(repo,cache,tool,args,config=None):
         if path not in files:raise ValueError('File is absent or ignored at this revision')
         chains=walk([path],filter_graph([path],files,edges))
         if tool=='tests_for':
-            from test_selection import is_test as test
+            from reference_selection import is_test as test
             chains={p:c for p,c in chains.items() if test(p)}
             if test(path):chains[path]=[]
         return {'head':head,'path':path,'results':chains,'skipped':skipped}

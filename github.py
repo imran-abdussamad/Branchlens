@@ -1,7 +1,12 @@
+from collections import OrderedDict
+import hashlib
+import math
+import random
+import threading
+from urllib.error import HTTPError
 import base64
 import json
 import os
-from pathlib import Path
 import re
 import subprocess
 import time
@@ -11,14 +16,81 @@ from analysis_process import analysis_environment
 API = 'https://api.github.com'
 
 
+class RateLimited(Exception):
+    def __init__(self, seconds):
+        self.retry_after = max(1, math.ceil(seconds))
+
+
+_cooldowns = OrderedDict()
+_access = OrderedDict()
+_lock = threading.Lock()
+_stripes = [threading.Lock() for _ in range(32)]
+
+
 def api(path, token, data=None, method=None):
     body = json.dumps(data).encode() if data is not None else None
     req = urllib.request.Request(API+path,body,{'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json','Content-Type':'application/json','User-Agent':'PR-Impact'},method=method)
-    with urllib.request.urlopen(req,timeout=25) as response:
-        return json.load(response)
+    key = hashlib.sha256(token.encode()).digest()
+    for attempt in range(3):
+        with _lock:
+            remaining = _cooldowns.get(key, 0)-time.monotonic()
+        if remaining > 0:
+            raise RateLimited(remaining)
+        try:
+            with urllib.request.urlopen(req,timeout=15) as response:
+                return json.load(response)
+        except HTTPError as exc:
+            headers = exc.headers or {}
+            retry = headers.get('Retry-After','')
+            reset = headers.get('X-RateLimit-Reset','')
+            primary = headers.get('X-RateLimit-Remaining')=='0'
+            limited = exc.code == 429 or (exc.code==403 and
+                      (primary or retry or b'secondary rate limit' in exc.read(8192).lower()))
+            exc.close()
+            if limited:
+                delay = int(retry) if retry.isdecimal() else 60
+                if primary and reset.isdecimal():
+                    delay = max(delay, int(reset)-time.time())
+                delay = max(1,delay)
+                if delay<=2 and attempt<2 and req.get_method()=='GET':
+                    time.sleep(delay)
+                    continue
+                with _lock:
+                    _cooldowns[key] = time.monotonic()+delay
+                    if len(_cooldowns)>1024:
+                        _cooldowns.popitem(last=False)
+                raise RateLimited(delay) from None
+            if not 500 <= exc.code < 600 or attempt==2 or req.get_method()!='GET':
+                raise
+            time.sleep(.25 * 2**attempt + random.random()*.1)
 
 
-def installation_token(installation, repo):
+def visible_repositories(session_key, token):
+    """Cache only the dashboard list. Never use cached access to authorize mutations."""
+    with _stripes[hash(session_key)%len(_stripes)]:
+        with _lock:
+            cached = _access.get(session_key)
+            if cached and cached[0] > time.monotonic():
+                return cached[1]
+        names = set()
+        for page in range(1,101):
+            rows = api(f'/user/repos?per_page=100&sort=full_name&direction=asc&page={page}',token)
+            names.update(row['full_name'].casefold() for row in rows
+                         if row.get('permissions',{}).get('pull') is True)
+            if len(rows)<100:
+                break
+        else:
+            raise RuntimeError('Repository pagination limit reached')
+        result = frozenset(names)
+        with _lock:
+            _access[session_key] = (time.monotonic()+30, result)
+            _access.move_to_end(session_key)
+            if len(_access)>128:
+                _access.popitem(last=False)
+        return result
+
+
+def installation_token(installation, repo, *, transfer=False):
     if not re.fullmatch(r'[\w.-]+/[\w.-]+',repo,re.ASCII) or any(part in ('.','..') for part in repo.split('/')):
         raise ValueError('Invalid repository')
     def encode(value):
@@ -27,23 +99,8 @@ def installation_token(installation, repo):
     payload = encode(b'{"alg":"RS256","typ":"JWT"}')+b'.'+encode(json.dumps(dict(iat=now-60,exp=now+480,iss=os.environ['GITHUB_APP_ID'])).encode())
     signature = subprocess.check_output(['openssl','dgst','-sha256','-sign',os.environ['GITHUB_PRIVATE_KEY']],input=payload,timeout=15,env=analysis_environment())
     jwt = (payload+b'.'+encode(signature)).decode()
-    return api(f'/app/installations/{int(installation)}/access_tokens',jwt,{'repositories':[repo.split('/')[1]],'permissions':{'contents':'read','pull_requests':'read','checks':'write'}})['token']
-
-
-def checkout(root, repo, number, base_branch, token):
-    if not re.fullmatch(r'[\w.-]+/[\w.-]+',repo,re.ASCII) or any(part in ('.','..') for part in repo.split('/')):
-        raise ValueError('Invalid repository')
-    directory = root/(repo.replace('/','@')+'.git')
-    directory.parent.mkdir(parents=True,exist_ok=True)
-    env = analysis_environment()
-    env.update(GIT_CONFIG_NOSYSTEM='1',GIT_CONFIG_GLOBAL=os.devnull,GIT_TERMINAL_PROMPT='0')
-    if not directory.exists():
-        subprocess.run(['git','init','--bare','-q',directory],check=True,timeout=30,env=env,stdin=subprocess.DEVNULL)
-    subprocess.run(['git','check-ref-format','refs/heads/'+base_branch],check=True,timeout=10,env=env,stdin=subprocess.DEVNULL)
-    encoded = base64.b64encode(('x-access-token:'+token).encode()).decode()
-    env = dict(env,GIT_CONFIG_COUNT='1',GIT_CONFIG_KEY_0='http.https://github.com/.extraheader',GIT_CONFIG_VALUE_0='Authorization: Basic '+encoded,GIT_TERMINAL_PROMPT='0')
-    subprocess.run(['git','-C',directory,'-c','http.followRedirects=false','fetch','-q','--no-tags','--no-recurse-submodules','https://github.com/'+repo+'.git','+refs/heads/'+base_branch+':refs/impact/base',f'+refs/pull/{int(number)}/head:refs/impact/head'],env=env,timeout=240,check=True,stdin=subprocess.DEVNULL)
-    return directory
+    permissions = {'contents':'read'} if transfer else {'pull_requests':'read','checks':'write'}
+    return api(f'/app/installations/{int(installation)}/access_tokens',jwt,{'repositories':[repo.split('/')[1]],'permissions':permissions})['token']
 
 
 CHECK_NAME='BranchLens / Change impact'
@@ -75,10 +132,12 @@ def finish_check(repo,run,token,conclusion,title,summary,address=None):
     api(f'/repos/{repo}/check-runs/{run}',token,data,'PATCH')
 
 
-def report_check(repo,run,token,report,address):
-    from risk_gate import evaluate,describe
-    gate=report.get('risk_gate') or evaluate(report)
-    title={'failure':'Blocked — risk policy','neutral':'Review suggested — risk gate','success':'Pass — no review signals found'}[gate['conclusion']]
-    summary=describe(gate)+'\n'+report['summary']
-    if report['tests']:summary+='\nSuggested tests: '+', '.join(report['tests'][:8])
-    finish_check(repo,run,token,gate['conclusion'],title,summary,address)
+def report_check(repo,run,token,report,address,config=None):
+    from risk_gate import evaluate, describe
+    # Never publish a cached legacy score or trust a sandbox-supplied conclusion.
+    gate = evaluate(report, config)
+    title = {'pass': 'TypeScript — no detected breakage',
+             'not_applicable': 'TypeScript — outside scope',
+             'review': 'TypeScript — findings require review',
+             'incomplete': 'TypeScript — analysis incomplete'}[gate['recommendation']]
+    finish_check(repo,run,token,gate['conclusion'],title,describe(report.get('caller_review')),address)

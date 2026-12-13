@@ -1,13 +1,17 @@
-name: BranchLens PR backstop
-description: Analyze a pull request locally and track follow-up call-site edits
+name: BranchLens offline PR review
+description: Analyze Git objects in a disposable offline container
 runs:
   using: composite
   steps:
     - shell: bash
-      run: npm ci --prefix "$GITHUB_ACTION_PATH/vendor" --ignore-scripts --no-audit --no-fund
-    - shell: bash
-      run: python3 -m pip install -r "$GITHUB_ACTION_PATH/requirements.txt"
+      run: docker build --iidfile "$RUNNER_TEMP/branchlens.id" "$GITHUB_ACTION_PATH"
     - shell: bash
       env:
-        SOURCE: ${{ github.workspace }}/source
-      run: python3 "$GITHUB_ACTION_PATH/ci/runner.py"
+        GH_TOKEN: ${{ github.token }}
+      run: python3 -I "$GITHUB_ACTION_PATH/ci/runner.py" "$RUNNER_TEMP/branchlens.id"
+    - uses: actions/upload-artifact@v4
+      with:
+        name: branchlens-report-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/branchlens-report.json
+        retention-days: 3
+        if-no-files-found: error
