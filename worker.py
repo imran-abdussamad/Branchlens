@@ -5,45 +5,10 @@ import os
 import time
 from pathlib import Path
 import github
-import subprocess
-import sys
-import signal
-import tempfile
+from offline_job import hosted_review
 import threading
 from contextlib import contextmanager
-from analysis_process import analysis_environment
 from store import connect,event, transaction
-
-
-def isolated_review(directory,base,head,config):
-    payload=json.dumps(dict(repo=str(Path(directory).resolve()),base=base,head=head,config=config)).encode()
-    env=analysis_environment()
-    # Preserve only administrator-selected execution backend, not credentials.
-    for name in ('BRANCHLENS_ANALYZER_BACKEND','BRANCHLENS_ANALYZER_IMAGE'):
-        if name in os.environ: env[name]=os.environ[name]
-    with tempfile.TemporaryFile() as output_file:
-        return _run_review(payload,env,output_file)
-
-
-def _run_review(payload,env,output_file):
-    proc=subprocess.Popen([sys.executable,str(Path(__file__).with_name('isolated_review.py'))],
-                          stdin=subprocess.PIPE,stdout=output_file,env=env,
-                          start_new_session=(os.name=='posix'))
-    try:
-        proc.communicate(payload,timeout=300)
-    except subprocess.TimeoutExpired:
-        if os.name=='posix':
-            try: os.killpg(proc.pid,signal.SIGKILL)
-            except ProcessLookupError: pass
-        else: proc.kill()
-        proc.communicate()
-        raise
-    if proc.returncode:
-        raise RuntimeError('Review subprocess failed')
-    if output_file.tell()>32_000_000:
-        raise ValueError('Review output exceeds limit')
-    output_file.seek(0)
-    return json.load(output_file)
 
 
 def process(root,db,job):
@@ -63,14 +28,10 @@ def process(root,db,job):
         github.finish_check(repo,run_id,token,'neutral','Neutral — outside configured branches',branch)
         return
     try:
-        with tempfile.TemporaryDirectory(prefix='branchlens-fetch-',dir=root) as work:
-            directory=github.checkout(Path(work),repo,num,branch,token)
-            base,head=pr['base']['sha'],pr['head']['sha']
-            report=isolated_review(directory,base,head,config)
+        base,head=pr['base']['sha'],pr['head']['sha']
+        report=hosted_review(repo,base,head,token,config)
         from datetime import datetime
         report['opened_at']=datetime.fromisoformat(pr['created_at'].replace('Z','+00:00')).timestamp()
-        from summary import explain
-        report['summary']=explain(report)
         row=db.execute('insert into reports(repo,num,title,head,data,created) values(?,?,?,?,?,?) on conflict(repo,num,head) do update set data=excluded.data,title=excluded.title returning id',(repo,num,pr['title'],head,json.dumps(report),time.time())).fetchone()
         db.commit()
         latest=github.api(endpoint,token)

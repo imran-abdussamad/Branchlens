@@ -281,6 +281,8 @@ if __name__=='__main__':
                 parser.error('Missing '+key)
         if not os.environ['PUBLIC_URL'].startswith('https://'):
             parser.error('PUBLIC_URL must use HTTPS')
+        from offline_job import remote_command
+        remote_command()  # Refuse live mode without a pinned execution host.
         session_cipher()  # Fail closed if the encryption key is missing or invalid.
         with transaction(ROOT) as db:
             db.execute("delete from sessions where token not like 'gAAAA%'")

@@ -1,7 +1,6 @@
 import base64
 import json
 import os
-from pathlib import Path
 import re
 import subprocess
 import time
@@ -28,22 +27,6 @@ def installation_token(installation, repo):
     signature = subprocess.check_output(['openssl','dgst','-sha256','-sign',os.environ['GITHUB_PRIVATE_KEY']],input=payload,timeout=15,env=analysis_environment())
     jwt = (payload+b'.'+encode(signature)).decode()
     return api(f'/app/installations/{int(installation)}/access_tokens',jwt,{'repositories':[repo.split('/')[1]],'permissions':{'contents':'read','pull_requests':'read','checks':'write'}})['token']
-
-
-def checkout(root, repo, number, base_branch, token):
-    if not re.fullmatch(r'[\w.-]+/[\w.-]+',repo,re.ASCII) or any(part in ('.','..') for part in repo.split('/')):
-        raise ValueError('Invalid repository')
-    directory = root/(repo.replace('/','@')+'.git')
-    directory.parent.mkdir(parents=True,exist_ok=True)
-    env = analysis_environment()
-    env.update(GIT_CONFIG_NOSYSTEM='1',GIT_CONFIG_GLOBAL=os.devnull,GIT_TERMINAL_PROMPT='0')
-    if not directory.exists():
-        subprocess.run(['git','init','--bare','-q',directory],check=True,timeout=30,env=env,stdin=subprocess.DEVNULL)
-    subprocess.run(['git','check-ref-format','refs/heads/'+base_branch],check=True,timeout=10,env=env,stdin=subprocess.DEVNULL)
-    encoded = base64.b64encode(('x-access-token:'+token).encode()).decode()
-    env = dict(env,GIT_CONFIG_COUNT='1',GIT_CONFIG_KEY_0='http.https://github.com/.extraheader',GIT_CONFIG_VALUE_0='Authorization: Basic '+encoded,GIT_TERMINAL_PROMPT='0')
-    subprocess.run(['git','-C',directory,'-c','http.followRedirects=false','fetch','-q','--no-tags','--no-recurse-submodules','https://github.com/'+repo+'.git','+refs/heads/'+base_branch+':refs/impact/base',f'+refs/pull/{int(number)}/head:refs/impact/head'],env=env,timeout=240,check=True,stdin=subprocess.DEVNULL)
-    return directory
 
 
 CHECK_NAME='BranchLens / Change impact'

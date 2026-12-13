@@ -2,6 +2,16 @@
 
 Git-aware change-impact analysis for TypeScript.
 
+## Start with GitHub Actions
+
+Use a disposable GitHub-hosted Ubuntu runner. Vendor a reviewed BranchLens release (including its Dockerfile, .dockerignore and vendor lockfile) under `.branchlens/` on your protected default branch. Copy [the workflow](ci/branchlens.yml) to `.github/workflows/branchlens.yml`. Review changes to both paths as privileged infrastructure.
+
+Open a pull request and inspect the BranchLens job summary and three-day JSON artifact. The workflow needs only read access to contents. It builds from trusted code and passes Git data into a network-disabled, disposable container on your runner. No hosted account is required. Findings are advisory. A failed job or incomplete analysis requires manual review.
+
+Upgrading from an earlier template? Replace the installed workflow too. PR comments and follow-up tracking are disabled. The selected-tests template now only recommends tests in the report. Install just one template. Local CLI, MCP and GitLab integrations require a separate trusted environment.
+
+Hosted GitHub App reviews are optional and require a separate gVisor execution host. See [deployment and staging requirements](SECURITY.md) before enabling them.
+
 ## Problem
 
 A change to a function signature can introduce errors in callers that were not edited in the same pull request. BranchLens compares compiler-resolved calls and diagnostics across Git revisions to surface these potential regressions.

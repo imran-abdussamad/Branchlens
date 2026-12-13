@@ -60,6 +60,15 @@ jobs:
         with:
           persist-credentials: false
       - run: docker build -t branchlens:ci .
+      - name: Verify offline Git, Python and TypeScript review
+        run: JOB_IMAGE="$(docker image inspect --format={{.Id}} branchlens:ci)" python -m unittest -v test_offline_job.OfflineTests.test_disposable_image
+      - name: Exercise GitHub transfer and offline Action on this PR
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          docker image inspect --format={{.Id}} branchlens:ci > "$RUNNER_TEMP/image-id"
+          python3 -I ci/runner.py "$RUNNER_TEMP/image-id"
       - name: Verify disposable analyzer
         env:
           BRANCHLENS_ANALYZER_BACKEND: container
