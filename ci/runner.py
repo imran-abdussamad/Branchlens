@@ -26,6 +26,7 @@ def main():
     gate=report; lines=['## BranchLens PR backstop',f"Decision: **{gate['decision']}**",f"Author follow-up edits at flagged call sites: {len(state['observations'])} / {state['published_sites']} published site observations (not verified fixes)."]
     for f in report['findings'][:30]:lines.append('- '+escape(f"{f['confidence']} | {f['path']}:{f['line']} — {f['message']}").replace('@','&#64;').replace('\n',' '))
     if len(report['findings'])>30:lines.append('Additional findings in runner JSON.')
+    for gap in report['analysis_gaps'][:10]:lines.append('- Gap: '+escape(gap[:500]).replace('@','&#64;').replace('\n',' '))
     Path(os.environ['RUNNER_TEMP'],'branchlens-report.json').write_text(json.dumps(report))
     if gh(f'{endpoint}/pulls/{num}')['head']['sha']!=head:return
     body={'body':marker+base64.b64encode(json.dumps(state).encode()).decode()+'-->\n'+'\n'.join(lines)}

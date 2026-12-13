@@ -338,6 +338,6 @@ def analyze(repo, base, head, config, db):
                 'findings': [f for f in core['findings'] if f['rule'] == 'Call compatibility'],
                 'gaps': core['analysis_gaps'],
             }
-        except (OSError, subprocess.SubprocessError, ValueError):
+        except (OSError, subprocess.SubprocessError, ValueError, AnalysisLimitExceeded):
             report['caller_review'] = {'findings': [], 'gaps': ['TypeScript analysis did not complete.']}
     return report

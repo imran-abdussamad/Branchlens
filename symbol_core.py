@@ -7,8 +7,11 @@ MAX_FILE_BYTES = 2_000_000
 MAX_SNAPSHOT_BYTES = 32_000_000
 MAX_SOURCE_FILES = 10_000
 MAX_TREE_ENTRIES = 100_000
+# npm lockfiles are never compiler input and are often larger than the file limit.
+LOCKFILES = ('package-lock.json', 'npm-shrinkwrap.json')
 
 def analyze_core(repo,base,head):
+    oversized=set()
     def snapshot(ref):
         result={}
         total = 0
@@ -25,6 +28,12 @@ def analyze_core(repo,base,head):
                 continue
             if path.endswith(('.ts','.tsx','.mts','.cts','.json')) and not any(x in path.split('/') for x in ('node_modules','.branchlens')):
                 count = int(size)
+                if path.endswith('.json'):
+                    if path.rsplit('/',1)[-1] in LOCKFILES:
+                        continue
+                    if count > MAX_FILE_BYTES:
+                        oversized.add(path)
+                        continue
                 total += count
                 if count > MAX_FILE_BYTES or total > MAX_SNAPSHOT_BYTES or len(result) >= MAX_SOURCE_FILES:
                     raise AnalysisLimitExceeded('Repository snapshot exceeds analysis resource limits')
@@ -53,5 +62,7 @@ def analyze_core(repo,base,head):
                     raise AnalysisLimitExceeded('Dependency declarations exceed analysis resource limits')
                 dependencies[rel]=f.read_text(errors='replace')
         gaps.append('Installed dependency declarations shared across revisions; dependency version changes are not verified')
-    data=dict(dependencies=dependencies,base=snapshot(base),head=snapshot(head),base_sha=base,head_sha=head,changed=changed,gaps=gaps)
+    before,after=snapshot(base),snapshot(head)
+    gaps.extend('JSON file exceeds analysis file limit: '+p for p in sorted(oversized))
+    data=dict(dependencies=dependencies,base=before,head=after,base_sha=base,head_sha=head,changed=changed,gaps=gaps)
     return json.loads(subprocess.check_output(node_command('symbol_core.cjs'),input=json.dumps(data).encode(),timeout=120,env=analysis_environment()))

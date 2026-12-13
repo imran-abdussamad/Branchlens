@@ -57,6 +57,8 @@ def query(repo,cache,tool,args,config=None):
     if tool in ('preflight','impact_of_diff'):
         from symbol_core import analyze_core
         with revisions(repo,args) as (directory,base,head):
+            # Review only what the branch introduced, not later work on the base branch.
+            base=git(directory,'merge-base',base,head).decode().strip()
             return analyze_core(directory,base,head)
     cfg=DEFAULT if config is None else config
     init(cache)

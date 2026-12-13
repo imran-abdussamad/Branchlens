@@ -25,6 +25,13 @@ jobs:
           path: source
           fetch-depth: 0
           persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python3 -m pip install -r trusted/.branchlens/requirements.txt
       - id: select
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
