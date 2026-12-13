@@ -119,7 +119,30 @@ class CoreRegressions(unittest.TestCase):
         init(state)
         with patch('symbol_core.MAX_FILE_BYTES', 10), transaction(state) as db:
             report = analyze(self.repo, base, head, DEFAULT, db)
-        self.assertTrue(report['caller_review']['gaps'])
+        self.assertTrue(report['caller_review']['analysis_gaps'])
+        self.assertEqual(report['risk_gate']['conclusion'], 'neutral')
+
+    def test_hosted_removed_reference_blocks_without_a_score(self):
+        base = self.commit({'a.ts': ONE_ARG, 'b.ts': CALLER})
+        head = self.commit({'a.ts': 'export const unrelated = 1;\n'})
+        state = self.root / 'state'
+        init(state)
+        with transaction(state) as db:
+            report = analyze(self.repo, base, head,
+                             dict(DEFAULT, risk_gate={'mode':'enforce', 'threshold':100}), db)
+        self.assertIn('Removed symbol reference', {f['rule'] for f in report['caller_review']['findings']})
+        self.assertEqual(report['risk_gate']['conclusion'], 'failure')
+
+    def test_hosted_clean_core_ignores_legacy_signals(self):
+        base = self.commit({'a.ts': ONE_ARG, 'b.ts': CALLER})
+        head = self.commit({'a.ts': TWO_ARGS, 'b.ts': CALLER.replace('f(1)', 'f(1,2)')})
+        state = self.root / 'state'
+        init(state)
+        with transaction(state) as db:
+            report = analyze(self.repo, base, head,
+                             dict(DEFAULT, risk_gate={'mode':'enforce', 'threshold':1}), db)
+        self.assertTrue(report['findings'])
+        self.assertEqual(report['risk_gate']['conclusion'], 'success')
 
     def test_limit_still_applies_to_source(self):
         base = self.commit({'a.ts': ONE_ARG})
