@@ -9,6 +9,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY *.py *.cjs index.html ./
 RUN test -z "$(find /app -maxdepth 1 -name 'test_*.py' -print -quit)"
 COPY vendor/ ./vendor/
+COPY trusted-snapshots/ ./trusted-snapshots/
 RUN npm ci --prefix vendor --ignore-scripts --no-audit --no-fund
 RUN mkdir /data && chown node:node /data && chmod 0700 /data
 USER node

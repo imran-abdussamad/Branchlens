@@ -115,7 +115,9 @@ def hosted_review(repo, base, head, token, config):
     return report
 
 
-def action_review(data, image, *, prepare=False):
+def action_review(data, image, *, prepare=False, snapshots=False):
+    if snapshots:
+        return json.loads(container(data, image, action=True, stage='snapshots'))
     if not prepare:
         return json.loads(container(data, image, action=True))
     bundle = b''
@@ -131,7 +133,7 @@ def action_review(data, image, *, prepare=False):
 
 
 def container(data, image, *, action=False, stage='review'):
-    if stage != 'review' and (not action or stage not in ('plan', 'prepared')):
+    if stage != 'review' and (not action or stage not in ('plan', 'prepared', 'snapshots')):
         raise ValueError('Invalid review stage')
     if not re.fullmatch('sha256:[a-f0-9]{64}', image):
         raise ValueError('Expected immutable local image ID')

@@ -67,10 +67,12 @@ def review(stream, stage='review'):
         root = Path(tmp)
         repo = root / 'objects.git'
         unpack(stream, repo)
-        if config is None and stage in ('plan', 'prepared'):
+        if config is None and stage in ('plan', 'prepared', 'snapshots'):
             from review import git
             from locked_types import analyze_locked, plans, requests_for
             base = git(repo, 'merge-base', base, head).decode().strip()
+            if stage == 'snapshots':
+                return analyze_locked(repo, base, head, b'', root / 'types', offline=True)
             if stage == 'plan':
                 return requests_for(plans(repo, base, head))
             return analyze_locked(repo, base, head, bundle, root / 'types')

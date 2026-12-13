@@ -1,0 +1,442 @@
+{
+  "cases": 23,
+  "scored": 14,
+  "tp": 1,
+  "fp": 0,
+  "fn": 0,
+  "abstentions": 9,
+  "precision": 1.0,
+  "recall": 1.0,
+  "labelled_predictions": 1,
+  "precision_wilson_95": [
+    0.2065493143772375,
+    1.0
+  ],
+  "precision_gate_passed": false,
+  "abstention_rate": 0.391304347826087,
+  "results": [
+    {
+      "pr": "https://github.com/unjs/consola/pull/437",
+      "scored": false,
+      "incomplete": true,
+      "gaps": 1,
+      "first_gap": "src/utils/format.ts: Cannot find module 'printj' or its corresponding type declarations.",
+      "gap_details": [
+        "src/utils/format.ts: Cannot find module 'printj' or its corresponding type declarations."
+      ],
+      "predictions": [],
+      "preparation": {
+        "status": "direct",
+        "base": 67,
+        "head": 67
+      }
+    },
+    {
+      "pr": "https://github.com/unjs/consola/pull/435",
+      "scored": false,
+      "incomplete": true,
+      "gaps": 1,
+      "first_gap": "src/utils/format.ts: Cannot find module 'printj' or its corresponding type declarations.",
+      "gap_details": [
+        "src/utils/format.ts: Cannot find module 'printj' or its corresponding type declarations."
+      ],
+      "predictions": [],
+      "preparation": {
+        "status": "direct",
+        "base": 67,
+        "head": 67
+      }
+    },
+    {
+      "pr": "https://github.com/unjs/consola/pull/434",
+      "scored": false,
+      "incomplete": true,
+      "gaps": 2,
+      "first_gap": "src/utils/format.ts: Cannot find module 'printj' or its corresponding type declarations.",
+      "gap_details": [
+        "src/utils/format.ts: Cannot find module 'printj' or its corresponding type declarations.",
+        "New compiler error without a call finding: test/consola.test.ts:73 Argument of type '{ type: \"log\"; level: number; date: Date; args: string[]; }' is not assignable to parameter of type 'LogObject'.   Property 'tag' is missing in type '{ type: \"log\"; level: number; date: Date; args: string[]; }' but required in type 'LogObject'."
+      ],
+      "predictions": [],
+      "preparation": {
+        "status": "direct",
+        "base": 67,
+        "head": 67
+      }
+    },
+    {
+      "pr": "https://github.com/unjs/consola/pull/433",
+      "scored": false,
+      "incomplete": true,
+      "gaps": 1,
+      "first_gap": "src/utils/format.ts: Cannot find module 'printj' or its corresponding type declarations.",
+      "gap_details": [
+        "src/utils/format.ts: Cannot find module 'printj' or its corresponding type declarations."
+      ],
+      "predictions": [],
+      "preparation": {
+        "status": "direct",
+        "base": 67,
+        "head": 67
+      }
+    },
+    {
+      "pr": "https://github.com/unjs/defu/pull/181",
+      "scored": false,
+      "incomplete": false,
+      "gaps": 0,
+      "first_gap": null,
+      "gap_details": [],
+      "predictions": [],
+      "preparation": {
+        "status": "direct",
+        "base": 32,
+        "head": 32
+      }
+    },
+    {
+      "pr": "https://github.com/unjs/defu/pull/180",
+      "scored": false,
+      "incomplete": false,
+      "gaps": 0,
+      "first_gap": null,
+      "gap_details": [],
+      "predictions": [],
+      "preparation": {
+        "status": "direct",
+        "base": 32,
+        "head": 32
+      }
+    },
+    {
+      "pr": "https://github.com/unjs/defu/pull/179",
+      "scored": false,
+      "incomplete": false,
+      "gaps": 0,
+      "first_gap": null,
+      "gap_details": [],
+      "predictions": [],
+      "preparation": {
+        "status": "direct",
+        "base": 32,
+        "head": 32
+      }
+    },
+    {
+      "pr": "https://github.com/unjs/defu/pull/176",
+      "scored": false,
+      "incomplete": false,
+      "gaps": 0,
+      "first_gap": null,
+      "gap_details": [],
+      "predictions": [],
+      "preparation": {
+        "status": "direct",
+        "base": 32,
+        "head": 32
+      }
+    },
+    {
+      "pr": "https://github.com/sindresorhus/ky/pull/845",
+      "scored": true,
+      "incomplete": true,
+      "gaps": 1,
+      "first_gap": "New compiler error without a call finding: test/browser.ts:365 Element implicitly has an 'any' type because type 'typeof globalThis' has no index signature.",
+      "gap_details": [
+        "New compiler error without a call finding: test/browser.ts:365 Element implicitly has an 'any' type because type 'typeof globalThis' has no index signature."
+      ],
+      "predictions": [],
+      "preparation": {
+        "status": "snapshot",
+        "base": 0,
+        "head": 0,
+        "base_manifest": "e206801c38b0dce1ba7c7211cc5a1da5a35b9762feeda460626aef7d20951f1d",
+        "head_manifest": "e206801c38b0dce1ba7c7211cc5a1da5a35b9762feeda460626aef7d20951f1d"
+      },
+      "tp": [],
+      "fp": [],
+      "fn": []
+    },
+    {
+      "pr": "https://github.com/sindresorhus/ky/pull/844",
+      "scored": true,
+      "incomplete": false,
+      "gaps": 0,
+      "first_gap": null,
+      "gap_details": [],
+      "predictions": [],
+      "preparation": {
+        "status": "snapshot",
+        "base": 0,
+        "head": 0,
+        "base_manifest": "e206801c38b0dce1ba7c7211cc5a1da5a35b9762feeda460626aef7d20951f1d",
+        "head_manifest": "e206801c38b0dce1ba7c7211cc5a1da5a35b9762feeda460626aef7d20951f1d"
+      },
+      "tp": [],
+      "fp": [],
+      "fn": []
+    },
+    {
+      "pr": "https://github.com/sindresorhus/ky/pull/835",
+      "scored": true,
+      "incomplete": true,
+      "gaps": 1,
+      "first_gap": "New compiler error without a call finding: test/hooks.ts:11 'Options' is declared but its value is never read.",
+      "gap_details": [
+        "New compiler error without a call finding: test/hooks.ts:11 'Options' is declared but its value is never read."
+      ],
+      "predictions": [],
+      "preparation": {
+        "status": "snapshot",
+        "base": 0,
+        "head": 0,
+        "base_manifest": "e206801c38b0dce1ba7c7211cc5a1da5a35b9762feeda460626aef7d20951f1d",
+        "head_manifest": "e206801c38b0dce1ba7c7211cc5a1da5a35b9762feeda460626aef7d20951f1d"
+      },
+      "tp": [],
+      "fp": [],
+      "fn": []
+    },
+    {
+      "pr": "https://github.com/sindresorhus/ky/pull/833",
+      "scored": true,
+      "incomplete": false,
+      "gaps": 0,
+      "first_gap": null,
+      "gap_details": [],
+      "predictions": [],
+      "preparation": {
+        "status": "snapshot",
+        "base": 0,
+        "head": 0,
+        "base_manifest": "e206801c38b0dce1ba7c7211cc5a1da5a35b9762feeda460626aef7d20951f1d",
+        "head_manifest": "e206801c38b0dce1ba7c7211cc5a1da5a35b9762feeda460626aef7d20951f1d"
+      },
+      "tp": [],
+      "fp": [],
+      "fn": []
+    },
+    {
+      "pr": "https://github.com/developit/mitt/pull/104",
+      "scored": true,
+      "incomplete": true,
+      "gaps": 1,
+      "first_gap": "Unsupported changed source: test/index.js",
+      "gap_details": [
+        "Unsupported changed source: test/index.js"
+      ],
+      "predictions": [],
+      "preparation": {
+        "status": "snapshot",
+        "base": 0,
+        "head": 0,
+        "base_manifest": "d8618a8dcc7a7dcac3b3a1c8b035659ddbd9ea5c1006932c177b6ec3db6e494a",
+        "head_manifest": "d8618a8dcc7a7dcac3b3a1c8b035659ddbd9ea5c1006932c177b6ec3db6e494a"
+      },
+      "tp": [],
+      "fp": [],
+      "fn": []
+    },
+    {
+      "pr": "https://github.com/developit/mitt/pull/103",
+      "scored": true,
+      "incomplete": false,
+      "gaps": 0,
+      "first_gap": null,
+      "gap_details": [],
+      "predictions": [],
+      "preparation": {
+        "status": "snapshot",
+        "base": 0,
+        "head": 0,
+        "base_manifest": "d8618a8dcc7a7dcac3b3a1c8b035659ddbd9ea5c1006932c177b6ec3db6e494a",
+        "head_manifest": "d8618a8dcc7a7dcac3b3a1c8b035659ddbd9ea5c1006932c177b6ec3db6e494a"
+      },
+      "tp": [],
+      "fp": [],
+      "fn": []
+    },
+    {
+      "pr": "https://github.com/developit/mitt/pull/97",
+      "scored": false,
+      "incomplete": true,
+      "gaps": 3,
+      "first_gap": "New compiler error without a call finding: test/test-types-compilation.ts:14 Unused '@ts-expect-error' directive.",
+      "gap_details": [
+        "New compiler error without a call finding: test/test-types-compilation.ts:14 Unused '@ts-expect-error' directive.",
+        "New compiler error without a call finding: test/test-types-compilation.ts:26 Unused '@ts-expect-error' directive.",
+        "New compiler error without a call finding: test/test-types-compilation.ts:41 Type 'SomeEventData' does not satisfy the constraint 'string | number | symbol'."
+      ],
+      "predictions": [],
+      "preparation": {
+        "status": "snapshot",
+        "base": 0,
+        "head": 0,
+        "base_manifest": "0def82f7ad507a57daf5aa8ac31359f5abb92c4970e54c8eead5eab3a0b5a738",
+        "head_manifest": "0def82f7ad507a57daf5aa8ac31359f5abb92c4970e54c8eead5eab3a0b5a738"
+      }
+    },
+    {
+      "pr": "https://github.com/unjs/ofetch/pull/656",
+      "scored": true,
+      "incomplete": false,
+      "gaps": 0,
+      "first_gap": null,
+      "gap_details": [],
+      "predictions": [],
+      "preparation": {
+        "status": "direct",
+        "base": 36,
+        "head": 36
+      },
+      "tp": [],
+      "fp": [],
+      "fn": []
+    },
+    {
+      "pr": "https://github.com/unjs/ofetch/pull/653",
+      "scored": true,
+      "incomplete": false,
+      "gaps": 0,
+      "first_gap": null,
+      "gap_details": [],
+      "predictions": [],
+      "preparation": {
+        "status": "direct",
+        "base": 36,
+        "head": 36
+      },
+      "tp": [],
+      "fp": [],
+      "fn": []
+    },
+    {
+      "pr": "https://github.com/unjs/ofetch/pull/652",
+      "scored": true,
+      "incomplete": false,
+      "gaps": 0,
+      "first_gap": null,
+      "gap_details": [],
+      "predictions": [],
+      "preparation": {
+        "status": "direct",
+        "base": 36,
+        "head": 36
+      },
+      "tp": [],
+      "fp": [],
+      "fn": []
+    },
+    {
+      "pr": "https://github.com/unjs/ofetch/pull/651",
+      "scored": true,
+      "incomplete": false,
+      "gaps": 0,
+      "first_gap": null,
+      "gap_details": [],
+      "predictions": [],
+      "preparation": {
+        "status": "direct",
+        "base": 36,
+        "head": 36
+      },
+      "tp": [],
+      "fp": [],
+      "fn": []
+    },
+    {
+      "pr": "https://github.com/sindresorhus/p-queue/pull/109",
+      "scored": true,
+      "incomplete": false,
+      "gaps": 0,
+      "first_gap": null,
+      "gap_details": [],
+      "predictions": [],
+      "preparation": {
+        "status": "snapshot",
+        "base": 0,
+        "head": 0,
+        "base_manifest": "f55322e51b1d4378a2e9193773980ede0ae3e383500661212148c021b9cef874",
+        "head_manifest": "f55322e51b1d4378a2e9193773980ede0ae3e383500661212148c021b9cef874"
+      },
+      "tp": [],
+      "fp": [],
+      "fn": []
+    },
+    {
+      "pr": "https://github.com/sindresorhus/p-queue/pull/105",
+      "scored": true,
+      "incomplete": true,
+      "gaps": 5,
+      "first_gap": "Unsupported changed source: dist/index.js",
+      "gap_details": [
+        "Unsupported changed source: dist/index.js",
+        "Unsupported changed source: dist/lower-bound.js",
+        "Unsupported changed source: dist/options.js",
+        "Unsupported changed source: dist/priority-queue.js",
+        "Unsupported changed source: dist/queue.js"
+      ],
+      "predictions": [
+        [
+          "source/index.ts",
+          255,
+          "Call compatibility"
+        ]
+      ],
+      "preparation": {
+        "status": "snapshot",
+        "base": 0,
+        "head": 0,
+        "base_manifest": "76a1c04806b1d1bf09d721457549f39c9c8ba66bb1c35830b5a8bd9aa79ac928",
+        "head_manifest": "ceaf5e1d7ac27dd9d33ce56191a246b13a8b70b839a0423dc6021db14bc4c4e6"
+      },
+      "tp": [
+        [
+          "source/index.ts",
+          255,
+          "Call compatibility"
+        ]
+      ],
+      "fp": [],
+      "fn": []
+    },
+    {
+      "pr": "https://github.com/sindresorhus/p-queue/pull/104",
+      "scored": true,
+      "incomplete": false,
+      "gaps": 0,
+      "first_gap": null,
+      "gap_details": [],
+      "predictions": [],
+      "preparation": {
+        "status": "snapshot",
+        "base": 0,
+        "head": 0,
+        "base_manifest": "76a1c04806b1d1bf09d721457549f39c9c8ba66bb1c35830b5a8bd9aa79ac928",
+        "head_manifest": "3f628c90844a4089df8f8e428192edc228cad4194bfb922d27c84603ef712068"
+      },
+      "tp": [],
+      "fp": [],
+      "fn": []
+    },
+    {
+      "pr": "https://github.com/sindresorhus/p-queue/pull/102",
+      "scored": true,
+      "incomplete": false,
+      "gaps": 0,
+      "first_gap": null,
+      "gap_details": [],
+      "predictions": [],
+      "preparation": {
+        "status": "snapshot",
+        "base": 0,
+        "head": 0,
+        "base_manifest": "fa962970cf6ad839eb2560761405f26e33424c7b1273ee52ca4b623923fbf0d7",
+        "head_manifest": "79f81dc374f2245e513eb62e5d1110b05ac4bc77126f8f42de08dd51106c5853"
+      },
+      "tp": [],
+      "fp": [],
+      "fn": []
+    }
+  ]
+}

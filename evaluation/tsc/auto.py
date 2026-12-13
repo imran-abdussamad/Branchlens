@@ -16,14 +16,14 @@ def bundle(pins):
     return fetch_bundle(list(pins))
 
 
-def run(pair):
+def run(pair, *, snapshots=None):
     case, label = pair
     if any(case[k] != label[k] for k in ('pr', 'base', 'head')):
         raise ValueError('Label snapshot mismatch')
     repo, base, head = Path(case['repo']).resolve(), case['base'], case['head']
     pins = requests_for(plans(repo, base, head))
     with tempfile.TemporaryDirectory() as tmp:
-        report = analyze_locked(repo, base, head, bundle(tuple(pins)), Path(tmp))
+        report = analyze_locked(repo, base, head, bundle(tuple(pins)), Path(tmp), snapshots=snapshots)
     predicted = set(map(site, report['findings']))
     gaps = report['analysis_gaps']
     row = dict(pr=case['pr'], scored=label['expected'] is not None, incomplete=report['incomplete'],
