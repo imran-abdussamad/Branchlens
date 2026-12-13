@@ -1,0 +1,8 @@
+{
+  "dependencies": {
+    "@sindresorhus/tsconfig": "^8.0.1",
+    "@types/node": "^25.6.0",
+    "eventemitter3": "^5.0.4",
+    "p-timeout": "^7.0.0"
+  }
+}

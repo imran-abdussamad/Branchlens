@@ -1,0 +1,1848 @@
+{
+  "all_cases": {
+    "cases": 200,
+    "tp": 2,
+    "fp": 0,
+    "fn": 1,
+    "precision": 1.0,
+    "recall": 0.6666666666666666,
+    "abstentions": 165
+  },
+  "pilot": {
+    "cases": 21,
+    "tp": 2,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "abstentions": 21
+  },
+  "additional": {
+    "cases": 179,
+    "tp": 0,
+    "fp": 0,
+    "fn": 1,
+    "precision": null,
+    "recall": 0.0,
+    "abstentions": 144
+  },
+  "results": [
+    {
+      "pr": "https://github.com/alexreardon/tiny-invariant/pull/172",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 9,
+      "first_gap": "test/bundle-behaviour.spec.ts: Cannot find module 'rollup' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/alexreardon/tiny-invariant/pull/177",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 9,
+      "first_gap": "test/bundle-behaviour.spec.ts: Cannot find module 'rollup' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/alexreardon/tiny-invariant/pull/200",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 18,
+      "first_gap": "test/bundle-behaviour.spec.ts: Cannot find module 'rollup' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/alexreardon/tiny-invariant/pull/204",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 9,
+      "first_gap": "test/bundle-behaviour.spec.ts: Cannot find module 'rollup' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/developit/mitt/pull/192",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 6,
+      "first_gap": "test/index_test.ts: Cannot find module '..' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/developit/mitt/pull/197",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 6,
+      "first_gap": "test/index_test.ts: Cannot find module '..' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/developit/mitt/pull/201",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 6,
+      "first_gap": "test/index_test.ts: Cannot find module '..' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/developit/mitt/pull/204",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 8,
+      "first_gap": "test/index_test.ts: Cannot find module '..' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/developit/mitt/pull/215",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 6,
+      "first_gap": "test/index_test.ts: Cannot find module '..' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/developit/mitt/pull/222",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 7,
+      "first_gap": "test/index_test.ts: Cannot find module '..' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/developit/mitt/pull/223",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 10,
+      "first_gap": "test/index_test.ts: Cannot find module '..' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/developit/mitt/pull/224",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 29,
+      "first_gap": "test/index_test.ts: Cannot find module '..' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/developit/mitt/pull/225",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 8,
+      "first_gap": "test/index_test.ts: Cannot find module '..' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/sindresorhus/p-queue/pull/233",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 3,
+      "first_gap": "/repo/tsconfig.json: Argument for '--module' option must be: 'none', 'commonjs', 'amd', 'system', 'umd', 'es6', 'es2015', 'es2020', 'es2022', 'esnext', 'node16', 'node18', 'nodenext', 'preserve'."
+    },
+    {
+      "pr": "https://github.com/sindresorhus/p-queue/pull/234",
+      "tp": [
+        [
+          "source/index.ts",
+          760,
+          "Removed symbol reference"
+        ],
+        [
+          "source/index.ts",
+          764,
+          "Removed symbol reference"
+        ]
+      ],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 3,
+      "first_gap": "/repo/tsconfig.json: Argument for '--module' option must be: 'none', 'commonjs', 'amd', 'system', 'umd', 'es6', 'es2015', 'es2020', 'es2022', 'esnext', 'node16', 'node18', 'nodenext', 'preserve'."
+    },
+    {
+      "pr": "https://github.com/sindresorhus/p-queue/pull/235",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 3,
+      "first_gap": "/repo/tsconfig.json: Argument for '--module' option must be: 'none', 'commonjs', 'amd', 'system', 'umd', 'es6', 'es2015', 'es2020', 'es2022', 'esnext', 'node16', 'node18', 'nodenext', 'preserve'."
+    },
+    {
+      "pr": "https://github.com/sindresorhus/p-queue/pull/242",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 3,
+      "first_gap": "/repo/tsconfig.json: Argument for '--module' option must be: 'none', 'commonjs', 'amd', 'system', 'umd', 'es6', 'es2015', 'es2020', 'es2022', 'esnext', 'node16', 'node18', 'nodenext', 'preserve'."
+    },
+    {
+      "pr": "https://github.com/sindresorhus/p-queue/pull/244",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 3,
+      "first_gap": "/repo/tsconfig.json: Argument for '--module' option must be: 'none', 'commonjs', 'amd', 'system', 'umd', 'es6', 'es2015', 'es2020', 'es2022', 'esnext', 'node16', 'node18', 'nodenext', 'preserve'."
+    },
+    {
+      "pr": "https://github.com/sindresorhus/p-queue/pull/245",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 3,
+      "first_gap": "/repo/tsconfig.json: Argument for '--module' option must be: 'none', 'commonjs', 'amd', 'system', 'umd', 'es6', 'es2015', 'es2020', 'es2022', 'esnext', 'node16', 'node18', 'nodenext', 'preserve'."
+    },
+    {
+      "pr": "https://github.com/sindresorhus/p-queue/pull/246",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 3,
+      "first_gap": "/repo/tsconfig.json: Argument for '--module' option must be: 'none', 'commonjs', 'amd', 'system', 'umd', 'es6', 'es2015', 'es2020', 'es2022', 'esnext', 'node16', 'node18', 'nodenext', 'preserve'."
+    },
+    {
+      "pr": "https://github.com/sindresorhus/p-queue/pull/252",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 3,
+      "first_gap": "/repo/tsconfig.json: Argument for '--module' option must be: 'none', 'commonjs', 'amd', 'system', 'umd', 'es6', 'es2015', 'es2020', 'es2022', 'esnext', 'node16', 'node18', 'nodenext', 'preserve'."
+    },
+    {
+      "pr": "https://github.com/unjs/consola/pull/472",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 11,
+      "first_gap": "Cannot find type definition file for 'node'.   The file is in the program because:     Entry point of type library 'node' specified in compilerOptions"
+    },
+    {
+      "pr": "https://github.com/unjs/defu/pull/206",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 6,
+      "first_gap": "Cannot find type definition file for 'node'.   The file is in the program because:     Entry point of type library 'node' specified in compilerOptions"
+    },
+    {
+      "pr": "https://github.com/sindresorhus/ky/pull/883",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 8,
+      "first_gap": "/repo/tsconfig.dist.json: File '@sindresorhus/tsconfig' not found."
+    },
+    {
+      "pr": "https://github.com/developit/mitt/pull/221",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 9,
+      "first_gap": "test/index_test.ts: Cannot find module '..' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/unjs/ofetch/pull/677",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 5,
+      "first_gap": "src/types.ts: Cannot find module 'undici' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/sindresorhus/p-queue/pull/230",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 3,
+      "first_gap": "/repo/tsconfig.json: Argument for '--module' option must be: 'none', 'commonjs', 'amd', 'system', 'umd', 'es6', 'es2015', 'es2020', 'es2022', 'esnext', 'node16', 'node18', 'nodenext', 'preserve'."
+    },
+    {
+      "pr": "https://github.com/alexreardon/tiny-invariant/pull/173",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 10,
+      "first_gap": "test/bundle-behaviour.spec.ts: Cannot find module 'rollup' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/tinylibs/tinybench/pull/775",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 96,
+      "first_gap": "Cannot find type definition file for 'bun'.   The file is in the program because:     Entry point of type library 'bun' specified in compilerOptions"
+    },
+    {
+      "pr": "https://github.com/tinylibs/tinyspy/pull/62",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": false,
+      "gap_count": 0,
+      "first_gap": null
+    },
+    {
+      "pr": "https://github.com/unjs/ufo/pull/438",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": false,
+      "gap_count": 0,
+      "first_gap": null
+    },
+    {
+      "pr": "https://github.com/pmndrs/valtio/pull/1243",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 176,
+      "first_gap": "examples/counter/src/App.tsx: Cannot find module 'valtio' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/pmndrs/zustand/pull/3615",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 43,
+      "first_gap": "examples/starter/vite.config.ts: Cannot find module '@vitejs/plugin-react-swc' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/unjs/consola/pull/471",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 11,
+      "first_gap": "Cannot find type definition file for 'node'.   The file is in the program because:     Entry point of type library 'node' specified in compilerOptions"
+    },
+    {
+      "pr": "https://github.com/unjs/defu/pull/205",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 17,
+      "first_gap": "Cannot find type definition file for 'node'.   The file is in the program because:     Entry point of type library 'node' specified in compilerOptions"
+    },
+    {
+      "pr": "https://github.com/sindresorhus/ky/pull/881",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 8,
+      "first_gap": "/repo/tsconfig.dist.json: File '@sindresorhus/tsconfig' not found."
+    },
+    {
+      "pr": "https://github.com/developit/mitt/pull/220",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 7,
+      "first_gap": "test/index_test.ts: Cannot find module '..' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/unjs/ofetch/pull/676",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 6,
+      "first_gap": "src/types.ts: Cannot find module 'undici' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/sindresorhus/p-queue/pull/226",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 3,
+      "first_gap": "/repo/tsconfig.json: Argument for '--module' option must be: 'none', 'commonjs', 'amd', 'system', 'umd', 'es6', 'es2015', 'es2020', 'es2022', 'esnext', 'node16', 'node18', 'nodenext', 'preserve'."
+    },
+    {
+      "pr": "https://github.com/alexreardon/tiny-invariant/pull/131",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 14,
+      "first_gap": "test/bundle-behaviour.spec.ts: Cannot find module 'rollup' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/tinylibs/tinybench/pull/771",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 84,
+      "first_gap": "Cannot find type definition file for 'bun'.   The file is in the program because:     Entry point of type library 'bun' specified in compilerOptions"
+    },
+    {
+      "pr": "https://github.com/tinylibs/tinyspy/pull/61",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": false,
+      "gap_count": 0,
+      "first_gap": null
+    },
+    {
+      "pr": "https://github.com/unjs/ufo/pull/437",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": false,
+      "gap_count": 0,
+      "first_gap": null
+    },
+    {
+      "pr": "https://github.com/pmndrs/valtio/pull/1242",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 176,
+      "first_gap": "examples/counter/src/App.tsx: Cannot find module 'valtio' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/pmndrs/zustand/pull/3602",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 39,
+      "first_gap": "examples/starter/vite.config.ts: Cannot find module '@vitejs/plugin-react-swc' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/unjs/consola/pull/468",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 11,
+      "first_gap": "Cannot find type definition file for 'node'.   The file is in the program because:     Entry point of type library 'node' specified in compilerOptions"
+    },
+    {
+      "pr": "https://github.com/unjs/defu/pull/203",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 6,
+      "first_gap": "Cannot find type definition file for 'node'.   The file is in the program because:     Entry point of type library 'node' specified in compilerOptions"
+    },
+    {
+      "pr": "https://github.com/sindresorhus/ky/pull/880",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 7,
+      "first_gap": "/repo/tsconfig.dist.json: File '@sindresorhus/tsconfig' not found."
+    },
+    {
+      "pr": "https://github.com/developit/mitt/pull/219",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 12,
+      "first_gap": "test/index_test.ts: Cannot find module '..' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/unjs/ofetch/pull/675",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 7,
+      "first_gap": "src/types.ts: Cannot find module 'undici' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/sindresorhus/p-queue/pull/224",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 3,
+      "first_gap": "/repo/tsconfig.json: Argument for '--module' option must be: 'none', 'commonjs', 'amd', 'system', 'umd', 'es6', 'es2015', 'es2020', 'es2022', 'esnext', 'node16', 'node18', 'nodenext', 'preserve'."
+    },
+    {
+      "pr": "https://github.com/tinylibs/tinybench/pull/752",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 94,
+      "first_gap": "Cannot find type definition file for 'bun'.   The file is in the program because:     Entry point of type library 'bun' specified in compilerOptions"
+    },
+    {
+      "pr": "https://github.com/tinylibs/tinyspy/pull/58",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": false,
+      "gap_count": 0,
+      "first_gap": null
+    },
+    {
+      "pr": "https://github.com/unjs/ufo/pull/436",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": false,
+      "gap_count": 0,
+      "first_gap": null
+    },
+    {
+      "pr": "https://github.com/pmndrs/valtio/pull/1241",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 176,
+      "first_gap": "examples/counter/src/App.tsx: Cannot find module 'valtio' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/pmndrs/zustand/pull/3592",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 37,
+      "first_gap": "examples/starter/vite.config.ts: Cannot find module '@vitejs/plugin-react-swc' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/unjs/consola/pull/466",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 11,
+      "first_gap": "Cannot find type definition file for 'node'.   The file is in the program because:     Entry point of type library 'node' specified in compilerOptions"
+    },
+    {
+      "pr": "https://github.com/unjs/defu/pull/202",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 6,
+      "first_gap": "Cannot find type definition file for 'node'.   The file is in the program because:     Entry point of type library 'node' specified in compilerOptions"
+    },
+    {
+      "pr": "https://github.com/sindresorhus/ky/pull/877",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 7,
+      "first_gap": "/repo/tsconfig.dist.json: File '@sindresorhus/tsconfig' not found."
+    },
+    {
+      "pr": "https://github.com/developit/mitt/pull/193",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 6,
+      "first_gap": "test/index_test.ts: Cannot find module '..' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/unjs/ofetch/pull/674",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 7,
+      "first_gap": "src/types.ts: Cannot find module 'undici' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/sindresorhus/p-queue/pull/220",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 3,
+      "first_gap": "/repo/tsconfig.json: Argument for '--module' option must be: 'none', 'commonjs', 'amd', 'system', 'umd', 'es6', 'es2015', 'es2020', 'es2022', 'esnext', 'node16', 'node18', 'nodenext', 'preserve'."
+    },
+    {
+      "pr": "https://github.com/tinylibs/tinybench/pull/746",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 83,
+      "first_gap": "Cannot find type definition file for 'bun'.   The file is in the program because:     Entry point of type library 'bun' specified in compilerOptions"
+    },
+    {
+      "pr": "https://github.com/tinylibs/tinyspy/pull/54",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": false,
+      "gap_count": 0,
+      "first_gap": null
+    },
+    {
+      "pr": "https://github.com/unjs/ufo/pull/435",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": false,
+      "gap_count": 0,
+      "first_gap": null
+    },
+    {
+      "pr": "https://github.com/pmndrs/valtio/pull/1240",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 174,
+      "first_gap": "examples/counter/src/App.tsx: Cannot find module 'valtio' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/pmndrs/zustand/pull/3583",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 41,
+      "first_gap": "examples/starter/vite.config.ts: Cannot find module '@vitejs/plugin-react-swc' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/unjs/consola/pull/464",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 11,
+      "first_gap": "Cannot find type definition file for 'node'.   The file is in the program because:     Entry point of type library 'node' specified in compilerOptions"
+    },
+    {
+      "pr": "https://github.com/unjs/defu/pull/200",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 6,
+      "first_gap": "Cannot find type definition file for 'node'.   The file is in the program because:     Entry point of type library 'node' specified in compilerOptions"
+    },
+    {
+      "pr": "https://github.com/sindresorhus/ky/pull/873",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 4,
+      "first_gap": "/repo/tsconfig.dist.json: File '@sindresorhus/tsconfig' not found."
+    },
+    {
+      "pr": "https://github.com/developit/mitt/pull/185",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 7,
+      "first_gap": "test/index_test.ts: Cannot find module '..' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/unjs/ofetch/pull/673",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 6,
+      "first_gap": "src/types.ts: Cannot find module 'undici' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/sindresorhus/p-queue/pull/210",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 3,
+      "first_gap": "/repo/tsconfig.json: Argument for '--module' option must be: 'none', 'commonjs', 'amd', 'system', 'umd', 'es6', 'es2015', 'es2020', 'es2022', 'esnext', 'node16', 'node18', 'nodenext', 'preserve'."
+    },
+    {
+      "pr": "https://github.com/tinylibs/tinybench/pull/743",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 82,
+      "first_gap": "Cannot find type definition file for 'bun'.   The file is in the program because:     Entry point of type library 'bun' specified in compilerOptions"
+    },
+    {
+      "pr": "https://github.com/tinylibs/tinyspy/pull/51",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": false,
+      "gap_count": 0,
+      "first_gap": null
+    },
+    {
+      "pr": "https://github.com/unjs/ufo/pull/434",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": false,
+      "gap_count": 0,
+      "first_gap": null
+    },
+    {
+      "pr": "https://github.com/pmndrs/valtio/pull/1239",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 165,
+      "first_gap": "examples/counter/src/App.tsx: Cannot find module 'valtio' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/pmndrs/zustand/pull/3580",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 38,
+      "first_gap": "examples/starter/vite.config.ts: Cannot find module '@vitejs/plugin-react-swc' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/unjs/consola/pull/462",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 15,
+      "first_gap": "Cannot find type definition file for 'node'.   The file is in the program because:     Entry point of type library 'node' specified in compilerOptions"
+    },
+    {
+      "pr": "https://github.com/unjs/defu/pull/199",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 6,
+      "first_gap": "Cannot find type definition file for 'node'.   The file is in the program because:     Entry point of type library 'node' specified in compilerOptions"
+    },
+    {
+      "pr": "https://github.com/sindresorhus/ky/pull/871",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 4,
+      "first_gap": "/repo/tsconfig.dist.json: File '@sindresorhus/tsconfig' not found."
+    },
+    {
+      "pr": "https://github.com/developit/mitt/pull/184",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 6,
+      "first_gap": "test/index_test.ts: Cannot find module '..' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/unjs/ofetch/pull/672",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 5,
+      "first_gap": "src/types.ts: Cannot find module 'undici' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/sindresorhus/p-queue/pull/209",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 3,
+      "first_gap": "/repo/tsconfig.json: Argument for '--module' option must be: 'none', 'commonjs', 'amd', 'system', 'umd', 'es6', 'es2015', 'es2020', 'es2022', 'esnext', 'node16', 'node18', 'nodenext', 'preserve'."
+    },
+    {
+      "pr": "https://github.com/tinylibs/tinybench/pull/742",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 94,
+      "first_gap": "Cannot find type definition file for 'bun'.   The file is in the program because:     Entry point of type library 'bun' specified in compilerOptions"
+    },
+    {
+      "pr": "https://github.com/tinylibs/tinyspy/pull/50",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": false,
+      "gap_count": 0,
+      "first_gap": null
+    },
+    {
+      "pr": "https://github.com/unjs/ufo/pull/432",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": false,
+      "gap_count": 0,
+      "first_gap": null
+    },
+    {
+      "pr": "https://github.com/pmndrs/valtio/pull/1238",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 165,
+      "first_gap": "examples/counter/src/App.tsx: Cannot find module 'valtio' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/pmndrs/zustand/pull/3568",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 37,
+      "first_gap": "examples/starter/vite.config.ts: Cannot find module '@vitejs/plugin-react-swc' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/unjs/consola/pull/460",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 11,
+      "first_gap": "Cannot find type definition file for 'node'.   The file is in the program because:     Entry point of type library 'node' specified in compilerOptions"
+    },
+    {
+      "pr": "https://github.com/unjs/defu/pull/197",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 8,
+      "first_gap": "Cannot find type definition file for 'node'.   The file is in the program because:     Entry point of type library 'node' specified in compilerOptions"
+    },
+    {
+      "pr": "https://github.com/sindresorhus/ky/pull/870",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 4,
+      "first_gap": "/repo/tsconfig.dist.json: File '@sindresorhus/tsconfig' not found."
+    },
+    {
+      "pr": "https://github.com/developit/mitt/pull/180",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 6,
+      "first_gap": "test/index_test.ts: Cannot find module '..' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/unjs/ofetch/pull/671",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 5,
+      "first_gap": "src/types.ts: Cannot find module 'undici' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/sindresorhus/p-queue/pull/206",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 3,
+      "first_gap": "/repo/tsconfig.json: Argument for '--module' option must be: 'none', 'commonjs', 'amd', 'system', 'umd', 'es6', 'es2015', 'es2020', 'es2022', 'esnext', 'node16', 'node18', 'nodenext', 'preserve'."
+    },
+    {
+      "pr": "https://github.com/tinylibs/tinybench/pull/741",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 86,
+      "first_gap": "Cannot find type definition file for 'bun'.   The file is in the program because:     Entry point of type library 'bun' specified in compilerOptions"
+    },
+    {
+      "pr": "https://github.com/tinylibs/tinyspy/pull/48",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": false,
+      "gap_count": 0,
+      "first_gap": null
+    },
+    {
+      "pr": "https://github.com/unjs/ufo/pull/431",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": false,
+      "gap_count": 0,
+      "first_gap": null
+    },
+    {
+      "pr": "https://github.com/pmndrs/valtio/pull/1237",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 165,
+      "first_gap": "examples/counter/src/App.tsx: Cannot find module 'valtio' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/pmndrs/zustand/pull/3563",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 37,
+      "first_gap": "examples/starter/vite.config.ts: Cannot find module '@vitejs/plugin-react-swc' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/unjs/consola/pull/459",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 11,
+      "first_gap": "Cannot find type definition file for 'node'.   The file is in the program because:     Entry point of type library 'node' specified in compilerOptions"
+    },
+    {
+      "pr": "https://github.com/unjs/defu/pull/195",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 6,
+      "first_gap": "Cannot find type definition file for 'node'.   The file is in the program because:     Entry point of type library 'node' specified in compilerOptions"
+    },
+    {
+      "pr": "https://github.com/sindresorhus/ky/pull/868",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 4,
+      "first_gap": "/repo/tsconfig.dist.json: File '@sindresorhus/tsconfig' not found."
+    },
+    {
+      "pr": "https://github.com/developit/mitt/pull/165",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 9,
+      "first_gap": "test/index_test.ts: Cannot find module '..' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/unjs/ofetch/pull/670",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 5,
+      "first_gap": "src/types.ts: Cannot find module 'undici' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/sindresorhus/p-queue/pull/202",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 3,
+      "first_gap": "/repo/tsconfig.json: Argument for '--module' option must be: 'none', 'commonjs', 'amd', 'system', 'umd', 'es6', 'es2015', 'es2020', 'es2022', 'esnext', 'node16', 'node18', 'nodenext', 'preserve'."
+    },
+    {
+      "pr": "https://github.com/tinylibs/tinybench/pull/740",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 82,
+      "first_gap": "Cannot find type definition file for 'bun'.   The file is in the program because:     Entry point of type library 'bun' specified in compilerOptions"
+    },
+    {
+      "pr": "https://github.com/tinylibs/tinyspy/pull/47",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": false,
+      "gap_count": 0,
+      "first_gap": null
+    },
+    {
+      "pr": "https://github.com/unjs/ufo/pull/430",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": false,
+      "gap_count": 0,
+      "first_gap": null
+    },
+    {
+      "pr": "https://github.com/pmndrs/valtio/pull/1235",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 165,
+      "first_gap": "examples/counter/src/App.tsx: Cannot find module 'valtio' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/pmndrs/zustand/pull/3560",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 38,
+      "first_gap": "examples/starter/vite.config.ts: Cannot find module '@vitejs/plugin-react-swc' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/unjs/consola/pull/456",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 11,
+      "first_gap": "Cannot find type definition file for 'node'.   The file is in the program because:     Entry point of type library 'node' specified in compilerOptions"
+    },
+    {
+      "pr": "https://github.com/unjs/defu/pull/193",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 6,
+      "first_gap": "Cannot find type definition file for 'node'.   The file is in the program because:     Entry point of type library 'node' specified in compilerOptions"
+    },
+    {
+      "pr": "https://github.com/sindresorhus/ky/pull/867",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 4,
+      "first_gap": "/repo/tsconfig.dist.json: File '@sindresorhus/tsconfig' not found."
+    },
+    {
+      "pr": "https://github.com/developit/mitt/pull/138",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 6,
+      "first_gap": "test/index_test.ts: Cannot find module '..' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/unjs/ofetch/pull/668",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 9,
+      "first_gap": "src/types.ts: Cannot find module 'undici' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/sindresorhus/p-queue/pull/161",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 3,
+      "first_gap": "/repo/tsconfig.json: Argument for '--module' option must be: 'none', 'commonjs', 'amd', 'system', 'umd', 'es6', 'es2015', 'es2020', 'es2022', 'esnext', 'node16', 'node18', 'nodenext', 'preserve'."
+    },
+    {
+      "pr": "https://github.com/tinylibs/tinybench/pull/738",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 84,
+      "first_gap": "Cannot find type definition file for 'bun'.   The file is in the program because:     Entry point of type library 'bun' specified in compilerOptions"
+    },
+    {
+      "pr": "https://github.com/tinylibs/tinyspy/pull/45",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": false,
+      "gap_count": 0,
+      "first_gap": null
+    },
+    {
+      "pr": "https://github.com/unjs/ufo/pull/429",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": false,
+      "gap_count": 0,
+      "first_gap": null
+    },
+    {
+      "pr": "https://github.com/pmndrs/valtio/pull/1233",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 172,
+      "first_gap": "examples/counter/src/App.tsx: Cannot find module 'valtio' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/pmndrs/zustand/pull/3555",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 37,
+      "first_gap": "examples/starter/vite.config.ts: Cannot find module '@vitejs/plugin-react-swc' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/unjs/consola/pull/454",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 11,
+      "first_gap": "Cannot find type definition file for 'node'.   The file is in the program because:     Entry point of type library 'node' specified in compilerOptions"
+    },
+    {
+      "pr": "https://github.com/unjs/defu/pull/191",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 6,
+      "first_gap": "Cannot find type definition file for 'node'.   The file is in the program because:     Entry point of type library 'node' specified in compilerOptions"
+    },
+    {
+      "pr": "https://github.com/sindresorhus/ky/pull/861",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 4,
+      "first_gap": "/repo/tsconfig.dist.json: File '@sindresorhus/tsconfig' not found."
+    },
+    {
+      "pr": "https://github.com/developit/mitt/pull/137",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 6,
+      "first_gap": "test/index_test.ts: Cannot find module '..' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/unjs/ofetch/pull/667",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 5,
+      "first_gap": "src/types.ts: Cannot find module 'undici' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/sindresorhus/p-queue/pull/156",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 3,
+      "first_gap": "/repo/tsconfig.json: Argument for '--module' option must be: 'none', 'commonjs', 'amd', 'system', 'umd', 'es6', 'es2015', 'es2020', 'es2022', 'esnext', 'node16', 'node18', 'nodenext', 'preserve'."
+    },
+    {
+      "pr": "https://github.com/tinylibs/tinybench/pull/737",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 83,
+      "first_gap": "Cannot find type definition file for 'bun'.   The file is in the program because:     Entry point of type library 'bun' specified in compilerOptions"
+    },
+    {
+      "pr": "https://github.com/tinylibs/tinyspy/pull/43",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": false,
+      "gap_count": 0,
+      "first_gap": null
+    },
+    {
+      "pr": "https://github.com/unjs/ufo/pull/428",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": false,
+      "gap_count": 0,
+      "first_gap": null
+    },
+    {
+      "pr": "https://github.com/pmndrs/valtio/pull/1229",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 133,
+      "first_gap": "examples/counter/src/App.tsx: Cannot find module 'valtio' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/pmndrs/zustand/pull/3531",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 39,
+      "first_gap": "examples/starter/vite.config.ts: Cannot find module '@vitejs/plugin-react-swc' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/unjs/consola/pull/453",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 11,
+      "first_gap": "Cannot find type definition file for 'node'.   The file is in the program because:     Entry point of type library 'node' specified in compilerOptions"
+    },
+    {
+      "pr": "https://github.com/unjs/defu/pull/190",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 6,
+      "first_gap": "Cannot find type definition file for 'node'.   The file is in the program because:     Entry point of type library 'node' specified in compilerOptions"
+    },
+    {
+      "pr": "https://github.com/sindresorhus/ky/pull/858",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 5,
+      "first_gap": "/repo/tsconfig.dist.json: File '@sindresorhus/tsconfig' not found."
+    },
+    {
+      "pr": "https://github.com/developit/mitt/pull/128",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 7,
+      "first_gap": "test/index_test.ts: Cannot find module '..' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/unjs/ofetch/pull/666",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 5,
+      "first_gap": "src/types.ts: Cannot find module 'undici' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/sindresorhus/p-queue/pull/150",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 3,
+      "first_gap": "/repo/tsconfig.json: Argument for '--module' option must be: 'none', 'commonjs', 'amd', 'system', 'umd', 'es6', 'es2015', 'es2020', 'es2022', 'esnext', 'node16', 'node18', 'nodenext', 'preserve'."
+    },
+    {
+      "pr": "https://github.com/tinylibs/tinybench/pull/733",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 80,
+      "first_gap": "Cannot find type definition file for 'bun'.   The file is in the program because:     Entry point of type library 'bun' specified in compilerOptions"
+    },
+    {
+      "pr": "https://github.com/tinylibs/tinyspy/pull/42",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": false,
+      "gap_count": 0,
+      "first_gap": null
+    },
+    {
+      "pr": "https://github.com/unjs/ufo/pull/427",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": false,
+      "gap_count": 0,
+      "first_gap": null
+    },
+    {
+      "pr": "https://github.com/pmndrs/valtio/pull/1225",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 166,
+      "first_gap": "examples/counter/src/App.tsx: Cannot find module 'valtio' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/pmndrs/zustand/pull/3511",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 37,
+      "first_gap": "examples/starter/vite.config.ts: Cannot find module '@vitejs/plugin-react-swc' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/unjs/consola/pull/452",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 11,
+      "first_gap": "Cannot find type definition file for 'node'.   The file is in the program because:     Entry point of type library 'node' specified in compilerOptions"
+    },
+    {
+      "pr": "https://github.com/unjs/defu/pull/189",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 7,
+      "first_gap": "Cannot find type definition file for 'node'.   The file is in the program because:     Entry point of type library 'node' specified in compilerOptions"
+    },
+    {
+      "pr": "https://github.com/sindresorhus/ky/pull/854",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 4,
+      "first_gap": "/repo/tsconfig.dist.json: File '@sindresorhus/tsconfig' not found."
+    },
+    {
+      "pr": "https://github.com/developit/mitt/pull/125",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 14,
+      "first_gap": "test/index_test.ts: Cannot find module '..' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/unjs/ofetch/pull/665",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 5,
+      "first_gap": "src/types.ts: Cannot find module 'undici' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/sindresorhus/p-queue/pull/141",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 3,
+      "first_gap": "/repo/tsconfig.json: Argument for '--module' option must be: 'none', 'commonjs', 'amd', 'system', 'umd', 'es6', 'es2015', 'es2020', 'es2022', 'esnext', 'node16', 'node18', 'nodenext', 'preserve'."
+    },
+    {
+      "pr": "https://github.com/tinylibs/tinybench/pull/720",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 81,
+      "first_gap": "Cannot find type definition file for 'bun'.   The file is in the program because:     Entry point of type library 'bun' specified in compilerOptions"
+    },
+    {
+      "pr": "https://github.com/tinylibs/tinyspy/pull/38",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": false,
+      "gap_count": 0,
+      "first_gap": null
+    },
+    {
+      "pr": "https://github.com/unjs/ufo/pull/426",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": false,
+      "gap_count": 0,
+      "first_gap": null
+    },
+    {
+      "pr": "https://github.com/pmndrs/valtio/pull/1224",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 134,
+      "first_gap": "examples/counter/src/App.tsx: Cannot find module 'valtio' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/unjs/consola/pull/447",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 11,
+      "first_gap": "Cannot find type definition file for 'node'.   The file is in the program because:     Entry point of type library 'node' specified in compilerOptions"
+    },
+    {
+      "pr": "https://github.com/unjs/defu/pull/188",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 6,
+      "first_gap": "Cannot find type definition file for 'node'.   The file is in the program because:     Entry point of type library 'node' specified in compilerOptions"
+    },
+    {
+      "pr": "https://github.com/sindresorhus/ky/pull/853",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 4,
+      "first_gap": "/repo/tsconfig.dist.json: File '@sindresorhus/tsconfig' not found."
+    },
+    {
+      "pr": "https://github.com/developit/mitt/pull/114",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 17,
+      "first_gap": "test/index_test.ts: Cannot find module '..' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/unjs/ofetch/pull/662",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 5,
+      "first_gap": "src/types.ts: Cannot find module 'undici' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/sindresorhus/p-queue/pull/132",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 3,
+      "first_gap": "/repo/tsconfig.json: Argument for '--module' option must be: 'none', 'commonjs', 'amd', 'system', 'umd', 'es6', 'es2015', 'es2020', 'es2022', 'esnext', 'node16', 'node18', 'nodenext', 'preserve'."
+    },
+    {
+      "pr": "https://github.com/tinylibs/tinyspy/pull/37",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": false,
+      "gap_count": 0,
+      "first_gap": null
+    },
+    {
+      "pr": "https://github.com/unjs/ufo/pull/425",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": false,
+      "gap_count": 0,
+      "first_gap": null
+    },
+    {
+      "pr": "https://github.com/pmndrs/valtio/pull/1221",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 138,
+      "first_gap": "examples/counter/src/App.tsx: Cannot find module 'valtio' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/unjs/consola/pull/446",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 13,
+      "first_gap": "Cannot find type definition file for 'node'.   The file is in the program because:     Entry point of type library 'node' specified in compilerOptions"
+    },
+    {
+      "pr": "https://github.com/unjs/defu/pull/187",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 6,
+      "first_gap": "Cannot find type definition file for 'node'.   The file is in the program because:     Entry point of type library 'node' specified in compilerOptions"
+    },
+    {
+      "pr": "https://github.com/sindresorhus/ky/pull/852",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 4,
+      "first_gap": "/repo/tsconfig.dist.json: File '@sindresorhus/tsconfig' not found."
+    },
+    {
+      "pr": "https://github.com/developit/mitt/pull/110",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": false,
+      "gap_count": 0,
+      "first_gap": null
+    },
+    {
+      "pr": "https://github.com/unjs/ofetch/pull/661",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 5,
+      "first_gap": "src/types.ts: Cannot find module 'undici' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/sindresorhus/p-queue/pull/131",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 3,
+      "first_gap": "/repo/tsconfig.json: Argument for '--module' option must be: 'none', 'commonjs', 'amd', 'system', 'umd', 'es6', 'es2015', 'es2020', 'es2022', 'esnext', 'node16', 'node18', 'nodenext', 'preserve'."
+    },
+    {
+      "pr": "https://github.com/tinylibs/tinyspy/pull/33",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": false,
+      "gap_count": 0,
+      "first_gap": null
+    },
+    {
+      "pr": "https://github.com/unjs/ufo/pull/424",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": false,
+      "gap_count": 0,
+      "first_gap": null
+    },
+    {
+      "pr": "https://github.com/pmndrs/valtio/pull/1220",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 133,
+      "first_gap": "examples/counter/src/App.tsx: Cannot find module 'valtio' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/unjs/consola/pull/445",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 11,
+      "first_gap": "Cannot find type definition file for 'node'.   The file is in the program because:     Entry point of type library 'node' specified in compilerOptions"
+    },
+    {
+      "pr": "https://github.com/unjs/defu/pull/186",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 6,
+      "first_gap": "Cannot find type definition file for 'node'.   The file is in the program because:     Entry point of type library 'node' specified in compilerOptions"
+    },
+    {
+      "pr": "https://github.com/sindresorhus/ky/pull/850",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 4,
+      "first_gap": "/repo/tsconfig.dist.json: File '@sindresorhus/tsconfig' not found."
+    },
+    {
+      "pr": "https://github.com/developit/mitt/pull/109",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 1,
+      "first_gap": "New compiler error without a call finding: src/index.ts:30 Cannot find name 'Map'. Do you need to change your target library? Try changing the 'lib' compiler option to 'es2015' or later."
+    },
+    {
+      "pr": "https://github.com/unjs/ofetch/pull/660",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 7,
+      "first_gap": "src/types.ts: Cannot find module 'undici' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/sindresorhus/p-queue/pull/130",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 3,
+      "first_gap": "/repo/tsconfig.json: Argument for '--module' option must be: 'none', 'commonjs', 'amd', 'system', 'umd', 'es6', 'es2015', 'es2020', 'es2022', 'esnext', 'node16', 'node18', 'nodenext', 'preserve'."
+    },
+    {
+      "pr": "https://github.com/tinylibs/tinyspy/pull/31",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": false,
+      "gap_count": 0,
+      "first_gap": null
+    },
+    {
+      "pr": "https://github.com/unjs/ufo/pull/423",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": false,
+      "gap_count": 0,
+      "first_gap": null
+    },
+    {
+      "pr": "https://github.com/pmndrs/valtio/pull/1211",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 133,
+      "first_gap": "examples/counter/src/App.tsx: Cannot find module 'valtio' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/unjs/consola/pull/444",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 11,
+      "first_gap": "Cannot find type definition file for 'node'.   The file is in the program because:     Entry point of type library 'node' specified in compilerOptions"
+    },
+    {
+      "pr": "https://github.com/unjs/defu/pull/185",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 6,
+      "first_gap": "Cannot find type definition file for 'node'.   The file is in the program because:     Entry point of type library 'node' specified in compilerOptions"
+    },
+    {
+      "pr": "https://github.com/sindresorhus/ky/pull/849",
+      "tp": [],
+      "fp": [],
+      "fn": [
+        [
+          "test/hooks.ts",
+          1394,
+          "Call compatibility"
+        ]
+      ],
+      "incomplete": true,
+      "gap_count": 7,
+      "first_gap": "/repo/tsconfig.dist.json: File '@sindresorhus/tsconfig' not found."
+    },
+    {
+      "pr": "https://github.com/developit/mitt/pull/107",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 27,
+      "first_gap": "test/index_test.ts: Cannot find module '..' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/unjs/ofetch/pull/658",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 5,
+      "first_gap": "src/types.ts: Cannot find module 'undici' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/sindresorhus/p-queue/pull/120",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 5,
+      "first_gap": "/repo/tsconfig.json: Argument for '--module' option must be: 'none', 'commonjs', 'amd', 'system', 'umd', 'es6', 'es2015', 'es2020', 'es2022', 'esnext', 'node16', 'node18', 'nodenext', 'preserve'."
+    },
+    {
+      "pr": "https://github.com/tinylibs/tinyspy/pull/30",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": false,
+      "gap_count": 0,
+      "first_gap": null
+    },
+    {
+      "pr": "https://github.com/unjs/ufo/pull/422",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": false,
+      "gap_count": 0,
+      "first_gap": null
+    },
+    {
+      "pr": "https://github.com/pmndrs/valtio/pull/1210",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 133,
+      "first_gap": "examples/counter/src/App.tsx: Cannot find module 'valtio' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/unjs/consola/pull/442",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 11,
+      "first_gap": "Cannot find type definition file for 'node'.   The file is in the program because:     Entry point of type library 'node' specified in compilerOptions"
+    },
+    {
+      "pr": "https://github.com/unjs/defu/pull/183",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 6,
+      "first_gap": "Cannot find type definition file for 'node'.   The file is in the program because:     Entry point of type library 'node' specified in compilerOptions"
+    },
+    {
+      "pr": "https://github.com/sindresorhus/ky/pull/847",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 4,
+      "first_gap": "/repo/tsconfig.dist.json: File '@sindresorhus/tsconfig' not found."
+    },
+    {
+      "pr": "https://github.com/developit/mitt/pull/105",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 1,
+      "first_gap": "Unsupported changed source: test/index.js"
+    },
+    {
+      "pr": "https://github.com/unjs/ofetch/pull/657",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 5,
+      "first_gap": "src/types.ts: Cannot find module 'undici' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/sindresorhus/p-queue/pull/111",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 6,
+      "first_gap": "/repo/tsconfig.json: Argument for '--module' option must be: 'none', 'commonjs', 'amd', 'system', 'umd', 'es6', 'es2015', 'es2020', 'es2022', 'esnext', 'node16', 'node18', 'nodenext', 'preserve'."
+    },
+    {
+      "pr": "https://github.com/tinylibs/tinyspy/pull/24",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": false,
+      "gap_count": 0,
+      "first_gap": null
+    },
+    {
+      "pr": "https://github.com/unjs/ufo/pull/421",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": false,
+      "gap_count": 0,
+      "first_gap": null
+    },
+    {
+      "pr": "https://github.com/pmndrs/valtio/pull/1209",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 147,
+      "first_gap": "examples/counter/src/App.tsx: Cannot find module 'valtio' or its corresponding type declarations."
+    },
+    {
+      "pr": "https://github.com/unjs/consola/pull/439",
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "incomplete": true,
+      "gap_count": 11,
+      "first_gap": "Cannot find type definition file for 'node'.   The file is in the program because:     Entry point of type library 'node' specified in compilerOptions"
+    }
+  ]
+}
