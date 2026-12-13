@@ -4,6 +4,8 @@ runs:
   using: composite
   steps:
     - shell: bash
+      run: npm ci --prefix "$GITHUB_ACTION_PATH/vendor" --ignore-scripts --no-audit --no-fund
+    - shell: bash
       run: python3 -m pip install -r "$GITHUB_ACTION_PATH/requirements.txt"
     - shell: bash
       env:

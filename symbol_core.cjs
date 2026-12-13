@@ -1,5 +1,8 @@
 // Trusted compiler only; project files are virtual, never executed.
-const ts=require('./vendor/typescript.cjs'), fs=require('fs'), p=require('path').posix;
+const fs=require('fs'), p=require('path').posix;
+// Only load from the trusted tool installation, never the scanned project.
+const compilerPath=__dirname+'/vendor/node_modules/typescript/lib/typescript.js';
+const ts=fs.existsSync(compilerPath)?require(compilerPath):require('./vendor/typescript.cjs');
 const input=JSON.parse(fs.readFileSync(0,'utf8'));
 const CALL_ERRORS=new Set([2322,2345,2353,2554,2555,2559,2739,2740,2741,2769,2575]);
 function enclosingCall(file,position){
@@ -13,12 +16,17 @@ function memberIdentity(n, file) {
  const scope = [];
  for (let parent = n.parent; parent; parent = parent.parent) {
   if (ts.isClassLike(parent) || ts.isFunctionLike(parent)) {
-   scope.push([parent.kind, parent.name?.getText(file)]);
+   const outer=parent.parent;
+   const first=outer && ts.isCallExpression(outer) && outer.arguments[0];
+   // A literal registration name distinguishes otherwise identical callbacks.
+   const label=first && ts.isStringLiteralLike(first) ? [outer.expression.getText(file), first.text] : null;
+   scope.push([parent.kind, parent.name?.getText(file), label]);
   }
  }
  return JSON.stringify([file.fileName, scope, n.getText(file)]);
 }
 
+const isTest=f=>!/(^|\/)(fixtures?|__fixtures__|mocks?|__mocks__|snapshots?|__snapshots__)(\/|$)/i.test(f)&&/(\.(test|spec)\.[cm]?tsx?$|(^|\/)(__tests__|tests?)\/)/i.test(f);
 function index(files){
  files={...(input.dependencies||{}),...files};
  const root='/repo', map=new Map(Object.entries(files).map(([k,v])=>[root+'/'+k,v]));
@@ -27,16 +35,35 @@ function index(files){
  const defaults={noEmit:true,strict:true,target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.NodeNext,moduleResolution:ts.ModuleResolutionKind.NodeNext};
  const configs=[...map.keys()].filter(f=>!f.includes("/node_modules/")&&/\/tsconfig(?:\.[^/]+)?\.json$/.test(f));
  const members=new Map(), projects=[], gaps=[], symbols=new Map(), calls=[], broken=[], references=[], errors=new Map();
- for(const config of configs){const c=ts.readConfigFile(config,sys.readFile); const parsed=ts.parseJsonConfigFileContent(c.config||{},sys,p.dirname(config),{},config); gaps.push(...[c.error,...parsed.errors].filter(Boolean).map(d=>config+': '+ts.flattenDiagnosticMessageText(d.messageText,' '))); projects.push({options:{...parsed.options,noEmit:true},roots:parsed.fileNames,references:parsed.projectReferences});}
- if(!configs.length)projects.push({options:defaults,roots:[...map.keys()].filter(f=>/\.(?:ts|tsx|mts|cts)$/.test(f))});
- for(const {options,roots,references:projectReferences} of projects){
+ for(const config of configs){const c=ts.readConfigFile(config,sys.readFile); const parsed=ts.parseJsonConfigFileContent(c.config||{},sys,p.dirname(config),{},config); gaps.push(...[c.error,...parsed.errors].filter(Boolean).map(d=>config+': '+ts.flattenDiagnosticMessageText(d.messageText,' '))); projects.push({config,options:{...parsed.options,noEmit:true},roots:parsed.fileNames,references:parsed.projectReferences});}
+ const sources=[...map.keys()].filter(f=>!f.includes('/node_modules/') && /\.[cm]?tsx?$/.test(f));
+ if(!configs.length)projects.push({options:defaults,roots:sources});
+ // Check consumers excluded by build-only configs with their nearest project's
+ // resolution settings. Never introduce test globals into the production program.
+ const covered=new Set(projects.flatMap(project=>project.roots));
+ const supplemental=new Map();
+ for(const path of sources){
+  if(covered.has(path)||!isTest(path))continue;
+  const owners=projects.filter(project=>path.startsWith(p.dirname(project.config)+'/'));
+  owners.sort((a,b)=>p.dirname(b.config).length-p.dirname(a.config).length ||
+    Number(p.basename(b.config)==='tsconfig.json')-Number(p.basename(a.config)==='tsconfig.json'));
+  const owner=owners[0];
+  if(!supplemental.has(owner))supplemental.set(owner,[]);
+  supplemental.get(owner).push(path);
+ }
+ for(const [owner,roots] of supplemental){
+  const options={...(owner?.options||defaults),noEmit:true};
+  for(const flag of ['rootDir','outDir','outFile','composite','tsBuildInfoFile','declarationDir'])delete options[flag];
+  projects.push({options,roots,extra:new Set(roots)});
+ }
+ for(const {options,roots,references:projectReferences,extra} of projects){
  const host=ts.createCompilerHost(options); const lib=host.getDefaultLibLocation(); const read=host.readFile, exists=host.fileExists;
  Object.assign(host,sys,{useSourceOfProjectReferenceRedirect:()=>true,useCaseSensitiveFileNames:()=>true,readFile:f=>map.get(f)??(f.startsWith(lib+'/lib.')?read(f):undefined),fileExists:f=>map.has(f)||(f.startsWith(lib+'/lib.')&&exists(f)),directoryExists:d=>dirs.has(d)||d===lib,getSourceFile(f,l){const s=this.readFile(f);return s===undefined?undefined:ts.createSourceFile(f,s,l,true);}});
  const program=ts.createProgram({rootNames:roots,options,host,projectReferences}), checker=program.getTypeChecker();
  gaps.push(...[...program.getOptionsDiagnostics(),...program.getGlobalDiagnostics()].map(d=>ts.flattenDiagnosticMessageText(d.messageText," ")));
  const loc=n=>({path:n.getSourceFile().fileName.slice(root.length+1),line:n.getSourceFile().getLineAndCharacterOfPosition(n.getStart()).line+1});
  function key(s){if(!s)return null;if(s.flags&ts.SymbolFlags.Alias){try{s=checker.getAliasedSymbol(s)}catch{return null}} const d=s.valueDeclaration||s.declarations?.[0]; if(!d||!d.getSourceFile().fileName.startsWith(root+'/'))return null; return d.getSourceFile().fileName.slice(root.length+1)+'::'+checker.getFullyQualifiedName(s).replace(/^"[^"]+"\./,'');}
- for(const f of program.getSourceFiles().filter(f=>f.fileName.startsWith(root+'/')&&!f.fileName.includes('/node_modules/'))){
+ for(const f of program.getSourceFiles().filter(f=>f.fileName.startsWith(root+'/')&&!f.fileName.includes('/node_modules/')&&(!extra||extra.has(f.fileName)))){
  const diagnostics=program.getSemanticDiagnostics(f);
  const missingMembers = new Map(diagnostics.filter(d => d.code===2339 || d.code===2551)
    .map(d => [d.start, d]));
@@ -51,13 +78,15 @@ function index(files){
   const sym=checker.getSymbolAtLocation(member);
   const declaration=sym?.valueDeclaration || sym?.declarations?.[0];
   const diagnostic=missingMembers.get(member.getStart(f));
-  const entry={...loc(member), symbol:member.text};
+  const entry={...loc(member), symbol:member.text, offset:member.getStart(f)};
   if (diagnostic) {
    entry.error={code:diagnostic.code,message:ts.flattenDiagnosticMessageText(diagnostic.messageText,' ')};
   } else if (declaration && declaration.getSourceFile().fileName.startsWith(root+'/')) {
    entry.declaration=loc(declaration);
   }
-  members.set(id, members.has(id) ? null : entry);
+  const prior=members.get(id);
+  if(!members.has(id))members.set(id,entry);
+  else if(JSON.stringify(prior)!==JSON.stringify(entry))members.set(id,null);
  }
  if(ts.isCallExpression(n)||ts.isNewExpression(n)){const target=ts.isPropertyAccessExpression(n.expression)?n.expression.name:n.expression;const s=checker.getSymbolAtLocation(target), k=key(s);if(k){const resolved=s.flags&ts.SymbolFlags.Alias?checker.getAliasedSymbol(s):s;const d=resolved.valueDeclaration||resolved.declarations[0];const signature=checker.getResolvedSignature(n);calls.push({...loc(n),key:k,text:n.getText(),symbol:resolved.getName(),declaration:loc(d),signature:signature?checker.signatureToString(signature):'',errors:attributed.get(n)||[]});}}
  ts.forEachChild(n,visit); } visit(f);
@@ -65,19 +94,27 @@ function index(files){
 }
 function groupByKey(calls){const groups=new Map();for(const c of calls){if(!groups.has(c.key))groups.set(c.key,[]);groups.get(c.key).push(c);}return groups;}
 const a=index(input.base),b=index(input.head),changed=new Set(input.changed), findings=[],test_coverage=[],tests=new Set(),explained=new Set();
-const isTest=f=>!/(^|\/)(fixtures?|__fixtures__|mocks?|__mocks__|snapshots?|__snapshots__)(\/|$)/i.test(f)&&/(\.(test|spec)\.[cm]?tsx?$|(^|\/)(__tests__|tests?)\/)/i.test(f);
 for(const [id, member] of b.members){
  const prior=a.members.get(id);
  if (!member?.error || !prior?.declaration) continue;
- const {error,...site}=member;
+ const {error,offset,...site}=member;
  findings.push({rule:'Removed symbol reference',confidence:'Evidence',...site,...error,
   declaration:{...prior.declaration,revision:input.base_sha}});
 }
 const oldCalls=groupByKey(a.calls), newCalls=groupByKey(b.calls);
 for(const [key,current] of newCalls){
  const old=oldCalls.get(key)||[];
- for(const c of current){if(!c.errors.length||!old.some(o=>o.path===c.path&&!o.errors.length&&(o.text===c.text||old.filter(x=>x.path===c.path).length===1&&current.filter(x=>x.path===c.path).length===1))||old.some(o=>o.path===c.path&&o.errors.length))continue;
- const before=a.symbols.get(key)?.type||old[0]?.signature, after=b.symbols.get(key)?.type||c.signature;
+ for(const c of current){
+ if(!c.errors.length)continue;
+ const previous=old.filter(o=>o.path===c.path);
+ const following=current.filter(o=>o.path===c.path);
+ const same=previous.filter(o=>o.text===c.text);
+ const exact=same.length===1 && following.filter(o=>o.text===c.text).length===1;
+ const single=previous.length===1 && following.length===1;
+ if(!exact&&!single)continue;
+ const match=exact?same[0]:previous[0];
+ if(match.errors.length)continue;
+ const before=a.symbols.get(key)?.type||match.signature, after=b.symbols.get(key)?.type||c.signature;
  c.errors.forEach(e=>explained.add([c.path,e.line,e.code].join(':')));
  findings.push({rule:'Call compatibility',confidence:'Evidence',path:c.path,line:c.line,revision:input.head_sha,symbol:c.symbol,...(before!==after?{before}:{}),after,call:c.text,message:c.errors[0].message,code:c.errors[0].code,declaration:c.declaration});}
 }
@@ -105,4 +142,4 @@ const introduced=b.errors.filter(e=>{const k=identity(e),left=seen.get(k)||0;if(
 const unexplained=introduced.slice(0,20).map(e=>'New compiler error without a call finding: '+e.path+':'+e.line+' '+e.message);
 if(introduced.length>20)unexplained.push((introduced.length-20)+' more new compiler errors');
 for(const f of changed)if(isTest(f))tests.add(f);
-const gaps=[...new Set([...a.gaps,...b.gaps,...input.gaps,...unexplained])];console.log(JSON.stringify({version:2,engine:'typescript-checker',base:input.base_sha,head:input.head_sha,decision:findings.length?'review':gaps.length?'incomplete':'no_detected_breakage',incomplete:!!gaps.length,analysis_gaps:gaps,findings,test_coverage,tests:[...tests].filter(f=>Object.hasOwn(input.head,f)&&/\.[cm]?tsx?$/.test(f)).sort(),next_actions:[...(findings.length?['Fix flagged call sites']:[]),...(test_coverage.some(t=>t.status==='no_reference')?['Add or identify tests for unreferenced symbols']:[]),...(gaps.length?['Resolve analysis gaps']:[])]}));
+const gaps=[...new Set([...a.gaps,...b.gaps,...input.gaps,...unexplained])];console.log(JSON.stringify({version:2,compiler:ts.version,engine:'typescript-checker',base:input.base_sha,head:input.head_sha,decision:findings.length?'review':gaps.length?'incomplete':'no_detected_breakage',incomplete:!!gaps.length,analysis_gaps:gaps,findings,test_coverage,tests:[...tests].filter(f=>Object.hasOwn(input.head,f)&&/\.[cm]?tsx?$/.test(f)).sort(),next_actions:[...(findings.length?['Fix flagged call sites']:[]),...(test_coverage.some(t=>t.status==='no_reference')?['Add or identify tests for unreferenced symbols']:[]),...(gaps.length?['Resolve analysis gaps']:[])]}));

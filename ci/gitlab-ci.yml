@@ -9,6 +9,7 @@ branchlens-impact:
   script:
     - apt-get update && apt-get install -y python3-venv
     - python3 -m venv /tmp/branchlens-venv && . /tmp/branchlens-venv/bin/activate
+    - npm ci --prefix "$BRANCHLENS_HOME/vendor" --ignore-scripts --no-audit --no-fund
     - pip install -r "$BRANCHLENS_HOME/requirements.txt"
     - python "$BRANCHLENS_HOME/gitlab.py" --repo "$CI_PROJECT_DIR" > branchlens-report.json
   artifacts:

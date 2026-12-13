@@ -31,6 +31,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: npm ci --prefix trusted/.branchlens/vendor --ignore-scripts --no-audit --no-fund
       - run: python3 -m pip install -r trusted/.branchlens/requirements.txt
       - id: select
         env:

@@ -7,6 +7,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY *.py *.cjs index.html ./
 COPY vendor/ ./vendor/
+RUN npm ci --prefix vendor --ignore-scripts --no-audit --no-fund
 RUN mkdir /data && chown node:node /data && chmod 0700 /data
 USER node
 EXPOSE 10000
