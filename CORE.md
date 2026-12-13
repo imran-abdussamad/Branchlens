@@ -1,11 +1,27 @@
 # TypeScript-first core (experimental)
-Primary CLI: `python branchlens.py --repo /path preflight --base HEAD --working-tree` (tracked changes only), or `--base BASE --head HEAD`. MCP preflight and runner PR backstop use the same checker. No risk score or heuristic findings in core output. Existing file-level tools, dashboard, Go, Python, framework and GitLab implementations are legacy, not part of the core precision claim.
 
-The checker compares resolved call symbols across Git snapshots and reports newly introduced argument/arity/overload diagnostics at unchanged calls to changed declarations. Test references are direct resolved calls, not runtime coverage. No-reference is not proof of no coverage. Removed/renamed declarations are checked against prior resolved identifier references and newly introduced checker diagnostics on unchanged source lines. A unique same-file declaration with matching name-normalized text is offered only as a possible replacement. Safe coordinated renames do not produce findings. Nested tsconfig.json and tsconfig.*.json files are evaluated independently using compiler include/exclude and extends parsing; duplicate findings are removed. Cross-project build outputs, external dependencies, custom-named configs, standard library availability, declaration identity collisions, and changed reference lines remain limitations. No project code is executed. The vendored compiler does not include its matching standard library; compiler option diagnostics are surfaced as gaps. The workflow is advisory.
+Use the [read-only GitHub Action](ci/branchlens.yml) for PRs. The analyzer runs in the Docker image with Node 22.13 or newer. Node 20 only supports the earlier experimental permission flag. For a trusted local checkout run `python branchlens.py --repo /path preflight --base HEAD --working-tree` for tracked changes or use `--base BASE --head HEAD`. The Action, CLI, MCP preflight and GitLab adapter use the TypeScript checker.
+
+## Hosted checks
+
+The hosted report stores the complete compiler output in `caller_review`. The GitHub check uses only those findings and gaps. Legacy signals and file graphs remain available as context and are excluded from precision measurement. Old saved reports can still display their historical scores.
+
+| TypeScript result | Advisory | Enforce |
+| --- | --- | --- |
+| No changed TypeScript source or tsconfig | Neutral | Neutral |
+| Complete, no detected breakage | Success | Success |
+| One or more compiler findings | Neutral | Failure |
+| Incomplete without findings | Neutral | Failure if `block_incomplete` is set, otherwise neutral |
+
+Existing `threshold` values remain accepted for configuration compatibility and have no effect. Enforcing repositories should review this change before rollout. The GitHub Action remains advisory.
+
+## Detection and validation
+
+The checker compares resolved call symbols across Git snapshots and reports newly introduced argument/arity/overload diagnostics at unchanged calls to changed declarations. Test references are direct resolved calls, not runtime coverage. No-reference is not proof of no coverage. Removed/renamed declarations are checked against prior resolved identifier references and newly introduced checker diagnostics on unchanged source lines. A unique same-file declaration with matching name-normalized text is offered only as a possible replacement. Safe coordinated renames do not produce findings. Nested tsconfig.json and tsconfig.*.json files are evaluated independently using compiler include/exclude and extends parsing; duplicate findings are removed. Cross-project build outputs, external dependencies, custom-named configs, standard library availability, declaration identity collisions, and changed reference lines remain limitations. No project code is executed. The bundled compiler includes matching standard libraries. Compiler option diagnostics surface as gaps.
 
 Every call and `new` expression to a project declaration is compared, including when only a type the declaration depends on has changed. A new compiler error that no finding explains (for example in JSX or a typed assignment) is listed as an analysis gap, so the result is `incomplete`, not `no_detected_breakage`. npm lockfiles are skipped; other JSON files over the file limit are reported as gaps. Commit ranges are compared from the merge base. Test selection lists TypeScript tests that call a changed symbol directly, plus changed TypeScript tests.
 
-Run `python benchmark_core.py` for six synthetic cases. This is a smoke test, not independent validation. Release gate: independently labelled real PRs, exact call-site matching, at least 20 labelled predictions and a two-sided 95% Wilson lower precision bound above 90%, report recall and abstentions, and no expansion until validated. Existing legacy tests targeting the former preflight schema need migration; no claim of full suite passing.
+Run `python benchmark_core.py` for six synthetic cases. This is a smoke test, not independent validation. Release gate: independently labelled real PRs, exact call-site matching, at least 20 labelled predictions and a two-sided 95% Wilson lower precision bound above 90%, report recall and abstentions, and no expansion until validated. CI runs the full regression suite with `python -m unittest discover -v`, including the legacy report tests. The suite passed on the preceding offline-review branch. The container smoke job separately exercises the built image.
 
 Run `python -m unittest test_core_projects` for removal, safe rename and multi-project regression tests.
 
@@ -20,7 +36,7 @@ A missing property diagnostic (TS2339 or TS2551) can identify a broken inherited
 
 ### Step 2 consumer coverage
 
-Run `npm ci --prefix vendor --ignore-scripts --no-audit --no-fund` in the trusted BranchLens checkout. CI and Docker install the pinned TypeScript 5.9.3 compiler there for Node20 project settings. An offline checkout without that install retains the bundled 5.8.3 compiler. The compiler version is in the detailed result. No install runs in a scanned project.
+Run `npm ci --prefix vendor --ignore-scripts --no-audit --no-fund` in the trusted BranchLens checkout. CI and Docker install the pinned TypeScript 5.9.3 compiler there for projects using TypeScript’s Node20 module setting. This compiler setting does not select the runtime. An offline checkout without that install retains the bundled 5.8.3 compiler. The compiler version is in the detailed result. No install runs in a scanned project.
 
 Tests outside build configurations are analysed in separate programs using the nearest project settings without output-only directory constraints. Fixtures, arbitrary excluded non-test files and generated outputs are not automatically added. A unique unchanged call can be matched even if another call to the same function has an existing error. Identical property accesses in different callbacks can be distinguished by a literal registration name. Ambiguous matches still require review.
 

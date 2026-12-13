@@ -37,7 +37,7 @@ def process(root,db,job):
         db.commit()
         latest=github.api(endpoint,token)
         if latest['head']['sha']==head and latest['base']['sha']==base and latest['state']=='open':
-            github.report_check(repo,run_id,token,report,os.environ['PUBLIC_URL'].rstrip('/')+'/report/'+str(row['id']))
+            github.report_check(repo,run_id,token,report,os.environ['PUBLIC_URL'].rstrip('/')+'/report/'+str(row['id']),config)
             event(db,repo,row['id'],'app','check published')
 
         else:

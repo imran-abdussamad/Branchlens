@@ -59,10 +59,12 @@ def finish_check(repo,run,token,conclusion,title,summary,address=None):
     api(f'/repos/{repo}/check-runs/{run}',token,data,'PATCH')
 
 
-def report_check(repo,run,token,report,address):
-    from risk_gate import evaluate,describe
-    gate=report.get('risk_gate') or evaluate(report)
-    title={'failure':'Blocked — risk policy','neutral':'Review suggested — risk gate','success':'Pass — no review signals found'}[gate['conclusion']]
-    summary=describe(gate)+'\n'+report['summary']
-    if report['tests']:summary+='\nSuggested tests: '+', '.join(report['tests'][:8])
-    finish_check(repo,run,token,gate['conclusion'],title,summary,address)
+def report_check(repo,run,token,report,address,config=None):
+    from risk_gate import evaluate, describe
+    # Never publish a cached legacy score or trust a sandbox-supplied conclusion.
+    gate = evaluate(report, config)
+    title = {'pass': 'TypeScript — no detected breakage',
+             'not_applicable': 'TypeScript — outside scope',
+             'review': 'TypeScript — findings require review',
+             'incomplete': 'TypeScript — analysis incomplete'}[gate['recommendation']]
+    finish_check(repo,run,token,gate['conclusion'],title,describe(report.get('caller_review')),address)

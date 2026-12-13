@@ -7,6 +7,19 @@ on:
 permissions:
   contents: read
 jobs:
+  node-compatibility:
+    runs-on: ubuntu-latest
+    permissions: {}
+    timeout-minutes: 5
+    steps:
+      - name: Verify the Node 20 permission flag boundary
+        run: |
+          docker run --rm --network none node:20-bookworm-slim sh -ec '
+            node --version
+            node --experimental-permission -e "process.exit(0)"
+            if node --permission -e "process.exit(0)" 2> /tmp/flag-error; then exit 1; fi
+            grep -F "bad option: --permission" /tmp/flag-error
+          '
   core:
     runs-on: ubuntu-latest
     timeout-minutes: 15
