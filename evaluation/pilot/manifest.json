@@ -1,0 +1,181 @@
+[
+  {
+    "repo": "corpus/tiny-invariant",
+    "base": "619da0f9119558cd57aeff1ba5d022cad74f9bc7",
+    "head": "a862307fa622cded8cdd6489f3eb9e2b83ada9d6",
+    "expected": [],
+    "pr": "https://github.com/alexreardon/tiny-invariant/pull/172",
+    "rationale": "Removes a production error path without changing the assertion signature."
+  },
+  {
+    "repo": "corpus/tiny-invariant",
+    "base": "619da0f9119558cd57aeff1ba5d022cad74f9bc7",
+    "head": "8068775d8b7516ddb21d4c01d01402fccc8efd28",
+    "expected": [],
+    "pr": "https://github.com/alexreardon/tiny-invariant/pull/177",
+    "rationale": "JSDoc edit preserves the assertion contract."
+  },
+  {
+    "repo": "corpus/tiny-invariant",
+    "base": "b5587cf4ba45e257bce49053c3345b6614324252",
+    "head": "8e11ed5152d66ff069ab3798b69a0ec52a988c62",
+    "expected": [],
+    "pr": "https://github.com/alexreardon/tiny-invariant/pull/200",
+    "rationale": "Adds a parallel assertion implementation. Callers pass the condition and optional message."
+  },
+  {
+    "repo": "corpus/tiny-invariant",
+    "base": "b5587cf4ba45e257bce49053c3345b6614324252",
+    "head": "4861d9daf6baaf0c0057a3be7e589588e177f086",
+    "expected": [],
+    "pr": "https://github.com/alexreardon/tiny-invariant/pull/204",
+    "rationale": "Eliminates the production branch while preserving the function arguments."
+  },
+  {
+    "repo": "corpus/mitt",
+    "base": "6b41670516ed8e8b738612f60491995470aa63b3",
+    "head": "eaf27d83e9af4f44ce62c7002ff758b0499f32f8",
+    "expected": [],
+    "pr": "https://github.com/developit/mitt/pull/192",
+    "rationale": "Config-only change. No declaration removed or argument contract narrowed."
+  },
+  {
+    "repo": "corpus/mitt",
+    "base": "6b41670516ed8e8b738612f60491995470aa63b3",
+    "head": "787edade99a535cd46f54ab05f32a83ccdb4656e",
+    "expected": [],
+    "pr": "https://github.com/developit/mitt/pull/197",
+    "rationale": "Adds a cleanup closure using the matching off method. Existing public overloads remain."
+  },
+  {
+    "repo": "corpus/mitt",
+    "base": "6b41670516ed8e8b738612f60491995470aa63b3",
+    "head": "22a90c1939e17f356ea13173d12c16886c5d3b9f",
+    "expected": [],
+    "pr": "https://github.com/developit/mitt/pull/201",
+    "rationale": "Explicit void this parameters do not add positional arguments to on, off or emit."
+  },
+  {
+    "repo": "corpus/mitt",
+    "base": "6b41670516ed8e8b738612f60491995470aa63b3",
+    "head": "08f357d5694800e7359ab64fbcdf16366dd70922",
+    "expected": [],
+    "pr": "https://github.com/developit/mitt/pull/204",
+    "rationale": "The extra subscription options are optional for existing on calls."
+  },
+  {
+    "repo": "corpus/mitt",
+    "base": "6b41670516ed8e8b738612f60491995470aa63b3",
+    "head": "fa9a2079b259560980a18e074a3a3341ecdab9b6",
+    "expected": [],
+    "pr": "https://github.com/developit/mitt/pull/215",
+    "rationale": "Returns a cleanup closure without removing the existing on overloads."
+  },
+  {
+    "repo": "corpus/mitt",
+    "base": "6b41670516ed8e8b738612f60491995470aa63b3",
+    "head": "bce1136f5d08009dcdcab94cea9941b5bea568b5",
+    "expected": [],
+    "pr": "https://github.com/developit/mitt/pull/222",
+    "rationale": "Wildcard off now accepts a missing handler. This relaxes the old requirement."
+  },
+  {
+    "repo": "corpus/mitt",
+    "base": "6b41670516ed8e8b738612f60491995470aa63b3",
+    "head": "54417bdfbfcdfe07742e39a60583549586569f0c",
+    "expected": [],
+    "pr": "https://github.com/developit/mitt/pull/223",
+    "rationale": "The event map constraint now permits interfaces. Existing map calls remain supported."
+  },
+  {
+    "repo": "corpus/mitt",
+    "base": "6b41670516ed8e8b738612f60491995470aa63b3",
+    "head": "8af2b606cda9d52113f2f9de338d1f392eac6db4",
+    "expected": [],
+    "pr": "https://github.com/developit/mitt/pull/224",
+    "rationale": "Adds once overloads and wrapper handling. Existing on and off arguments still fit."
+  },
+  {
+    "repo": "corpus/mitt",
+    "base": "6b41670516ed8e8b738612f60491995470aa63b3",
+    "head": "796f1ec671a13b01c44527ea6550b4e53cf98844",
+    "expected": [],
+    "pr": "https://github.com/developit/mitt/pull/225",
+    "rationale": "The object constraint broadens acceptable event maps."
+  },
+  {
+    "repo": "corpus/p-queue",
+    "base": "7f272ab5ff2254c0dc2537b7977e88ede1cd55e8",
+    "head": "b0df2132d212f0dcb9e3ed9e830150c5163fa8c9",
+    "expected": [],
+    "pr": "https://github.com/sindresorhus/p-queue/pull/233",
+    "rationale": "Adds a writable cap and updates rate scheduling. Existing queue calls keep their parameters."
+  },
+  {
+    "repo": "corpus/p-queue",
+    "base": "180ab9e25cd10b6f548767d7176076b50d25e188",
+    "head": "66be14bd7791bd504d441cf4f849771139dabf37",
+    "expected": [
+      {
+        "path": "source/index.ts",
+        "line": 760,
+        "rule": "Removed symbol reference"
+      },
+      {
+        "path": "source/index.ts",
+        "line": 764,
+        "rule": "Removed symbol reference"
+      }
+    ],
+    "pr": "https://github.com/sindresorhus/p-queue/pull/234",
+    "rationale": "PQueue moves from EventEmitter to EventTarget. In onError, unchanged this.off and this.on calls refer to methods no longer inherited. Count both even if dependency resolution fails."
+  },
+  {
+    "repo": "corpus/p-queue",
+    "base": "5e400174a89395a44399713191b76544cf743fe5",
+    "head": "f444dce7a802cc76c4a80627b6aaafb284f9a27c",
+    "expected": [],
+    "pr": "https://github.com/sindresorhus/p-queue/pull/235",
+    "rationale": "Removes a private abort helper and replaces its invocation in the same change."
+  },
+  {
+    "repo": "corpus/p-queue",
+    "base": "9eec7efb433c33f66799d9dec41aa56d43f3435a",
+    "head": "95ac1cdd4750308614dc44989d4cb5fa209d9d3f",
+    "expected": [],
+    "pr": "https://github.com/sindresorhus/p-queue/pull/242",
+    "rationale": "Adds an export without removing existing declarations."
+  },
+  {
+    "repo": "corpus/p-queue",
+    "base": "53848611d103e16f39e94cba8c70a36f0ec791a0",
+    "head": "6bb1b103a42e90a4bd097af10553054b9aa6f171",
+    "expected": [],
+    "pr": "https://github.com/sindresorhus/p-queue/pull/244",
+    "rationale": "Queue storage and dequeue implementation change together. The public queue call signatures remain."
+  },
+  {
+    "repo": "corpus/p-queue",
+    "base": "ea65ce3659cb3e3be2fbe7049e69e280f04c8378",
+    "head": "2f38568b662e7258ef767c1fef4926423157895f",
+    "expected": [],
+    "pr": "https://github.com/sindresorhus/p-queue/pull/245",
+    "rationale": "An optional options argument replaces the defaulted one. Existing callers can still omit it."
+  },
+  {
+    "repo": "corpus/p-queue",
+    "base": "ea65ce3659cb3e3be2fbe7049e69e280f04c8378",
+    "head": "9007110c1ea0e0bf3d1b41e64f2a12658c680f22",
+    "expected": [],
+    "pr": "https://github.com/sindresorhus/p-queue/pull/246",
+    "rationale": "Adds a library reference only."
+  },
+  {
+    "repo": "corpus/p-queue",
+    "base": "180ab9e25cd10b6f548767d7176076b50d25e188",
+    "head": "276e6af53d230491984f635d68415ab8d98f2d66",
+    "expected": [],
+    "pr": "https://github.com/sindresorhus/p-queue/pull/252",
+    "rationale": "Adds intervalCap accessors and updates initialization without changing required arguments."
+  }
+]
