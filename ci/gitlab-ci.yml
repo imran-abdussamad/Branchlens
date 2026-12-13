@@ -1,12 +1,15 @@
+# Advisory by default. With --config and risk_gate.mode "enforce", any finding fails the job; the score threshold is not used.
 # Include from a trusted BranchLens checkout/image; do not expose tokens to untrusted MR jobs.
 branchlens-impact:
-  image: python:3.12-bookworm
+  image: node:22-bookworm
   variables:
     GIT_DEPTH: "0"
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
   script:
-    - apt-get update && apt-get install -y nodejs git
+    - apt-get update && apt-get install -y python3-venv
+    - python3 -m venv /tmp/branchlens-venv && . /tmp/branchlens-venv/bin/activate
+    - npm ci --prefix "$BRANCHLENS_HOME/vendor" --ignore-scripts --no-audit --no-fund
     - pip install -r "$BRANCHLENS_HOME/requirements.txt"
     - python "$BRANCHLENS_HOME/gitlab.py" --repo "$CI_PROJECT_DIR" > branchlens-report.json
   artifacts:

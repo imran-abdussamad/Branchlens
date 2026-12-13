@@ -1,0 +1,602 @@
+{
+  "c47faac1738b7383971c6c20b5a34ffa15e7cc3b": {
+    "inputs": "2655093c4adef5386c6a4ae4a1a06423479f35dc8eab1f79ddb8f1c28f5fb837",
+    "lock": "pnpm-lock.yaml",
+    "lock_sha256": "c729beba14be288f8ecabe12a5ac037df3e7eb39ae450aa83fb72154f37d3b93",
+    "returncode": 2,
+    "diagnostics": [
+      {
+        "path": "node_modules/vite/dist/node/index.d.ts",
+        "line": 5,
+        "column": 41,
+        "code": 2307,
+        "message": "Cannot find module 'rollup/parseAst' or its corresponding type declarations. There are types at '/work/node_modules/rollup/dist/parseAst.d.ts', but this result could not be resolved under your current 'moduleResolution' setting. Consider updating to 'node16', 'nodenext', or 'bundler'."
+      },
+      {
+        "path": "src/utils/format.ts",
+        "line": 1,
+        "column": 26,
+        "code": 2307,
+        "message": "Cannot find module 'printj' or its corresponding type declarations."
+      }
+    ]
+  },
+  "0089b5141eca551485e15cf0d51f57a9ecbbbf1f": {
+    "inputs": "2655093c4adef5386c6a4ae4a1a06423479f35dc8eab1f79ddb8f1c28f5fb837",
+    "lock": "pnpm-lock.yaml",
+    "lock_sha256": "c729beba14be288f8ecabe12a5ac037df3e7eb39ae450aa83fb72154f37d3b93",
+    "returncode": 2,
+    "diagnostics": [
+      {
+        "path": "node_modules/vite/dist/node/index.d.ts",
+        "line": 5,
+        "column": 41,
+        "code": 2307,
+        "message": "Cannot find module 'rollup/parseAst' or its corresponding type declarations. There are types at '/work/node_modules/rollup/dist/parseAst.d.ts', but this result could not be resolved under your current 'moduleResolution' setting. Consider updating to 'node16', 'nodenext', or 'bundler'."
+      },
+      {
+        "path": "src/utils/format.ts",
+        "line": 1,
+        "column": 26,
+        "code": 2307,
+        "message": "Cannot find module 'printj' or its corresponding type declarations."
+      }
+    ]
+  },
+  "0ebc6f55c817470f7b7c66ab4531ca796b9b6248": {
+    "inputs": "2655093c4adef5386c6a4ae4a1a06423479f35dc8eab1f79ddb8f1c28f5fb837",
+    "lock": "pnpm-lock.yaml",
+    "lock_sha256": "c729beba14be288f8ecabe12a5ac037df3e7eb39ae450aa83fb72154f37d3b93",
+    "returncode": 2,
+    "diagnostics": [
+      {
+        "path": "node_modules/vite/dist/node/index.d.ts",
+        "line": 5,
+        "column": 41,
+        "code": 2307,
+        "message": "Cannot find module 'rollup/parseAst' or its corresponding type declarations. There are types at '/work/node_modules/rollup/dist/parseAst.d.ts', but this result could not be resolved under your current 'moduleResolution' setting. Consider updating to 'node16', 'nodenext', or 'bundler'."
+      },
+      {
+        "path": "src/utils/format.ts",
+        "line": 1,
+        "column": 26,
+        "code": 2307,
+        "message": "Cannot find module 'printj' or its corresponding type declarations."
+      }
+    ]
+  },
+  "11e5c9d5a7edd4f340378f7b43f01d98c24447d1": {
+    "inputs": "2655093c4adef5386c6a4ae4a1a06423479f35dc8eab1f79ddb8f1c28f5fb837",
+    "lock": "pnpm-lock.yaml",
+    "lock_sha256": "c729beba14be288f8ecabe12a5ac037df3e7eb39ae450aa83fb72154f37d3b93",
+    "returncode": 2,
+    "diagnostics": [
+      {
+        "path": "node_modules/vite/dist/node/index.d.ts",
+        "line": 5,
+        "column": 41,
+        "code": 2307,
+        "message": "Cannot find module 'rollup/parseAst' or its corresponding type declarations. There are types at '/work/node_modules/rollup/dist/parseAst.d.ts', but this result could not be resolved under your current 'moduleResolution' setting. Consider updating to 'node16', 'nodenext', or 'bundler'."
+      },
+      {
+        "path": "src/utils/format.ts",
+        "line": 1,
+        "column": 26,
+        "code": 2307,
+        "message": "Cannot find module 'printj' or its corresponding type declarations."
+      }
+    ]
+  },
+  "92c39e468c7f4e7bb45feb26f4ddfd8cf4fa5d78": {
+    "inputs": "2655093c4adef5386c6a4ae4a1a06423479f35dc8eab1f79ddb8f1c28f5fb837",
+    "lock": "pnpm-lock.yaml",
+    "lock_sha256": "c729beba14be288f8ecabe12a5ac037df3e7eb39ae450aa83fb72154f37d3b93",
+    "returncode": 2,
+    "diagnostics": [
+      {
+        "path": "node_modules/vite/dist/node/index.d.ts",
+        "line": 5,
+        "column": 41,
+        "code": 2307,
+        "message": "Cannot find module 'rollup/parseAst' or its corresponding type declarations. There are types at '/work/node_modules/rollup/dist/parseAst.d.ts', but this result could not be resolved under your current 'moduleResolution' setting. Consider updating to 'node16', 'nodenext', or 'bundler'."
+      },
+      {
+        "path": "src/utils/format.ts",
+        "line": 1,
+        "column": 26,
+        "code": 2307,
+        "message": "Cannot find module 'printj' or its corresponding type declarations."
+      }
+    ]
+  },
+  "82632b66f5914e9946edce300e10633a3d5c0cb7": {
+    "inputs": "d587020b8ec4f3dbeed39376122bc9416b60ba91bdea0cadf593c60a2ce23641",
+    "lock": "pnpm-lock.yaml",
+    "lock_sha256": "1eef046935000595029ee01b325b374012c571845d420efe8f0f6a1d7b2bd01b",
+    "returncode": 2,
+    "diagnostics": [
+      {
+        "path": "test/defu.test.ts",
+        "line": 1,
+        "column": 30,
+        "code": 2792,
+        "message": "Cannot find module 'expect-type'. Did you mean to set the 'moduleResolution' option to 'nodenext', or to add aliases to the 'paths' option?"
+      },
+      {
+        "path": "test/defu.test.ts",
+        "line": 2,
+        "column": 38,
+        "code": 2792,
+        "message": "Cannot find module 'vitest'. Did you mean to set the 'moduleResolution' option to 'nodenext', or to add aliases to the 'paths' option?"
+      },
+      {
+        "path": "test/defu.test.ts",
+        "line": 4,
+        "column": 33,
+        "code": 2792,
+        "message": "Cannot find module './fixtures/'. Did you mean to set the 'moduleResolution' option to 'nodenext', or to add aliases to the 'paths' option?"
+      },
+      {
+        "path": "test/utils.test.ts",
+        "line": 2,
+        "column": 28,
+        "code": 2792,
+        "message": "Cannot find module 'vitest'. Did you mean to set the 'moduleResolution' option to 'nodenext', or to add aliases to the 'paths' option?"
+      }
+    ]
+  },
+  "ca3a6b1361b0e621c132fc3c49b4d1952e950dc5": {
+    "inputs": "d587020b8ec4f3dbeed39376122bc9416b60ba91bdea0cadf593c60a2ce23641",
+    "lock": "pnpm-lock.yaml",
+    "lock_sha256": "1eef046935000595029ee01b325b374012c571845d420efe8f0f6a1d7b2bd01b",
+    "returncode": 2,
+    "diagnostics": [
+      {
+        "path": "test/defu.test.ts",
+        "line": 1,
+        "column": 30,
+        "code": 2792,
+        "message": "Cannot find module 'expect-type'. Did you mean to set the 'moduleResolution' option to 'nodenext', or to add aliases to the 'paths' option?"
+      },
+      {
+        "path": "test/defu.test.ts",
+        "line": 2,
+        "column": 38,
+        "code": 2792,
+        "message": "Cannot find module 'vitest'. Did you mean to set the 'moduleResolution' option to 'nodenext', or to add aliases to the 'paths' option?"
+      },
+      {
+        "path": "test/defu.test.ts",
+        "line": 4,
+        "column": 33,
+        "code": 2792,
+        "message": "Cannot find module './fixtures/'. Did you mean to set the 'moduleResolution' option to 'nodenext', or to add aliases to the 'paths' option?"
+      },
+      {
+        "path": "test/utils.test.ts",
+        "line": 2,
+        "column": 28,
+        "code": 2792,
+        "message": "Cannot find module 'vitest'. Did you mean to set the 'moduleResolution' option to 'nodenext', or to add aliases to the 'paths' option?"
+      }
+    ]
+  },
+  "deb9d4a026a66f9b30d6343d258a096cc08d46d2": {
+    "inputs": "d587020b8ec4f3dbeed39376122bc9416b60ba91bdea0cadf593c60a2ce23641",
+    "lock": "pnpm-lock.yaml",
+    "lock_sha256": "1eef046935000595029ee01b325b374012c571845d420efe8f0f6a1d7b2bd01b",
+    "returncode": 2,
+    "diagnostics": [
+      {
+        "path": "test/defu.test.ts",
+        "line": 1,
+        "column": 30,
+        "code": 2792,
+        "message": "Cannot find module 'expect-type'. Did you mean to set the 'moduleResolution' option to 'nodenext', or to add aliases to the 'paths' option?"
+      },
+      {
+        "path": "test/defu.test.ts",
+        "line": 2,
+        "column": 38,
+        "code": 2792,
+        "message": "Cannot find module 'vitest'. Did you mean to set the 'moduleResolution' option to 'nodenext', or to add aliases to the 'paths' option?"
+      },
+      {
+        "path": "test/defu.test.ts",
+        "line": 4,
+        "column": 33,
+        "code": 2792,
+        "message": "Cannot find module './fixtures/'. Did you mean to set the 'moduleResolution' option to 'nodenext', or to add aliases to the 'paths' option?"
+      },
+      {
+        "path": "test/utils.test.ts",
+        "line": 2,
+        "column": 28,
+        "code": 2792,
+        "message": "Cannot find module 'vitest'. Did you mean to set the 'moduleResolution' option to 'nodenext', or to add aliases to the 'paths' option?"
+      }
+    ]
+  },
+  "886527eeb81732ddc015a3597bb3917b9f4728a9": {
+    "inputs": "d587020b8ec4f3dbeed39376122bc9416b60ba91bdea0cadf593c60a2ce23641",
+    "lock": "pnpm-lock.yaml",
+    "lock_sha256": "1eef046935000595029ee01b325b374012c571845d420efe8f0f6a1d7b2bd01b",
+    "returncode": 2,
+    "diagnostics": [
+      {
+        "path": "test/defu.test.ts",
+        "line": 1,
+        "column": 30,
+        "code": 2792,
+        "message": "Cannot find module 'expect-type'. Did you mean to set the 'moduleResolution' option to 'nodenext', or to add aliases to the 'paths' option?"
+      },
+      {
+        "path": "test/defu.test.ts",
+        "line": 2,
+        "column": 38,
+        "code": 2792,
+        "message": "Cannot find module 'vitest'. Did you mean to set the 'moduleResolution' option to 'nodenext', or to add aliases to the 'paths' option?"
+      },
+      {
+        "path": "test/defu.test.ts",
+        "line": 4,
+        "column": 33,
+        "code": 2792,
+        "message": "Cannot find module './fixtures/'. Did you mean to set the 'moduleResolution' option to 'nodenext', or to add aliases to the 'paths' option?"
+      },
+      {
+        "path": "test/utils.test.ts",
+        "line": 2,
+        "column": 28,
+        "code": 2792,
+        "message": "Cannot find module 'vitest'. Did you mean to set the 'moduleResolution' option to 'nodenext', or to add aliases to the 'paths' option?"
+      }
+    ]
+  },
+  "410f98c23050c26f7857b4cf712932e973fc9134": {
+    "inputs": "d587020b8ec4f3dbeed39376122bc9416b60ba91bdea0cadf593c60a2ce23641",
+    "lock": "pnpm-lock.yaml",
+    "lock_sha256": "1eef046935000595029ee01b325b374012c571845d420efe8f0f6a1d7b2bd01b",
+    "returncode": 2,
+    "diagnostics": [
+      {
+        "path": "test/defu.test.ts",
+        "line": 1,
+        "column": 30,
+        "code": 2792,
+        "message": "Cannot find module 'expect-type'. Did you mean to set the 'moduleResolution' option to 'nodenext', or to add aliases to the 'paths' option?"
+      },
+      {
+        "path": "test/defu.test.ts",
+        "line": 2,
+        "column": 38,
+        "code": 2792,
+        "message": "Cannot find module 'vitest'. Did you mean to set the 'moduleResolution' option to 'nodenext', or to add aliases to the 'paths' option?"
+      },
+      {
+        "path": "test/defu.test.ts",
+        "line": 4,
+        "column": 33,
+        "code": 2792,
+        "message": "Cannot find module './fixtures/'. Did you mean to set the 'moduleResolution' option to 'nodenext', or to add aliases to the 'paths' option?"
+      },
+      {
+        "path": "test/utils.test.ts",
+        "line": 2,
+        "column": 28,
+        "code": 2792,
+        "message": "Cannot find module 'vitest'. Did you mean to set the 'moduleResolution' option to 'nodenext', or to add aliases to the 'paths' option?"
+      }
+    ]
+  },
+  "eaf0b80b23b7b85e4040f525a12521d727395420": {
+    "inputs": "ce8a4e136f91f0e320fc2257d97859f110859d595197f196e73ae6dfe1c51faf",
+    "lock": "package-lock.json",
+    "lock_sha256": "ac10c6213f70a89235f4b5cb027091242d8a8e663c7e7714f6c3f9b69e563445",
+    "returncode": 0,
+    "diagnostics": []
+  },
+  "66e2e7d5d439a8808cb36921564986612bff5cc8": {
+    "inputs": "ce8a4e136f91f0e320fc2257d97859f110859d595197f196e73ae6dfe1c51faf",
+    "lock": "package-lock.json",
+    "lock_sha256": "ac10c6213f70a89235f4b5cb027091242d8a8e663c7e7714f6c3f9b69e563445",
+    "returncode": 0,
+    "diagnostics": []
+  },
+  "38a5ef679afbdb2c07d23ed5668b1ae6826a7244": {
+    "inputs": "ce8a4e136f91f0e320fc2257d97859f110859d595197f196e73ae6dfe1c51faf",
+    "lock": "package-lock.json",
+    "lock_sha256": "ac10c6213f70a89235f4b5cb027091242d8a8e663c7e7714f6c3f9b69e563445",
+    "returncode": 0,
+    "diagnostics": []
+  },
+  "90c6d00c990b35be4d6f5567796e4e99ad3f40f0": {
+    "inputs": "ce8a4e136f91f0e320fc2257d97859f110859d595197f196e73ae6dfe1c51faf",
+    "lock": "package-lock.json",
+    "lock_sha256": "ac10c6213f70a89235f4b5cb027091242d8a8e663c7e7714f6c3f9b69e563445",
+    "returncode": 0,
+    "diagnostics": []
+  },
+  "6c0e33b1de410689f6a04a81136451e0c1068344": {
+    "inputs": "ce8a4e136f91f0e320fc2257d97859f110859d595197f196e73ae6dfe1c51faf",
+    "lock": "package-lock.json",
+    "lock_sha256": "ac10c6213f70a89235f4b5cb027091242d8a8e663c7e7714f6c3f9b69e563445",
+    "returncode": 0,
+    "diagnostics": []
+  },
+  "c168a7ccd44d11bfc44390faca1e01cfc8895658": {
+    "inputs": "ce8a4e136f91f0e320fc2257d97859f110859d595197f196e73ae6dfe1c51faf",
+    "lock": "package-lock.json",
+    "lock_sha256": "ac10c6213f70a89235f4b5cb027091242d8a8e663c7e7714f6c3f9b69e563445",
+    "returncode": 0,
+    "diagnostics": []
+  },
+  "458071c15d258fef3f7b4c790af4b12743c76182": {
+    "inputs": "ce8a4e136f91f0e320fc2257d97859f110859d595197f196e73ae6dfe1c51faf",
+    "lock": "package-lock.json",
+    "lock_sha256": "ac10c6213f70a89235f4b5cb027091242d8a8e663c7e7714f6c3f9b69e563445",
+    "returncode": 0,
+    "diagnostics": []
+  },
+  "244cac2aa3d6831774129d6dc4942465dcef8099": {
+    "inputs": "5d3d911548f0f9866d439764d13228134fec1c945cfee74edf649c5acfd2309e",
+    "lock": "package-lock.json",
+    "lock_sha256": "77d1c9d7b63e93002c01c7da3a7d904022503901147b7efca262dfaf69cce0cf",
+    "returncode": 0,
+    "diagnostics": []
+  },
+  "59ba813beaf47b6ab7e762fd858e64cc7f8b2090": {
+    "inputs": "5d3d911548f0f9866d439764d13228134fec1c945cfee74edf649c5acfd2309e",
+    "lock": "package-lock.json",
+    "lock_sha256": "77d1c9d7b63e93002c01c7da3a7d904022503901147b7efca262dfaf69cce0cf",
+    "returncode": 0,
+    "diagnostics": []
+  },
+  "7d25805889ccda393e622d3732cc2dc287dc3c15": {
+    "inputs": "5d3d911548f0f9866d439764d13228134fec1c945cfee74edf649c5acfd2309e",
+    "lock": "package-lock.json",
+    "lock_sha256": "77d1c9d7b63e93002c01c7da3a7d904022503901147b7efca262dfaf69cce0cf",
+    "returncode": 0,
+    "diagnostics": []
+  },
+  "389eaf8928adbe794fde87b4b9395e371bcc7788": {
+    "inputs": "5d3d911548f0f9866d439764d13228134fec1c945cfee74edf649c5acfd2309e",
+    "lock": "package-lock.json",
+    "lock_sha256": "77d1c9d7b63e93002c01c7da3a7d904022503901147b7efca262dfaf69cce0cf",
+    "returncode": 0,
+    "diagnostics": []
+  },
+  "22c5dcba10736aecb1f39ee88d9f85278108c988": {
+    "inputs": "1b58a242ba1c23eeb462cc09efb0005dcc428e665435f76d7b625da5e278c863",
+    "lock": "package-lock.json",
+    "lock_sha256": "5b23bb9806e5100de5cdf690521d769d77a022428ccfe8eb6cbcac998d044b8b",
+    "returncode": 2,
+    "diagnostics": [
+      {
+        "path": "test/index_test.ts",
+        "line": 1,
+        "column": 31,
+        "code": 2307,
+        "message": "Cannot find module '..' or its corresponding type declarations."
+      },
+      {
+        "path": "test/test-types-compilation.ts",
+        "line": 3,
+        "column": 18,
+        "code": 2307,
+        "message": "Cannot find module '..' or its corresponding type declarations."
+      },
+      {
+        "path": "test/test-types-compilation.ts",
+        "line": 14,
+        "column": 2,
+        "code": 2578,
+        "message": "Unused '@ts-expect-error' directive."
+      },
+      {
+        "path": "test/test-types-compilation.ts",
+        "line": 26,
+        "column": 2,
+        "code": 2578,
+        "message": "Unused '@ts-expect-error' directive."
+      },
+      {
+        "path": "test/test-types-compilation.ts",
+        "line": 39,
+        "column": 3,
+        "code": 2578,
+        "message": "Unused '@ts-expect-error' directive."
+      }
+    ]
+  },
+  "d2e94cb2c6987bdcde8f0522323b7174dfb922ce": {
+    "inputs": "1b58a242ba1c23eeb462cc09efb0005dcc428e665435f76d7b625da5e278c863",
+    "lock": "package-lock.json",
+    "lock_sha256": "5b23bb9806e5100de5cdf690521d769d77a022428ccfe8eb6cbcac998d044b8b",
+    "returncode": 2,
+    "diagnostics": [
+      {
+        "path": "test/index_test.ts",
+        "line": 1,
+        "column": 31,
+        "code": 2307,
+        "message": "Cannot find module '..' or its corresponding type declarations."
+      },
+      {
+        "path": "test/test-types-compilation.ts",
+        "line": 3,
+        "column": 18,
+        "code": 2307,
+        "message": "Cannot find module '..' or its corresponding type declarations."
+      },
+      {
+        "path": "test/test-types-compilation.ts",
+        "line": 14,
+        "column": 2,
+        "code": 2578,
+        "message": "Unused '@ts-expect-error' directive."
+      },
+      {
+        "path": "test/test-types-compilation.ts",
+        "line": 26,
+        "column": 2,
+        "code": 2578,
+        "message": "Unused '@ts-expect-error' directive."
+      },
+      {
+        "path": "test/test-types-compilation.ts",
+        "line": 39,
+        "column": 3,
+        "code": 2578,
+        "message": "Unused '@ts-expect-error' directive."
+      }
+    ]
+  },
+  "1dbc37fd1ceab832fc7c90cad81b1091c95ba563": {
+    "inputs": "23377f05a3eefbed8d1321f1dd6b176437970ae5f876330316087b64212d8b49",
+    "lock": "pnpm-lock.yaml",
+    "lock_sha256": "c9e66917b644ab17a3717fd12a729cdd30966bc278158412917543602526a73f",
+    "returncode": 0,
+    "diagnostics": []
+  },
+  "e73cb91a7ca53e77eaf124cd22b981a139cd69d1": {
+    "inputs": "23377f05a3eefbed8d1321f1dd6b176437970ae5f876330316087b64212d8b49",
+    "lock": "pnpm-lock.yaml",
+    "lock_sha256": "c9e66917b644ab17a3717fd12a729cdd30966bc278158412917543602526a73f",
+    "returncode": 0,
+    "diagnostics": []
+  },
+  "b351e4d2951644d1616cf3a1a6db4a646b743e65": {
+    "inputs": "23377f05a3eefbed8d1321f1dd6b176437970ae5f876330316087b64212d8b49",
+    "lock": "pnpm-lock.yaml",
+    "lock_sha256": "c9e66917b644ab17a3717fd12a729cdd30966bc278158412917543602526a73f",
+    "returncode": 0,
+    "diagnostics": []
+  },
+  "7ac9de4e7a1f9639455f5e20f9b56cdd1539ae6f": {
+    "inputs": "23377f05a3eefbed8d1321f1dd6b176437970ae5f876330316087b64212d8b49",
+    "lock": "pnpm-lock.yaml",
+    "lock_sha256": "c9e66917b644ab17a3717fd12a729cdd30966bc278158412917543602526a73f",
+    "returncode": 0,
+    "diagnostics": []
+  },
+  "2e852723eee998dc629f5436d1827ee0e310d460": {
+    "inputs": "23377f05a3eefbed8d1321f1dd6b176437970ae5f876330316087b64212d8b49",
+    "lock": "pnpm-lock.yaml",
+    "lock_sha256": "c9e66917b644ab17a3717fd12a729cdd30966bc278158412917543602526a73f",
+    "returncode": 0,
+    "diagnostics": []
+  },
+  "db1d98f880c16a458299a15255539635cbed0a00": {
+    "inputs": "5997b9db9475219c60ad169728d7209d9bd10a7615eb866fe9e0d752f87ac666",
+    "lock": "package-lock.json",
+    "lock_sha256": "d4c6bfa88a6791c5201034a2e9ce7dd87540a366ab31679413f5ae9f8a2c8829",
+    "returncode": 2,
+    "diagnostics": [
+      {
+        "path": "source/index.ts",
+        "line": 247,
+        "column": 14,
+        "code": 2345,
+        "message": "Argument of type 'Awaited<TaskResultType> | undefined' is not assignable to parameter of type 'TaskResultType | PromiseLike<TaskResultType>'. Type 'undefined' is not assignable to type 'TaskResultType | PromiseLike<TaskResultType>'."
+      }
+    ]
+  },
+  "51076e3472ccc5ce3437b3ca437220ec8360a892": {
+    "inputs": "5997b9db9475219c60ad169728d7209d9bd10a7615eb866fe9e0d752f87ac666",
+    "lock": "package-lock.json",
+    "lock_sha256": "d4c6bfa88a6791c5201034a2e9ce7dd87540a366ab31679413f5ae9f8a2c8829",
+    "returncode": 2,
+    "diagnostics": [
+      {
+        "path": "source/index.ts",
+        "line": 248,
+        "column": 14,
+        "code": 2345,
+        "message": "Argument of type 'Awaited<TaskResultType> | undefined' is not assignable to parameter of type 'TaskResultType | PromiseLike<TaskResultType>'. Type 'undefined' is not assignable to type 'TaskResultType | PromiseLike<TaskResultType>'."
+      }
+    ]
+  },
+  "5bbc11749cdcdb0bf843b02d325d3da4cb2ab68d": {
+    "inputs": "5997b9db9475219c60ad169728d7209d9bd10a7615eb866fe9e0d752f87ac666",
+    "lock": "package-lock.json",
+    "lock_sha256": "d4c6bfa88a6791c5201034a2e9ce7dd87540a366ab31679413f5ae9f8a2c8829",
+    "returncode": 2,
+    "diagnostics": [
+      {
+        "path": "source/index.ts",
+        "line": 247,
+        "column": 14,
+        "code": 2345,
+        "message": "Argument of type 'Awaited<TaskResultType> | undefined' is not assignable to parameter of type 'TaskResultType | PromiseLike<TaskResultType>'. Type 'undefined' is not assignable to type 'TaskResultType | PromiseLike<TaskResultType>'."
+      }
+    ]
+  },
+  "708b42d2b04d4f73ebe64c0101f184313e34097d": {
+    "inputs": "e14633c1baeea5c4761f4b7b613db68c4688d5e3b4a3b5ef5126f45d298eeae1",
+    "lock": "package-lock.json",
+    "lock_sha256": "80cbf1288beecbd438720cd2b690e2829eb9a4dee95e8a91f86b5a9ea741ae4c",
+    "returncode": 2,
+    "diagnostics": [
+      {
+        "path": "source/index.ts",
+        "line": 247,
+        "column": 14,
+        "code": 2345,
+        "message": "Argument of type 'Awaited<TaskResultType> | undefined' is not assignable to parameter of type 'TaskResultType | PromiseLike<TaskResultType>'. Type 'undefined' is not assignable to type 'TaskResultType | PromiseLike<TaskResultType>'."
+      },
+      {
+        "path": "source/index.ts",
+        "line": 255,
+        "column": 38,
+        "code": 2345,
+        "message": "Argument of type '(value: TaskResultType | PromiseLike<TaskResultType>) => void' is not assignable to parameter of type 'Partial<EnqueueOptionsType>'."
+      }
+    ]
+  },
+  "84e7ee261d61ad3649d88e8073ecf811b7f0e6e3": {
+    "inputs": "11360e3a187a30153b9222243b4f16e68989d612c93887d1a2a3c8f48734bb38",
+    "lock": "package-lock.json",
+    "lock_sha256": "7d29db1127cb55aaae152c677bae2662b9c94451e49c13d6a75aabda747f7263",
+    "returncode": 2,
+    "diagnostics": [
+      {
+        "path": "source/index.ts",
+        "line": 247,
+        "column": 14,
+        "code": 2345,
+        "message": "Argument of type 'Awaited<TaskResultType> | undefined' is not assignable to parameter of type 'TaskResultType | PromiseLike<TaskResultType>'. Type 'undefined' is not assignable to type 'TaskResultType | PromiseLike<TaskResultType>'."
+      }
+    ]
+  },
+  "2af8cf9c5dc6343c8bf1344f4c59683c49684163": {
+    "inputs": "e14633c1baeea5c4761f4b7b613db68c4688d5e3b4a3b5ef5126f45d298eeae1",
+    "lock": "package-lock.json",
+    "lock_sha256": "80cbf1288beecbd438720cd2b690e2829eb9a4dee95e8a91f86b5a9ea741ae4c",
+    "returncode": 2,
+    "diagnostics": [
+      {
+        "path": "source/index.ts",
+        "line": 247,
+        "column": 14,
+        "code": 2345,
+        "message": "Argument of type 'Awaited<TaskResultType> | undefined' is not assignable to parameter of type 'TaskResultType | PromiseLike<TaskResultType>'. Type 'undefined' is not assignable to type 'TaskResultType | PromiseLike<TaskResultType>'."
+      }
+    ]
+  },
+  "e31cffc4ab2c48b87f39f7a7f8b3056349263137": {
+    "inputs": "8ddef01fb29adc57ea74c375af6302ebd6aec628427f8b84d8f8d6ba3f42899d",
+    "lock": "package-lock.json",
+    "lock_sha256": "47c1865a441d1257a9f1012192de246879a154ba96d7e21550b81d6035a4e9d4",
+    "returncode": 2,
+    "diagnostics": [
+      {
+        "path": "source/index.ts",
+        "line": 248,
+        "column": 14,
+        "code": 2345,
+        "message": "Argument of type 'Awaited<TaskResultType> | undefined' is not assignable to parameter of type 'TaskResultType | PromiseLike<TaskResultType>'. Type 'undefined' is not assignable to type 'TaskResultType | PromiseLike<TaskResultType>'."
+      }
+    ]
+  }
+}

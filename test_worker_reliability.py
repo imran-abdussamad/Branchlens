@@ -53,4 +53,6 @@ class WorkerReliability(unittest.TestCase):
     def test_scoped_installation_token(self):
         with patch.dict(os.environ, GITHUB_APP_ID='1', GITHUB_PRIVATE_KEY='key'), patch.object(github.subprocess,'check_output',return_value=b'sig'), patch.object(github,'api',return_value={'token':'test'}) as api:
             self.assertEqual(github.installation_token(2,'owner/repo'),'test')
-            self.assertEqual(api.call_args.args[2], {'repositories':['repo'],'permissions':{'contents':'read','pull_requests':'read','checks':'write'}})
+            self.assertEqual(api.call_args.args[2], {'repositories':['repo'],'permissions':{'pull_requests':'read','checks':'write'}})
+            self.assertEqual(github.installation_token(2,'owner/repo',transfer=True),'test')
+            self.assertEqual(api.call_args.args[2], {'repositories':['repo'],'permissions':{'contents':'read'}})

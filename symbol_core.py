@@ -7,8 +7,11 @@ MAX_FILE_BYTES = 2_000_000
 MAX_SNAPSHOT_BYTES = 32_000_000
 MAX_SOURCE_FILES = 10_000
 MAX_TREE_ENTRIES = 100_000
+# npm lockfiles are never compiler input and are often larger than the file limit.
+LOCKFILES = ('package-lock.json', 'npm-shrinkwrap.json')
 
 def analyze_core(repo,base,head):
+    oversized=set()
     def snapshot(ref):
         result={}
         total = 0
@@ -25,6 +28,12 @@ def analyze_core(repo,base,head):
                 continue
             if path.endswith(('.ts','.tsx','.mts','.cts','.json')) and not any(x in path.split('/') for x in ('node_modules','.branchlens')):
                 count = int(size)
+                if path.endswith('.json'):
+                    if path.rsplit('/',1)[-1] in LOCKFILES:
+                        continue
+                    if count > MAX_FILE_BYTES:
+                        oversized.add(path)
+                        continue
                 total += count
                 if count > MAX_FILE_BYTES or total > MAX_SNAPSHOT_BYTES or len(result) >= MAX_SOURCE_FILES:
                     raise AnalysisLimitExceeded('Repository snapshot exceeds analysis resource limits')
@@ -32,18 +41,23 @@ def analyze_core(repo,base,head):
         return result
     changed=paths(git(repo,'diff','--name-only','-z',base,head))
     gaps=['Unsupported changed source: '+p for p in changed if p.endswith(('.py','.go','.js','.jsx'))]
-    # Explicit opt-in: installed dependency declarations, never execute package code.
-    dependencies={}
-    dep_root=os.environ.get('BRANCHLENS_DEPENDENCY_ROOT')
-    if dep_root:
-        root=Path(dep_root).resolve()
+    # Only the operator can select the trusted declaration directory.
+    def declarations(root):
+        dependencies={}
+        if not root.is_dir() or root.is_symlink():
+            gaps.append('Missing or symlinked dependency snapshot: '+root.name)
+            return dependencies
         total_dependencies=0
         for directory, dirs, names in os.walk(root, followlinks=False):
             dirs[:]=[d for d in dirs if d not in ('.git','.branchlens') and not (Path(directory)/d).is_symlink()]
             for name in names:
                 f=Path(directory)/name
                 rel=f.relative_to(root).as_posix()
-                if 'node_modules' not in rel.split('/') or f.is_symlink() or not (name.endswith(('.d.ts','.d.mts','.d.cts')) or name=='package.json'): continue
+                if 'node_modules' not in rel.split('/') or f.is_symlink() or not f.is_file():
+                    continue
+                config = name.startswith('tsconfig.') and name.endswith('.json')
+                if not (config or name == 'package.json' or name.endswith(('.d.ts', '.d.mts', '.d.cts'))):
+                    continue
                 size=f.stat().st_size
                 if size>MAX_FILE_BYTES:
                     gaps.append('Dependency declaration exceeds file limit: '+rel)
@@ -52,6 +66,23 @@ def analyze_core(repo,base,head):
                 if total_dependencies>MAX_SNAPSHOT_BYTES or len(dependencies)>=MAX_SOURCE_FILES:
                     raise AnalysisLimitExceeded('Dependency declarations exceed analysis resource limits')
                 dependencies[rel]=f.read_text(errors='replace')
+        if not dependencies:
+            gaps.append('Empty dependency snapshot: '+root.name)
+        return dependencies
+
+    dependencies={}
+    revision_root=os.environ.get('BRANCHLENS_TYPES_BY_REVISION')
+    shared_root=os.environ.get('BRANCHLENS_DEPENDENCY_ROOT')
+    if revision_root and shared_root:
+        raise ValueError('Choose either per-revision declarations or a shared root')
+    before,after=snapshot(base),snapshot(head)
+    if revision_root:
+        for ref,files in ((base,before),(head,after)):
+            sha=git(repo,'rev-parse','--verify','--end-of-options',ref+'^{commit}').decode().strip()
+            files.update(declarations(Path(revision_root)/sha))
+    elif shared_root:
+        dependencies=declarations(Path(shared_root))
         gaps.append('Installed dependency declarations shared across revisions; dependency version changes are not verified')
-    data=dict(dependencies=dependencies,base=snapshot(base),head=snapshot(head),base_sha=base,head_sha=head,changed=changed,gaps=gaps)
+    gaps.extend('JSON file exceeds analysis file limit: '+p for p in sorted(oversized))
+    data=dict(dependencies=dependencies,base=before,head=after,base_sha=base,head_sha=head,changed=changed,gaps=gaps)
     return json.loads(subprocess.check_output(node_command('symbol_core.cjs'),input=json.dumps(data).encode(),timeout=120,env=analysis_environment()))

@@ -73,7 +73,7 @@ class ReviewFlow(unittest.TestCase):
                 self.assertEqual(deliver(signature),202)
             jobs=self.db.execute('select * from jobs').fetchall()
             self.assertEqual(len(jobs),1)
-            with patch.object(github,'api',fake_api),patch.object(github,'installation_token',return_value='token'),patch.object(github,'checkout',return_value=self.repo):
+            with patch.object(github,'api',fake_api),patch.object(github,'installation_token',return_value='token'),patch('worker.hosted_review',return_value=analyze(self.repo,self.base,self.head,DEFAULT,self.db)):
                 for _ in range(2):
                     process(self.root,self.db,jobs[0])
                     self.db.commit()

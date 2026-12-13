@@ -13,9 +13,11 @@ BranchLens statically inspects repository content. Treat every repository, Git o
 - Compiler snapshots bounded to 2,000,000 bytes per file, 32,000,000 bytes and 10,000 files per revision.
 - Node adapters run with an allowlisted environment, restricted filesystem permissions, a V8 old-generation heap limit and wall-clock timeout.
 
-These controls are defense in depth, not proof of sandboxing. Git tree enumeration, Git fetch, dependency declaration collection and legacy analysis paths are not comprehensively bounded. Node permissions do not isolate network access or guarantee resistance to hostile input. The V8 heap limit does not cap total process memory.
+The primary Action uses the default branch for trusted tooling. It never checks out the PR working tree. Protect that branch, the workflow and the vendored action. Use ephemeral GitHub-hosted runners only. Restrict artifact access as for the source repository. The local CLI, MCP, GitLab template, evaluation scripts and direct adapter invocations do not provide full-job isolation.
 
 ## Deployment requirements
+
+See [Hosted operations](OPERATIONS.md) for metrics, alerts, rate limits, scheduled backups, retention and migration thresholds.
 
 Use Python 3.12, Node.js 22.13 or newer, Git and OpenSSL. Install requirements.txt. Live mode requires the existing GitHub App settings, an HTTPS PUBLIC_URL, and BRANCHLENS_SESSION_KEY. Generate the latter in a trusted terminal:
 
@@ -25,14 +27,26 @@ Store the key in the hosting provider's secret configuration, not Git, logs or c
 
 Use a dedicated persistent private data directory owned by the service user. Verify existing directory permissions, backups and restore procedures. Run one service instance and one worker only. Preview mode is sample data, not evidence of live GitHub integration.
 
-## Optional container analyzer backend
+## Optional hosted execution
 
-On a trusted Docker host, build the reviewed image with `docker build -t branchlens-analyzer:local .` and set `BRANCHLENS_ANALYZER_BACKEND=container` and `BRANCHLENS_ANALYZER_IMAGE=branchlens-analyzer:local`. The launcher uses no host mounts, no forwarded application environment, no network, a read-only root filesystem, a non-root user, dropped capabilities, no-new-privileges, 1 GiB memory, one CPU, 64 PIDs and a 50-second in-container timeout. Image pulling is disabled during analysis. Build and update the trusted image separately. Docker daemon access is privileged; do not expose its socket to an internet-facing service. This backend requires a trusted external execution host and is not a supported assumption for Render. It isolates the three Node adapters only; Git fetch, Python parsing and other legacy paths remain outside this boundary. The local backend remains the default. Container lifecycle cleanup under daemon/client failure requires operational validation.
+Render runs the web service and queue only. Live startup requires an SSH destination, identity and pinned hosts file. An unreachable runner or missing runtime fails the review. There is no local fallback. Preview uses bundled fixtures.
+
+The credentialed controller issues one fixed GitHub HTTPS upload-pack request for two validated commit IDs. This helper gets a separate contents-only token scoped to that repository and transfers opaque bytes only. The check publisher has a separate token without contents access. It follows no redirects and has a 60-second deadline. The full history must fit a 64 MiB response. The controller uses private temporary files for transport. Use encrypted ephemeral storage. Neither the GitHub token nor SSH key travels in the job. Git protocol decoding, indexing, history traversal, AST parsing, adapters, legacy analysis and cache all run in a new offline container. Hosted model ranking is disabled.
+
+1. On a dedicated Linux VM install Docker, register gVisor as `runsc` and verify its runtime identity. Use a dedicated restricted SSH account named `branchlens`. Docker access is privileged. Keep the app, its secrets and other workloads off this machine. Allow only the controller to reach SSH. Disable password login, interactive access, user environment, forwarding and user startup scripts for this account.
+2. Build the reviewed version with `docker build --iidfile /tmp/branchlens.id .` in a clean trusted checkout. Install `offline_job.py` under root-owned `/opt/branchlens/`. Create `/run/branchlens` owned by the account with mode 0700 at boot. Install a root-managed authorized key entry like the following, substituting the literal full image ID and public key.
+
+       restrict,command="/usr/bin/python3 -I /opt/branchlens/offline_job.py broker sha256:FULL_IMAGE_ID" ssh-ed25519 PUBLIC_KEY
+
+3. On the controller set `BRANCHLENS_JOB_HOST` to the DNS name, `BRANCHLENS_JOB_KEY` to an absolute private key file and `BRANCHLENS_JOB_KNOWN_HOSTS` to a separately verified absolute host-key file. Use secret mounts. Keep the broker version and pinned image synchronized. Never grant Docker access to Render.
+4. In staging check that missing keys, changed host keys, failed transfers, missing runsc, malformed packs, deadlines and resource exhaustion all prevent successful checks. Verify process isolation, network denial, teardown after disconnect and daemon restart, and absence of leaked secrets. Monitor for orphan containers and remove them on the dedicated host before resuming after daemon failure.
+
+The broker admits one job at a time. The hosted runtime is fixed to runsc. The Action uses ordinary Docker on its disposable VM. Both disable networking and health checks, drop capabilities, disable privilege escalation, use UID 1000, a read-only root, 384 MiB temporary filesystem, 1536 MiB memory, two CPUs and 128 PIDs. Before decoding input the entry point checks the UID, root mount, interfaces and environment for common isolation failures. A 240-second in-container timeout is backed by a 255-second launcher limit and forced cleanup. Reports over 8 MiB fail. Treat returned data as untrusted. A compromised analyzer can still misreport findings. The controls do not certify report accuracy.
 
 ## Release gates (not yet satisfied)
 
 - Full regression suite and dependency advisory audit pass; review vendored TypeScript separately.
-- Isolate all repository processing from application credentials at OS/container level. Enforce network restrictions, read-only filesystem, hard memory/CPU/PID quotas, bounded Git fetch/storage and job-wide deadlines.
+- Verify the full isolation boundary and resource limits on the target gVisor host before enabling live reviews.
 - Test hostile inputs, resource exhaustion, authorization boundaries, webhook ordering and recovery.
 - Verify deployment runtime, secrets, persistence, monitoring and backup restore in staging.
 - Validate compiler accuracy on independently labelled real PRs per CORE.md.

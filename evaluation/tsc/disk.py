@@ -1,0 +1,126 @@
+"""Linux reference run. Run from a disposable checkout using the fixed sample only."""
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+import hashlib
+import io
+import json
+import os
+import re
+import shutil
+import subprocess
+import tarfile
+
+HERE = Path(__file__).resolve().parent
+WORK = Path('tsc-work').resolve()
+NODE = Path(shutil.which('node')).resolve().parents[1]
+SAMPLE = json.loads((HERE/'sample.json').read_text())
+
+
+def git(case, *args):
+    return subprocess.check_output(['git', '-C', case['repo'], *args])
+
+
+def prepare():
+    snapshots = {}
+    for case in SAMPLE:
+        for sha in (case['base'], case['head']):
+            if sha in snapshots:
+                continue
+            if not re.fullmatch('[0-9a-f]{40}', sha):
+                raise ValueError('Expected a commit ID')
+            src = WORK/'source'/sha
+            src.mkdir(parents=True, exist_ok=True)
+            (src/"node_modules").mkdir(exist_ok=True)
+            with tarfile.open(fileobj=io.BytesIO(git(case, 'archive', sha))) as archive:
+                for member in archive:
+                    if member.isfile() and 'node_modules' not in Path(member.name).parts:
+                        archive.extract(member, src, filter='data')
+            pkg = json.loads((src/'package.json').read_text())
+            fields = ('name', 'version', 'dependencies', 'devDependencies', 'optionalDependencies',
+                      'peerDependencies', 'peerDependenciesMeta', 'overrides')
+            clean = {k: pkg[k] for k in fields if k in pkg}
+            payload = json.dumps(clean, sort_keys=True).encode()
+            lock = src/'pnpm-lock.yaml'
+            frozen = lock.read_bytes() if lock.exists() else b''
+            if re.search(rb'(?:https?://|git\+|\bfile:|\blink:|workspace:)', payload + frozen):
+                raise ValueError('Review non-registry dependencies')
+            key = hashlib.sha256(payload + frozen).hexdigest()
+            dest = WORK/'installs'/key
+            dest.mkdir(parents=True, exist_ok=True)
+            (dest/'package.json').write_bytes(payload)
+            if frozen:
+                (dest/lock.name).write_bytes(frozen)
+            snapshots[sha] = key
+    (WORK/'mapping.json').write_text(json.dumps(snapshots, indent=2))
+    return snapshots
+
+
+def sandbox(args, install):
+    flags = ['bwrap', '--die-with-parent', '--new-session', '--unshare-pid', '--unshare-ipc',
+             '--unshare-uts', '--ro-bind', '/usr', '/usr', '--symlink', 'usr/bin', '/bin',
+             '--symlink', 'usr/lib', '/lib', '--symlink', 'usr/lib64', '/lib64',
+             '--ro-bind', str(NODE), '/node', '--proc', '/proc', '--dev', '/dev',
+             '--tmpfs', '/tmp', '--clearenv', '--setenv', 'PATH', '/node/bin:/usr/bin',
+             '--setenv', 'HOME', '/tmp', '--setenv', 'CI', 'true']
+    if install:
+        flags += ['--unshare-user', '--ro-bind', '/etc/resolv.conf', '/etc/resolv.conf',
+                  '--ro-bind', '/etc/ssl/certs', '/etc/ssl/certs']
+        for name in ('HTTPS_PROXY', 'HTTP_PROXY', 'NO_PROXY', 'NODE_EXTRA_CA_CERTS'):
+            if name in os.environ:
+                flags += ['--setenv', name, os.environ[name]]
+    else:
+        flags = ['unshare', '-Urn', '--'] + flags
+    return flags + args
+
+
+def install(key):
+    folder = WORK/'installs'/key
+    if (folder/'success').exists():
+        return
+    options = ['--bind', str(folder), '/work', '--chdir', '/work']
+    if (folder/'pnpm-lock.yaml').exists():
+        pnpm = Path('harness/node_modules/pnpm').resolve()
+        options += ['--ro-bind', str(pnpm), '/pnpm', 'node', '/pnpm/bin/pnpm.cjs',
+                    'install', '--frozen-lockfile', '--node-linker=hoisted',
+                    '--ignore-scripts', '--ignore-pnpmfile', '--fetch-retries=1']
+    else:
+        options += ['npm', 'install', '--ignore-scripts', '--legacy-peer-deps', '--no-audit',
+                    '--no-fund', '--fetch-retries=1', '--omit=optional']
+    with (WORK/(key+'.log')).open('w') as log:
+        try:
+            rc = subprocess.run(sandbox(options, True), stdout=log, stderr=log, timeout=400).returncode
+        except subprocess.TimeoutExpired:
+            rc = 124
+    if rc == 0 and (folder/'node_modules').is_dir():
+        (folder/'success').touch()
+    print('install', key[:8], rc, flush=True)
+
+
+def compile_snapshot(pair):
+    sha, key = pair
+    folder = WORK/'installs'/key
+    if not (folder/'success').exists():
+        return
+    options = ['--ro-bind', str(WORK/'source'/sha), '/work',
+               '--ro-bind', str(folder/'node_modules'), '/work/node_modules',
+               '--ro-bind', str(HERE.parents[1]/'vendor/node_modules/typescript'), '/compiler',
+               '--chdir', '/work', 'node', '/compiler/bin/tsc', '--noEmit', '--pretty', 'false',
+               '--project', 'tsconfig.json']
+    # Incremental projects can write build metadata even with --noEmit.
+    if re.search(r'"(incremental|composite)"\s*:\s*true', (WORK/'source'/sha/'tsconfig.json').read_text()):
+        options += ['--tsBuildInfoFile', '/tmp/tsconfig.tsbuildinfo']
+    with (WORK/(sha+'.txt')).open('w') as log:
+        try:
+            rc = subprocess.run(sandbox(options, False), stdout=log, stderr=log, timeout=180).returncode
+        except subprocess.TimeoutExpired:
+            rc = 124
+    (WORK/(sha+'.rc')).write_text(str(rc))
+    print('tsc', sha[:8], rc, flush=True)
+
+
+if __name__ == '__main__':
+    mapping = prepare()
+    with ThreadPoolExecutor(5) as pool:
+        list(pool.map(install, dict.fromkeys(mapping.values())))
+    with ThreadPoolExecutor(3) as pool:
+        list(pool.map(compile_snapshot, mapping.items()))

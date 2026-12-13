@@ -1,0 +1,277 @@
+[
+  {
+    "path": "test/advanced.ts",
+    "line": 36,
+    "rule": "Removed symbol reference"
+  },
+  {
+    "path": "test/advanced.ts",
+    "line": 53,
+    "rule": "Removed symbol reference"
+  },
+  {
+    "path": "test/advanced.ts",
+    "line": 92,
+    "rule": "Removed symbol reference"
+  },
+  {
+    "path": "test/advanced.ts",
+    "line": 124,
+    "rule": "Removed symbol reference"
+  },
+  {
+    "path": "test/advanced.ts",
+    "line": 168,
+    "rule": "Removed symbol reference"
+  },
+  {
+    "path": "test/advanced.ts",
+    "line": 213,
+    "rule": "Removed symbol reference"
+  },
+  {
+    "path": "test/advanced.ts",
+    "line": 216,
+    "rule": "Removed symbol reference"
+  },
+  {
+    "path": "test/advanced.ts",
+    "line": 505,
+    "rule": "Removed symbol reference"
+  },
+  {
+    "path": "test/advanced.ts",
+    "line": 508,
+    "rule": "Removed symbol reference"
+  },
+  {
+    "path": "test/advanced.ts",
+    "line": 1416,
+    "rule": "Removed symbol reference"
+  },
+  {
+    "path": "test/advanced.ts",
+    "line": 1417,
+    "rule": "Removed symbol reference"
+  },
+  {
+    "path": "test/advanced.ts",
+    "line": 1489,
+    "rule": "Removed symbol reference"
+  },
+  {
+    "path": "test/advanced.ts",
+    "line": 1490,
+    "rule": "Removed symbol reference"
+  },
+  {
+    "path": "test/advanced.ts",
+    "line": 1523,
+    "rule": "Removed symbol reference"
+  },
+  {
+    "path": "test/advanced.ts",
+    "line": 1524,
+    "rule": "Removed symbol reference"
+  },
+  {
+    "path": "test/advanced.ts",
+    "line": 1549,
+    "rule": "Removed symbol reference"
+  },
+  {
+    "path": "test/advanced.ts",
+    "line": 1550,
+    "rule": "Removed symbol reference"
+  },
+  {
+    "path": "test/advanced.ts",
+    "line": 1585,
+    "rule": "Removed symbol reference"
+  },
+  {
+    "path": "test/advanced.ts",
+    "line": 1590,
+    "rule": "Removed symbol reference"
+  },
+  {
+    "path": "test/advanced.ts",
+    "line": 1618,
+    "rule": "Removed symbol reference"
+  },
+  {
+    "path": "test/advanced.ts",
+    "line": 1678,
+    "rule": "Removed symbol reference"
+  },
+  {
+    "path": "test/advanced.ts",
+    "line": 1679,
+    "rule": "Removed symbol reference"
+  },
+  {
+    "path": "test/advanced.ts",
+    "line": 1709,
+    "rule": "Removed symbol reference"
+  },
+  {
+    "path": "test/advanced.ts",
+    "line": 1710,
+    "rule": "Removed symbol reference"
+  },
+  {
+    "path": "test/advanced.ts",
+    "line": 1753,
+    "rule": "Removed symbol reference"
+  },
+  {
+    "path": "test/advanced.ts",
+    "line": 1754,
+    "rule": "Removed symbol reference"
+  },
+  {
+    "path": "test/advanced.ts",
+    "line": 1755,
+    "rule": "Removed symbol reference"
+  },
+  {
+    "path": "test/advanced.ts",
+    "line": 1845,
+    "rule": "Removed symbol reference"
+  },
+  {
+    "path": "test/advanced.ts",
+    "line": 1846,
+    "rule": "Removed symbol reference"
+  },
+  {
+    "path": "test/advanced.ts",
+    "line": 1871,
+    "rule": "Removed symbol reference"
+  },
+  {
+    "path": "test/advanced.ts",
+    "line": 1872,
+    "rule": "Removed symbol reference"
+  },
+  {
+    "path": "test/advanced.ts",
+    "line": 1902,
+    "rule": "Removed symbol reference"
+  },
+  {
+    "path": "test/advanced.ts",
+    "line": 1903,
+    "rule": "Removed symbol reference"
+  },
+  {
+    "path": "test/advanced.ts",
+    "line": 1934,
+    "rule": "Removed symbol reference"
+  },
+  {
+    "path": "test/advanced.ts",
+    "line": 1935,
+    "rule": "Removed symbol reference"
+  },
+  {
+    "path": "test/advanced.ts",
+    "line": 2008,
+    "rule": "Removed symbol reference"
+  },
+  {
+    "path": "test/advanced.ts",
+    "line": 2009,
+    "rule": "Removed symbol reference"
+  },
+  {
+    "path": "test/basic.ts",
+    "line": 438,
+    "rule": "Removed symbol reference"
+  },
+  {
+    "path": "test/basic.ts",
+    "line": 439,
+    "rule": "Removed symbol reference"
+  },
+  {
+    "path": "test/basic.ts",
+    "line": 739,
+    "rule": "Removed symbol reference"
+  },
+  {
+    "path": "test/basic.ts",
+    "line": 740,
+    "rule": "Removed symbol reference"
+  },
+  {
+    "path": "test/rate-limit.ts",
+    "line": 78,
+    "rule": "Removed symbol reference"
+  },
+  {
+    "path": "test/rate-limit.ts",
+    "line": 122,
+    "rule": "Removed symbol reference"
+  },
+  {
+    "path": "test/rate-limit.ts",
+    "line": 123,
+    "rule": "Removed symbol reference"
+  },
+  {
+    "path": "test/rate-limit.ts",
+    "line": 153,
+    "rule": "Removed symbol reference"
+  },
+  {
+    "path": "test/rate-limit.ts",
+    "line": 279,
+    "rule": "Removed symbol reference"
+  },
+  {
+    "path": "test/rate-limit.ts",
+    "line": 280,
+    "rule": "Removed symbol reference"
+  },
+  {
+    "path": "test/strict.ts",
+    "line": 183,
+    "rule": "Removed symbol reference"
+  },
+  {
+    "path": "test/strict.ts",
+    "line": 184,
+    "rule": "Removed symbol reference"
+  },
+  {
+    "path": "test/strict.ts",
+    "line": 464,
+    "rule": "Removed symbol reference"
+  },
+  {
+    "path": "test/validation.ts",
+    "line": 13,
+    "rule": "Removed symbol reference"
+  },
+  {
+    "path": "test/validation.ts",
+    "line": 14,
+    "rule": "Removed symbol reference"
+  },
+  {
+    "path": "test/validation.ts",
+    "line": 121,
+    "rule": "Removed symbol reference"
+  },
+  {
+    "path": "test/validation.ts",
+    "line": 143,
+    "rule": "Removed symbol reference"
+  },
+  {
+    "path": "test/validation.ts",
+    "line": 144,
+    "rule": "Removed symbol reference"
+  }
+]

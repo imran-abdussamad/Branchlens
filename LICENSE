@@ -1,0 +1,13 @@
+BranchLens
+
+Copyright (c) 2026 BranchLens contributors. All rights reserved.
+
+The respective copyright holders retain all rights in their original
+contributions. No permission is granted to use, copy, modify, distribute,
+sublicense, or sell the BranchLens software or its documentation without
+prior written permission from the applicable copyright holders, except
+as permitted by applicable law or the terms of the hosting platform.
+
+Third-party components remain subject to their own licences. For the
+bundled TypeScript compiler and library files, see vendor/TypeScript-LICENSE.txt
+and vendor/TypeScript-NOTICES.txt.

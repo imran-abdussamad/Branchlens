@@ -1,0 +1,516 @@
+{
+  "without_types": {
+    "cases": 23,
+    "scored": 14,
+    "tp": 1,
+    "fp": 0,
+    "fn": 0,
+    "abstentions": 23,
+    "precision": 1.0,
+    "recall": 1.0,
+    "labelled_predictions": 1,
+    "precision_wilson_95": [
+      0.2065493143772375,
+      1.0
+    ],
+    "precision_gate_passed": false,
+    "abstention_rate": 1.0,
+    "results": [
+      {
+        "pr": "https://github.com/unjs/consola/pull/437",
+        "scored": false,
+        "incomplete": true,
+        "gaps": 12,
+        "first_gap": "Cannot find type definition file for 'node'.   The file is in the program because:     Entry point of type library 'node' specified in compilerOptions",
+        "predictions": []
+      },
+      {
+        "pr": "https://github.com/unjs/consola/pull/435",
+        "scored": false,
+        "incomplete": true,
+        "gaps": 12,
+        "first_gap": "Cannot find type definition file for 'node'.   The file is in the program because:     Entry point of type library 'node' specified in compilerOptions",
+        "predictions": []
+      },
+      {
+        "pr": "https://github.com/unjs/consola/pull/434",
+        "scored": false,
+        "incomplete": true,
+        "gaps": 13,
+        "first_gap": "Cannot find type definition file for 'node'.   The file is in the program because:     Entry point of type library 'node' specified in compilerOptions",
+        "predictions": []
+      },
+      {
+        "pr": "https://github.com/unjs/consola/pull/433",
+        "scored": false,
+        "incomplete": true,
+        "gaps": 12,
+        "first_gap": "Cannot find type definition file for 'node'.   The file is in the program because:     Entry point of type library 'node' specified in compilerOptions",
+        "predictions": []
+      },
+      {
+        "pr": "https://github.com/unjs/defu/pull/181",
+        "scored": false,
+        "incomplete": true,
+        "gaps": 6,
+        "first_gap": "Cannot find type definition file for 'node'.   The file is in the program because:     Entry point of type library 'node' specified in compilerOptions",
+        "predictions": []
+      },
+      {
+        "pr": "https://github.com/unjs/defu/pull/180",
+        "scored": false,
+        "incomplete": true,
+        "gaps": 6,
+        "first_gap": "Cannot find type definition file for 'node'.   The file is in the program because:     Entry point of type library 'node' specified in compilerOptions",
+        "predictions": []
+      },
+      {
+        "pr": "https://github.com/unjs/defu/pull/179",
+        "scored": false,
+        "incomplete": true,
+        "gaps": 6,
+        "first_gap": "Cannot find type definition file for 'node'.   The file is in the program because:     Entry point of type library 'node' specified in compilerOptions",
+        "predictions": []
+      },
+      {
+        "pr": "https://github.com/unjs/defu/pull/176",
+        "scored": false,
+        "incomplete": true,
+        "gaps": 6,
+        "first_gap": "Cannot find type definition file for 'node'.   The file is in the program because:     Entry point of type library 'node' specified in compilerOptions",
+        "predictions": []
+      },
+      {
+        "pr": "https://github.com/sindresorhus/ky/pull/845",
+        "scored": true,
+        "incomplete": true,
+        "gaps": 52,
+        "first_gap": "/repo/tsconfig.dist.json: File '@sindresorhus/tsconfig' not found.",
+        "predictions": [],
+        "tp": [],
+        "fp": [],
+        "fn": []
+      },
+      {
+        "pr": "https://github.com/sindresorhus/ky/pull/844",
+        "scored": true,
+        "incomplete": true,
+        "gaps": 53,
+        "first_gap": "/repo/tsconfig.dist.json: File '@sindresorhus/tsconfig' not found.",
+        "predictions": [],
+        "tp": [],
+        "fp": [],
+        "fn": []
+      },
+      {
+        "pr": "https://github.com/sindresorhus/ky/pull/835",
+        "scored": true,
+        "incomplete": true,
+        "gaps": 60,
+        "first_gap": "/repo/tsconfig.dist.json: File '@sindresorhus/tsconfig' not found.",
+        "predictions": [],
+        "tp": [],
+        "fp": [],
+        "fn": []
+      },
+      {
+        "pr": "https://github.com/sindresorhus/ky/pull/833",
+        "scored": true,
+        "incomplete": true,
+        "gaps": 50,
+        "first_gap": "/repo/tsconfig.dist.json: File '@sindresorhus/tsconfig' not found.",
+        "predictions": [],
+        "tp": [],
+        "fp": [],
+        "fn": []
+      },
+      {
+        "pr": "https://github.com/developit/mitt/pull/104",
+        "scored": true,
+        "incomplete": true,
+        "gaps": 2,
+        "first_gap": "test/types.ts: Cannot find module '..' or its corresponding type declarations.",
+        "predictions": [],
+        "tp": [],
+        "fp": [],
+        "fn": []
+      },
+      {
+        "pr": "https://github.com/developit/mitt/pull/103",
+        "scored": true,
+        "incomplete": true,
+        "gaps": 1,
+        "first_gap": "test/types.ts: Cannot find module '..' or its corresponding type declarations.",
+        "predictions": [],
+        "tp": [],
+        "fp": [],
+        "fn": []
+      },
+      {
+        "pr": "https://github.com/developit/mitt/pull/97",
+        "scored": false,
+        "incomplete": true,
+        "gaps": 6,
+        "first_gap": "test/index_test.ts: Cannot find module '..' or its corresponding type declarations.",
+        "predictions": []
+      },
+      {
+        "pr": "https://github.com/unjs/ofetch/pull/656",
+        "scored": true,
+        "incomplete": true,
+        "gaps": 5,
+        "first_gap": "src/types.ts: Cannot find module 'undici' or its corresponding type declarations.",
+        "predictions": [],
+        "tp": [],
+        "fp": [],
+        "fn": []
+      },
+      {
+        "pr": "https://github.com/unjs/ofetch/pull/653",
+        "scored": true,
+        "incomplete": true,
+        "gaps": 5,
+        "first_gap": "src/types.ts: Cannot find module 'undici' or its corresponding type declarations.",
+        "predictions": [],
+        "tp": [],
+        "fp": [],
+        "fn": []
+      },
+      {
+        "pr": "https://github.com/unjs/ofetch/pull/652",
+        "scored": true,
+        "incomplete": true,
+        "gaps": 15,
+        "first_gap": "src/types.ts: Cannot find module 'undici' or its corresponding type declarations.",
+        "predictions": [],
+        "tp": [],
+        "fp": [],
+        "fn": []
+      },
+      {
+        "pr": "https://github.com/unjs/ofetch/pull/651",
+        "scored": true,
+        "incomplete": true,
+        "gaps": 15,
+        "first_gap": "src/types.ts: Cannot find module 'undici' or its corresponding type declarations.",
+        "predictions": [],
+        "tp": [],
+        "fp": [],
+        "fn": []
+      },
+      {
+        "pr": "https://github.com/sindresorhus/p-queue/pull/109",
+        "scored": true,
+        "incomplete": true,
+        "gaps": 14,
+        "first_gap": "/repo/tsconfig.json: File '@sindresorhus/tsconfig' not found.",
+        "predictions": [],
+        "tp": [],
+        "fp": [],
+        "fn": []
+      },
+      {
+        "pr": "https://github.com/sindresorhus/p-queue/pull/105",
+        "scored": true,
+        "incomplete": true,
+        "gaps": 18,
+        "first_gap": "/repo/tsconfig.json: File '@sindresorhus/tsconfig' not found.",
+        "predictions": [
+          [
+            "source/index.ts",
+            255,
+            "Call compatibility"
+          ]
+        ],
+        "tp": [
+          [
+            "source/index.ts",
+            255,
+            "Call compatibility"
+          ]
+        ],
+        "fp": [],
+        "fn": []
+      },
+      {
+        "pr": "https://github.com/sindresorhus/p-queue/pull/104",
+        "scored": true,
+        "incomplete": true,
+        "gaps": 19,
+        "first_gap": "/repo/tsconfig.json: File '@sindresorhus/tsconfig' not found.",
+        "predictions": [],
+        "tp": [],
+        "fp": [],
+        "fn": []
+      },
+      {
+        "pr": "https://github.com/sindresorhus/p-queue/pull/102",
+        "scored": true,
+        "incomplete": true,
+        "gaps": 13,
+        "first_gap": "/repo/tsconfig.json: File '@sindresorhus/tsconfig' not found.",
+        "predictions": [],
+        "tp": [],
+        "fp": [],
+        "fn": []
+      }
+    ]
+  },
+  "installed_types": {
+    "cases": 23,
+    "scored": 14,
+    "tp": 1,
+    "fp": 0,
+    "fn": 0,
+    "abstentions": 14,
+    "precision": 1.0,
+    "recall": 1.0,
+    "labelled_predictions": 1,
+    "precision_wilson_95": [
+      0.2065493143772375,
+      1.0
+    ],
+    "precision_gate_passed": false,
+    "abstention_rate": 0.6086956521739131,
+    "results": [
+      {
+        "pr": "https://github.com/unjs/consola/pull/437",
+        "scored": false,
+        "incomplete": true,
+        "gaps": 1,
+        "first_gap": "src/utils/format.ts: Cannot find module 'printj' or its corresponding type declarations.",
+        "predictions": []
+      },
+      {
+        "pr": "https://github.com/unjs/consola/pull/435",
+        "scored": false,
+        "incomplete": true,
+        "gaps": 1,
+        "first_gap": "src/utils/format.ts: Cannot find module 'printj' or its corresponding type declarations.",
+        "predictions": []
+      },
+      {
+        "pr": "https://github.com/unjs/consola/pull/434",
+        "scored": false,
+        "incomplete": true,
+        "gaps": 2,
+        "first_gap": "src/utils/format.ts: Cannot find module 'printj' or its corresponding type declarations.",
+        "predictions": []
+      },
+      {
+        "pr": "https://github.com/unjs/consola/pull/433",
+        "scored": false,
+        "incomplete": true,
+        "gaps": 1,
+        "first_gap": "src/utils/format.ts: Cannot find module 'printj' or its corresponding type declarations.",
+        "predictions": []
+      },
+      {
+        "pr": "https://github.com/unjs/defu/pull/181",
+        "scored": false,
+        "incomplete": true,
+        "gaps": 6,
+        "first_gap": "test/defu.test.ts: Cannot find module 'expect-type'. Did you mean to set the 'moduleResolution' option to 'nodenext', or to add aliases to the 'paths' option?",
+        "predictions": []
+      },
+      {
+        "pr": "https://github.com/unjs/defu/pull/180",
+        "scored": false,
+        "incomplete": true,
+        "gaps": 6,
+        "first_gap": "test/defu.test.ts: Cannot find module 'expect-type'. Did you mean to set the 'moduleResolution' option to 'nodenext', or to add aliases to the 'paths' option?",
+        "predictions": []
+      },
+      {
+        "pr": "https://github.com/unjs/defu/pull/179",
+        "scored": false,
+        "incomplete": true,
+        "gaps": 6,
+        "first_gap": "test/defu.test.ts: Cannot find module 'expect-type'. Did you mean to set the 'moduleResolution' option to 'nodenext', or to add aliases to the 'paths' option?",
+        "predictions": []
+      },
+      {
+        "pr": "https://github.com/unjs/defu/pull/176",
+        "scored": false,
+        "incomplete": true,
+        "gaps": 6,
+        "first_gap": "test/defu.test.ts: Cannot find module 'expect-type'. Did you mean to set the 'moduleResolution' option to 'nodenext', or to add aliases to the 'paths' option?",
+        "predictions": []
+      },
+      {
+        "pr": "https://github.com/sindresorhus/ky/pull/845",
+        "scored": true,
+        "incomplete": true,
+        "gaps": 1,
+        "first_gap": "New compiler error without a call finding: test/browser.ts:365 Element implicitly has an 'any' type because type 'typeof globalThis' has no index signature.",
+        "predictions": [],
+        "tp": [],
+        "fp": [],
+        "fn": []
+      },
+      {
+        "pr": "https://github.com/sindresorhus/ky/pull/844",
+        "scored": true,
+        "incomplete": false,
+        "gaps": 0,
+        "first_gap": null,
+        "predictions": [],
+        "tp": [],
+        "fp": [],
+        "fn": []
+      },
+      {
+        "pr": "https://github.com/sindresorhus/ky/pull/835",
+        "scored": true,
+        "incomplete": true,
+        "gaps": 1,
+        "first_gap": "New compiler error without a call finding: test/hooks.ts:11 'Options' is declared but its value is never read.",
+        "predictions": [],
+        "tp": [],
+        "fp": [],
+        "fn": []
+      },
+      {
+        "pr": "https://github.com/sindresorhus/ky/pull/833",
+        "scored": true,
+        "incomplete": false,
+        "gaps": 0,
+        "first_gap": null,
+        "predictions": [],
+        "tp": [],
+        "fp": [],
+        "fn": []
+      },
+      {
+        "pr": "https://github.com/developit/mitt/pull/104",
+        "scored": true,
+        "incomplete": true,
+        "gaps": 2,
+        "first_gap": "test/types.ts: Cannot find module '..' or its corresponding type declarations.",
+        "predictions": [],
+        "tp": [],
+        "fp": [],
+        "fn": []
+      },
+      {
+        "pr": "https://github.com/developit/mitt/pull/103",
+        "scored": true,
+        "incomplete": true,
+        "gaps": 1,
+        "first_gap": "test/types.ts: Cannot find module '..' or its corresponding type declarations.",
+        "predictions": [],
+        "tp": [],
+        "fp": [],
+        "fn": []
+      },
+      {
+        "pr": "https://github.com/developit/mitt/pull/97",
+        "scored": false,
+        "incomplete": true,
+        "gaps": 2,
+        "first_gap": "test/index_test.ts: Cannot find module '..' or its corresponding type declarations.",
+        "predictions": []
+      },
+      {
+        "pr": "https://github.com/unjs/ofetch/pull/656",
+        "scored": true,
+        "incomplete": false,
+        "gaps": 0,
+        "first_gap": null,
+        "predictions": [],
+        "tp": [],
+        "fp": [],
+        "fn": []
+      },
+      {
+        "pr": "https://github.com/unjs/ofetch/pull/653",
+        "scored": true,
+        "incomplete": false,
+        "gaps": 0,
+        "first_gap": null,
+        "predictions": [],
+        "tp": [],
+        "fp": [],
+        "fn": []
+      },
+      {
+        "pr": "https://github.com/unjs/ofetch/pull/652",
+        "scored": true,
+        "incomplete": false,
+        "gaps": 0,
+        "first_gap": null,
+        "predictions": [],
+        "tp": [],
+        "fp": [],
+        "fn": []
+      },
+      {
+        "pr": "https://github.com/unjs/ofetch/pull/651",
+        "scored": true,
+        "incomplete": false,
+        "gaps": 0,
+        "first_gap": null,
+        "predictions": [],
+        "tp": [],
+        "fp": [],
+        "fn": []
+      },
+      {
+        "pr": "https://github.com/sindresorhus/p-queue/pull/109",
+        "scored": true,
+        "incomplete": false,
+        "gaps": 0,
+        "first_gap": null,
+        "predictions": [],
+        "tp": [],
+        "fp": [],
+        "fn": []
+      },
+      {
+        "pr": "https://github.com/sindresorhus/p-queue/pull/105",
+        "scored": true,
+        "incomplete": true,
+        "gaps": 5,
+        "first_gap": "Unsupported changed source: dist/index.js",
+        "predictions": [
+          [
+            "source/index.ts",
+            255,
+            "Call compatibility"
+          ]
+        ],
+        "tp": [
+          [
+            "source/index.ts",
+            255,
+            "Call compatibility"
+          ]
+        ],
+        "fp": [],
+        "fn": []
+      },
+      {
+        "pr": "https://github.com/sindresorhus/p-queue/pull/104",
+        "scored": true,
+        "incomplete": false,
+        "gaps": 0,
+        "first_gap": null,
+        "predictions": [],
+        "tp": [],
+        "fp": [],
+        "fn": []
+      },
+      {
+        "pr": "https://github.com/sindresorhus/p-queue/pull/102",
+        "scored": true,
+        "incomplete": false,
+        "gaps": 0,
+        "first_gap": null,
+        "predictions": [],
+        "tp": [],
+        "fp": [],
+        "fn": []
+      }
+    ]
+  }
+}

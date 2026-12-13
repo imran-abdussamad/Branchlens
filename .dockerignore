@@ -6,3 +6,5 @@
 !index.html
 !vendor/
 !vendor/**
+vendor/node_modules/
+test_*.py

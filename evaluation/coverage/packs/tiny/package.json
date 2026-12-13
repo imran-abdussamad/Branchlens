@@ -1,0 +1,10 @@
+{
+  "dependencies": {
+    "@rollup/plugin-replace": "6.1.0",
+    "@rollup/plugin-typescript": "12.4.0",
+    "@types/jest": "29.5.14",
+    "@types/node": "20.19.43",
+    "expect-type": "1.2.1",
+    "rollup": "4.71.0"
+  }
+}
