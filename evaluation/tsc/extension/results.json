@@ -1,0 +1,270 @@
+{
+  "cases": 14,
+  "scored": 6,
+  "tp": 0,
+  "fp": 0,
+  "fn": 0,
+  "abstentions": 8,
+  "precision": null,
+  "recall": null,
+  "labelled_predictions": 0,
+  "precision_wilson_95": null,
+  "precision_gate_passed": false,
+  "abstention_rate": 0.5714285714285714,
+  "results": [
+    {
+      "pr": "https://github.com/unjs/consola/pull/432",
+      "scored": false,
+      "incomplete": true,
+      "gaps": 1,
+      "first_gap": "src/utils/format.ts: Cannot find module 'printj' or its corresponding type declarations.",
+      "gap_details": [
+        "src/utils/format.ts: Cannot find module 'printj' or its corresponding type declarations."
+      ],
+      "predictions": [],
+      "preparation": {
+        "status": "direct",
+        "base": 67,
+        "head": 67
+      }
+    },
+    {
+      "pr": "https://github.com/unjs/consola/pull/431",
+      "scored": false,
+      "incomplete": true,
+      "gaps": 1,
+      "first_gap": "src/utils/format.ts: Cannot find module 'printj' or its corresponding type declarations.",
+      "gap_details": [
+        "src/utils/format.ts: Cannot find module 'printj' or its corresponding type declarations."
+      ],
+      "predictions": [],
+      "preparation": {
+        "status": "direct",
+        "base": 67,
+        "head": 67
+      }
+    },
+    {
+      "pr": "https://github.com/unjs/consola/pull/430",
+      "scored": false,
+      "incomplete": true,
+      "gaps": 1,
+      "first_gap": "src/utils/format.ts: Cannot find module 'printj' or its corresponding type declarations.",
+      "gap_details": [
+        "src/utils/format.ts: Cannot find module 'printj' or its corresponding type declarations."
+      ],
+      "predictions": [],
+      "preparation": {
+        "status": "direct",
+        "base": 67,
+        "head": 67
+      }
+    },
+    {
+      "pr": "https://github.com/unjs/consola/pull/428",
+      "scored": false,
+      "incomplete": true,
+      "gaps": 1,
+      "first_gap": "src/utils/format.ts: Cannot find module 'printj' or its corresponding type declarations.",
+      "gap_details": [
+        "src/utils/format.ts: Cannot find module 'printj' or its corresponding type declarations."
+      ],
+      "predictions": [],
+      "preparation": {
+        "status": "direct",
+        "base": 67,
+        "head": 67
+      }
+    },
+    {
+      "pr": "https://github.com/unjs/defu/pull/174",
+      "scored": false,
+      "incomplete": false,
+      "gaps": 0,
+      "first_gap": null,
+      "gap_details": [],
+      "predictions": [],
+      "preparation": {
+        "status": "direct",
+        "base": 32,
+        "head": 32
+      }
+    },
+    {
+      "pr": "https://github.com/unjs/defu/pull/172",
+      "scored": false,
+      "incomplete": true,
+      "gaps": 1,
+      "first_gap": "New compiler error without a call finding: src/defu.ts:41 Type 'Record<string | symbol, any>' is not assignable to type 'T'.   'T' could be instantiated with an arbitrary type which could be unrelated to 'Record<string | symbol, any>'.",
+      "gap_details": [
+        "New compiler error without a call finding: src/defu.ts:41 Type 'Record<string | symbol, any>' is not assignable to type 'T'.   'T' could be instantiated with an arbitrary type which could be unrelated to 'Record<string | symbol, any>'."
+      ],
+      "predictions": [],
+      "preparation": {
+        "status": "direct",
+        "base": 32,
+        "head": 32
+      }
+    },
+    {
+      "pr": "https://github.com/unjs/defu/pull/171",
+      "scored": false,
+      "incomplete": false,
+      "gaps": 0,
+      "first_gap": null,
+      "gap_details": [],
+      "predictions": [],
+      "preparation": {
+        "status": "direct",
+        "base": 32,
+        "head": 32
+      }
+    },
+    {
+      "pr": "https://github.com/unjs/defu/pull/170",
+      "scored": false,
+      "incomplete": false,
+      "gaps": 0,
+      "first_gap": null,
+      "gap_details": [],
+      "predictions": [],
+      "preparation": {
+        "status": "direct",
+        "base": 32,
+        "head": 32
+      }
+    },
+    {
+      "pr": "https://github.com/sindresorhus/ky/pull/828",
+      "scored": true,
+      "incomplete": true,
+      "gaps": 21,
+      "first_gap": "New compiler error without a call finding: test/formdata-searchparams.ts:45 'response' is possibly 'undefined'.",
+      "gap_details": [
+        "New compiler error without a call finding: test/formdata-searchparams.ts:45 'response' is possibly 'undefined'.",
+        "New compiler error without a call finding: test/formdata-searchparams.ts:46 'response' is possibly 'undefined'.",
+        "New compiler error without a call finding: test/formdata-searchparams.ts:49 'response' is possibly 'undefined'.",
+        "New compiler error without a call finding: test/formdata-searchparams.ts:50 'response' is possibly 'undefined'.",
+        "New compiler error without a call finding: test/formdata-searchparams.ts:110 'result' is possibly 'undefined'.",
+        "New compiler error without a call finding: test/headers.ts:45 'headers' is possibly 'undefined'.",
+        "New compiler error without a call finding: test/headers.ts:54 'headers' is possibly 'undefined'.",
+        "New compiler error without a call finding: test/headers.ts:68 'headers' is possibly 'undefined'.",
+        "New compiler error without a call finding: test/headers.ts:83 'headers' is possibly 'undefined'.",
+        "New compiler error without a call finding: test/headers.ts:84 'headers' is possibly 'undefined'.",
+        "New compiler error without a call finding: test/headers.ts:85 'headers' is possibly 'undefined'.",
+        "New compiler error without a call finding: test/headers.ts:86 'headers' is possibly 'undefined'.",
+        "New compiler error without a call finding: test/headers.ts:94 'headers' is possibly 'undefined'.",
+        "New compiler error without a call finding: test/headers.ts:104 'headers' is possibly 'undefined'.",
+        "New compiler error without a call finding: test/headers.ts:112 'headers' is possibly 'undefined'.",
+        "New compiler error without a call finding: test/headers.ts:124 'headers' is possibly 'undefined'.",
+        "New compiler error without a call finding: test/headers.ts:151 'headers' is possibly 'undefined'.",
+        "New compiler error without a call finding: test/headers.ts:169 'headers' is possibly 'undefined'.",
+        "New compiler error without a call finding: test/headers.ts:188 'headers' is possibly 'undefined'.",
+        "New compiler error without a call finding: test/headers.ts:205 'headers' is possibly 'undefined'.",
+        "31 more new compiler errors"
+      ],
+      "predictions": [],
+      "preparation": {
+        "status": "snapshot",
+        "base": 0,
+        "head": 0,
+        "base_manifest": "e206801c38b0dce1ba7c7211cc5a1da5a35b9762feeda460626aef7d20951f1d",
+        "head_manifest": "e206801c38b0dce1ba7c7211cc5a1da5a35b9762feeda460626aef7d20951f1d"
+      },
+      "tp": [],
+      "fp": [],
+      "fn": []
+    },
+    {
+      "pr": "https://github.com/sindresorhus/ky/pull/826",
+      "scored": true,
+      "incomplete": true,
+      "gaps": 1,
+      "first_gap": "New compiler error without a call finding: test/hooks.ts:9 'Options' is declared but its value is never read.",
+      "gap_details": [
+        "New compiler error without a call finding: test/hooks.ts:9 'Options' is declared but its value is never read."
+      ],
+      "predictions": [],
+      "preparation": {
+        "status": "snapshot",
+        "base": 0,
+        "head": 0,
+        "base_manifest": "e206801c38b0dce1ba7c7211cc5a1da5a35b9762feeda460626aef7d20951f1d",
+        "head_manifest": "e206801c38b0dce1ba7c7211cc5a1da5a35b9762feeda460626aef7d20951f1d"
+      },
+      "tp": [],
+      "fp": [],
+      "fn": []
+    },
+    {
+      "pr": "https://github.com/unjs/ofetch/pull/650",
+      "scored": true,
+      "incomplete": false,
+      "gaps": 0,
+      "first_gap": null,
+      "gap_details": [],
+      "predictions": [],
+      "preparation": {
+        "status": "direct",
+        "base": 36,
+        "head": 36
+      },
+      "tp": [],
+      "fp": [],
+      "fn": []
+    },
+    {
+      "pr": "https://github.com/unjs/ofetch/pull/649",
+      "scored": true,
+      "incomplete": false,
+      "gaps": 0,
+      "first_gap": null,
+      "gap_details": [],
+      "predictions": [],
+      "preparation": {
+        "status": "direct",
+        "base": 36,
+        "head": 36
+      },
+      "tp": [],
+      "fp": [],
+      "fn": []
+    },
+    {
+      "pr": "https://github.com/unjs/ofetch/pull/646",
+      "scored": true,
+      "incomplete": true,
+      "gaps": 1,
+      "first_gap": "New compiler error without a call finding: test/index.test.ts:165 Type 'number | boolean' is not assignable to type 'Record<string, any> | BodyInit | null | undefined'.   Type 'number' is not assignable to type 'Record<string, any> | BodyInit | null | undefined'.",
+      "gap_details": [
+        "New compiler error without a call finding: test/index.test.ts:165 Type 'number | boolean' is not assignable to type 'Record<string, any> | BodyInit | null | undefined'.   Type 'number' is not assignable to type 'Record<string, any> | BodyInit | null | undefined'."
+      ],
+      "predictions": [],
+      "preparation": {
+        "status": "direct",
+        "base": 36,
+        "head": 36
+      },
+      "tp": [],
+      "fp": [],
+      "fn": []
+    },
+    {
+      "pr": "https://github.com/unjs/ofetch/pull/644",
+      "scored": true,
+      "incomplete": false,
+      "gaps": 0,
+      "first_gap": null,
+      "gap_details": [],
+      "predictions": [],
+      "preparation": {
+        "status": "direct",
+        "base": 36,
+        "head": 36
+      },
+      "tp": [],
+      "fp": [],
+      "fn": []
+    }
+  ]
+}

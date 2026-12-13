@@ -74,3 +74,16 @@ The minimum for the precision check is 20 labelled predictions. It uses the unro
 - Predictions were identical across all 23 comparisons to the no-declarations baseline. Fourteen PRs had usable labels. One true positive and zero false positives give a Wilson 95% lower bound of 20.65%. The precision gate fails.
 
 After fetching the fixed sample, run `python evaluation/tsc/auto.py > auto-results.json` from the checkout root in a disposable, credential-free environment. This measures the planner, archive reader and compiler directly. The recorded replay reused 123 verified registry downloads and rechecked their hashes. It does not measure Action latency or registry availability. CI exercises the container and download path separately on a test fixture.
+
+## Approved snapshots on lockless revisions
+
+The [combined replay](snapshot-results.json) covers the same 23 PRs. Direct lockfile preparation handled 12. Nine approved manifest snapshots covered both revisions of all 11 lockless pairs. These approvals were built from the original benchmark dependency trees. They simulate an operator who has provisioned matching inputs in advance. Users without those approvals should expect the previous auto-mode limitations.
+
+| Provisioning | Complete | Incomplete | Abstention rate |
+| --- | ---: | ---: | ---: |
+| Public lockfile preparation alone | 8 | 15 | 65.22% |
+| With approved snapshots | 14 | 9 | 39.13% |
+
+The six additional complete reports are two ky, one mitt and three p-queue reviews. Four consola reviews still lack printj. The other five report changed JavaScript or new compiler errors. Every prediction stayed the same. Only one labelled finding exists and the precision gate fails.
+
+After preparing the original tsc-work reference and declaration trees, run `python evaluation/tsc/snapshots.py > replay.json` from the same disposable checkout. Snapshot archives are generated in a temporary directory. They are excluded from the published results. Results measure the compiler and preparation logic with verified downloads, independently of Action timing. See the [additional frozen sample](extension/README.md) for a separate reference comparison.
