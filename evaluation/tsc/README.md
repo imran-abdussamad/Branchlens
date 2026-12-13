@@ -64,3 +64,13 @@ python evaluation/tsc/scan.py > comparison.json
 ```
 
 The minimum for the precision check is 20 labelled predictions. It uses the unrounded lower endpoint of a two-sided Wilson 95% interval, strictly above 0.90. Findings within a PR may be correlated. The interval does not address sampling bias or uncertain labels.
+
+## Public Action declaration replay
+
+[Per-PR results](auto-results.json) use the same frozen sample and labels as the import resolution replay. With automatic declaration preparation 15 of 23 reviews were incomplete (65.22%), compared with 22 of 23 without installed declarations and 9 of 23 with separately provisioned dependency trees.
+
+- Twelve pairs had supported locks. All four defu and four ofetch reviews became complete. Four consola reviews still lacked printj.
+- Eleven ky, mitt and p-queue pairs lacked committed locks. Automatic mode marks all eleven incomplete, including mitt #103, which previously had no reported gap.
+- Predictions were identical across all 23 comparisons to the no-declarations baseline. Fourteen PRs had usable labels. One true positive and zero false positives give a Wilson 95% lower bound of 20.65%. The precision gate fails.
+
+After fetching the fixed sample, run `python evaluation/tsc/auto.py > auto-results.json` from the checkout root in a disposable, credential-free environment. This measures the planner, archive reader and compiler directly. The recorded replay reused 123 verified registry downloads and rechecked their hashes. It does not measure Action latency or registry availability. CI exercises the container and download path separately on a test fixture.

@@ -48,7 +48,15 @@ def unpack(stream, repo):
                        stdin=pack, stdout=subprocess.DEVNULL, check=True)
 
 
-def review(stream):
+def review(stream, stage='review'):
+    if stage == 'prepared':
+        from locked_types import MAX_BUNDLE
+        size = int.from_bytes(stream.read(4), 'big')
+        if size > MAX_BUNDLE:
+            raise ValueError('Excess dependency data')
+        bundle = stream.read(size)
+        if len(bundle) != size:
+            raise ValueError('Truncated dependency data')
     line = stream.readline(HEADER_LIMIT)
     if not line.endswith(b'\n'):
         raise ValueError('Missing header')
@@ -59,6 +67,13 @@ def review(stream):
         root = Path(tmp)
         repo = root / 'objects.git'
         unpack(stream, repo)
+        if config is None and stage in ('plan', 'prepared'):
+            from review import git
+            from locked_types import analyze_locked, plans, requests_for
+            base = git(repo, 'merge-base', base, head).decode().strip()
+            if stage == 'plan':
+                return requests_for(plans(repo, base, head))
+            return analyze_locked(repo, base, head, bundle, root / 'types')
         if config is None:
             from agent_tools import query
             return query(repo, root / 'cache', 'impact_of_diff', dict(base=base, head=head))
@@ -72,4 +87,4 @@ def review(stream):
 if __name__ == '__main__':
     require_isolation()
     resource.setrlimit(resource.RLIMIT_FSIZE, (96_000_000, 96_000_000))
-    json.dump(review(sys.stdin.buffer), sys.stdout)
+    json.dump(review(sys.stdin.buffer, sys.argv[1] if len(sys.argv) > 1 else 'review'), sys.stdout)

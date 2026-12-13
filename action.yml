@@ -1,5 +1,10 @@
 name: BranchLens offline PR review
 description: Analyze Git objects in a disposable offline container
+inputs:
+  dependencies:
+    description: 'Use auto for pinned public npm declarations on public repos or off to skip'
+    required: false
+    default: auto
 runs:
   using: composite
   steps:
@@ -7,6 +12,7 @@ runs:
       run: docker build --iidfile "$RUNNER_TEMP/branchlens.id" "$GITHUB_ACTION_PATH"
     - shell: bash
       env:
+        BRANCHLENS_PREPARE: ${{ inputs.dependencies }}
         GH_TOKEN: ${{ github.token }}
       run: python3 -I "$GITHUB_ACTION_PATH/ci/runner.py" "$RUNNER_TEMP/branchlens.id"
     - uses: actions/upload-artifact@v4
