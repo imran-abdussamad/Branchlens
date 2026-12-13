@@ -2,6 +2,16 @@
 
 Git-aware change-impact analysis for TypeScript.
 
+## Start with GitHub Actions
+
+Use a disposable GitHub-hosted Ubuntu runner. Vendor a reviewed BranchLens release (including its Dockerfile, .dockerignore and vendor lockfile) under `.branchlens/` on your protected default branch. Copy [the workflow](ci/branchlens.yml) to `.github/workflows/branchlens.yml`. Review changes to both paths as privileged infrastructure.
+
+Open a pull request and inspect the BranchLens job summary and three-day JSON artifact. The workflow needs only read access to contents. It builds from trusted code and passes Git data into a network-disabled, disposable container on your runner. No hosted account is required. Findings are advisory. A failed job or incomplete analysis requires manual review.
+
+Upgrading from an earlier template? Replace the installed workflow too. PR comments and follow-up tracking are disabled. The selected-tests template now only recommends tests in the report. Install just one template. Local CLI, MCP and GitLab integrations require a separate trusted environment.
+
+Hosted GitHub App reviews are optional and require a separate gVisor execution host. See [deployment and staging requirements](SECURITY.md) before enabling them.
+
 ## Problem
 
 A change to a function signature can introduce errors in callers that were not edited in the same pull request. BranchLens compares compiler-resolved calls and diagnostics across Git revisions to surface these potential regressions.
@@ -46,6 +56,8 @@ See [CORE.md](CORE.md) for detailed configuration, project resolution, limitatio
 
 ## Release criteria
 
-Before claiming production-grade accuracy, validate against independently labelled real pull requests, report precision, recall and abstentions, and meet the documented precision target of greater than 90%.
+Run `python evaluate_accuracy.py manifest.json --require-release-precision` on independently labelled cases. Passing requires at least 20 labelled predictions (true positives plus false positives) and a two-sided 95% Wilson lower bound strictly above 90%. An empty prediction set has undefined precision and fails. Even 20 correct out of 20 falls short. The first perfect count to clear the bound is 35 out of 35.
 
-With an independently labelled manifest, run `python evaluate_accuracy.py manifest.json --require-release-precision`. This prints exact-site counts, recall and abstentions and fails for undefined precision or precision at or below 90%. Corpus provenance and representativeness require separate review.
+The report includes raw counts, Wilson interval, recall and abstention rate. Incomplete and failed analyses count toward abstentions even if they return findings. Findings in one PR can be correlated, so review the diversity of positive PRs separately. A numerical pass alone does not establish release readiness.
+
+See the [prospective on-disk compiler sample](evaluation/tsc/README.md) for the frozen PR list, dependency modes, exclusions and results.

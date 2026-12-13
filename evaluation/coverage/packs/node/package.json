@@ -1,0 +1,8 @@
+{
+  "dependencies": {
+    "@types/node": "22.15.30",
+    "expect-type": "1.2.1",
+    "typescript": "5.9.3",
+    "vitest": "3.2.4"
+  }
+}

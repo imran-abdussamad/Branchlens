@@ -1,0 +1,2268 @@
+[
+  {
+    "repo": "corpus/tiny-invariant",
+    "base": "619da0f9119558cd57aeff1ba5d022cad74f9bc7",
+    "head": "a862307fa622cded8cdd6489f3eb9e2b83ada9d6",
+    "expected": [],
+    "pr": "https://github.com/alexreardon/tiny-invariant/pull/172",
+    "rationale": "Removes a production error path without changing the assertion signature."
+  },
+  {
+    "repo": "corpus/tiny-invariant",
+    "base": "619da0f9119558cd57aeff1ba5d022cad74f9bc7",
+    "head": "8068775d8b7516ddb21d4c01d01402fccc8efd28",
+    "expected": [],
+    "pr": "https://github.com/alexreardon/tiny-invariant/pull/177",
+    "rationale": "JSDoc edit preserves the assertion contract."
+  },
+  {
+    "repo": "corpus/tiny-invariant",
+    "base": "b5587cf4ba45e257bce49053c3345b6614324252",
+    "head": "8e11ed5152d66ff069ab3798b69a0ec52a988c62",
+    "expected": [],
+    "pr": "https://github.com/alexreardon/tiny-invariant/pull/200",
+    "rationale": "Adds a parallel assertion implementation. Callers pass the condition and optional message."
+  },
+  {
+    "repo": "corpus/tiny-invariant",
+    "base": "b5587cf4ba45e257bce49053c3345b6614324252",
+    "head": "4861d9daf6baaf0c0057a3be7e589588e177f086",
+    "expected": [],
+    "pr": "https://github.com/alexreardon/tiny-invariant/pull/204",
+    "rationale": "Eliminates the production branch while preserving the function arguments."
+  },
+  {
+    "repo": "corpus/mitt",
+    "base": "6b41670516ed8e8b738612f60491995470aa63b3",
+    "head": "eaf27d83e9af4f44ce62c7002ff758b0499f32f8",
+    "expected": [],
+    "pr": "https://github.com/developit/mitt/pull/192",
+    "rationale": "Config-only change. No declaration removed or argument contract narrowed."
+  },
+  {
+    "repo": "corpus/mitt",
+    "base": "6b41670516ed8e8b738612f60491995470aa63b3",
+    "head": "787edade99a535cd46f54ab05f32a83ccdb4656e",
+    "expected": [],
+    "pr": "https://github.com/developit/mitt/pull/197",
+    "rationale": "Adds a cleanup closure using the matching off method. Existing public overloads remain."
+  },
+  {
+    "repo": "corpus/mitt",
+    "base": "6b41670516ed8e8b738612f60491995470aa63b3",
+    "head": "22a90c1939e17f356ea13173d12c16886c5d3b9f",
+    "expected": [],
+    "pr": "https://github.com/developit/mitt/pull/201",
+    "rationale": "Explicit void this parameters do not add positional arguments to on, off or emit."
+  },
+  {
+    "repo": "corpus/mitt",
+    "base": "6b41670516ed8e8b738612f60491995470aa63b3",
+    "head": "08f357d5694800e7359ab64fbcdf16366dd70922",
+    "expected": [],
+    "pr": "https://github.com/developit/mitt/pull/204",
+    "rationale": "The extra subscription options are optional for existing on calls."
+  },
+  {
+    "repo": "corpus/mitt",
+    "base": "6b41670516ed8e8b738612f60491995470aa63b3",
+    "head": "fa9a2079b259560980a18e074a3a3341ecdab9b6",
+    "expected": [],
+    "pr": "https://github.com/developit/mitt/pull/215",
+    "rationale": "Returns a cleanup closure without removing the existing on overloads."
+  },
+  {
+    "repo": "corpus/mitt",
+    "base": "6b41670516ed8e8b738612f60491995470aa63b3",
+    "head": "bce1136f5d08009dcdcab94cea9941b5bea568b5",
+    "expected": [],
+    "pr": "https://github.com/developit/mitt/pull/222",
+    "rationale": "Wildcard off now accepts a missing handler. This relaxes the old requirement."
+  },
+  {
+    "repo": "corpus/mitt",
+    "base": "6b41670516ed8e8b738612f60491995470aa63b3",
+    "head": "54417bdfbfcdfe07742e39a60583549586569f0c",
+    "expected": [],
+    "pr": "https://github.com/developit/mitt/pull/223",
+    "rationale": "The event map constraint now permits interfaces. Existing map calls remain supported."
+  },
+  {
+    "repo": "corpus/mitt",
+    "base": "6b41670516ed8e8b738612f60491995470aa63b3",
+    "head": "8af2b606cda9d52113f2f9de338d1f392eac6db4",
+    "expected": [],
+    "pr": "https://github.com/developit/mitt/pull/224",
+    "rationale": "Adds once overloads and wrapper handling. Existing on and off arguments still fit."
+  },
+  {
+    "repo": "corpus/mitt",
+    "base": "6b41670516ed8e8b738612f60491995470aa63b3",
+    "head": "796f1ec671a13b01c44527ea6550b4e53cf98844",
+    "expected": [],
+    "pr": "https://github.com/developit/mitt/pull/225",
+    "rationale": "The object constraint broadens acceptable event maps."
+  },
+  {
+    "repo": "corpus/p-queue",
+    "base": "7f272ab5ff2254c0dc2537b7977e88ede1cd55e8",
+    "head": "b0df2132d212f0dcb9e3ed9e830150c5163fa8c9",
+    "expected": [],
+    "pr": "https://github.com/sindresorhus/p-queue/pull/233",
+    "rationale": "Adds a writable cap and updates rate scheduling. Existing queue calls keep their parameters."
+  },
+  {
+    "repo": "corpus/p-queue",
+    "base": "180ab9e25cd10b6f548767d7176076b50d25e188",
+    "head": "66be14bd7791bd504d441cf4f849771139dabf37",
+    "expected": [
+      {
+        "path": "source/index.ts",
+        "line": 760,
+        "rule": "Removed symbol reference"
+      },
+      {
+        "path": "source/index.ts",
+        "line": 764,
+        "rule": "Removed symbol reference"
+      }
+    ],
+    "pr": "https://github.com/sindresorhus/p-queue/pull/234",
+    "rationale": "PQueue moves from EventEmitter to EventTarget. In onError, unchanged this.off and this.on calls refer to methods no longer inherited. Count both even if dependency resolution fails."
+  },
+  {
+    "repo": "corpus/p-queue",
+    "base": "5e400174a89395a44399713191b76544cf743fe5",
+    "head": "f444dce7a802cc76c4a80627b6aaafb284f9a27c",
+    "expected": [],
+    "pr": "https://github.com/sindresorhus/p-queue/pull/235",
+    "rationale": "Removes a private abort helper and replaces its invocation in the same change."
+  },
+  {
+    "repo": "corpus/p-queue",
+    "base": "9eec7efb433c33f66799d9dec41aa56d43f3435a",
+    "head": "95ac1cdd4750308614dc44989d4cb5fa209d9d3f",
+    "expected": [],
+    "pr": "https://github.com/sindresorhus/p-queue/pull/242",
+    "rationale": "Adds an export without removing existing declarations."
+  },
+  {
+    "repo": "corpus/p-queue",
+    "base": "53848611d103e16f39e94cba8c70a36f0ec791a0",
+    "head": "6bb1b103a42e90a4bd097af10553054b9aa6f171",
+    "expected": [],
+    "pr": "https://github.com/sindresorhus/p-queue/pull/244",
+    "rationale": "Queue storage and dequeue implementation change together. The public queue call signatures remain."
+  },
+  {
+    "repo": "corpus/p-queue",
+    "base": "ea65ce3659cb3e3be2fbe7049e69e280f04c8378",
+    "head": "2f38568b662e7258ef767c1fef4926423157895f",
+    "expected": [],
+    "pr": "https://github.com/sindresorhus/p-queue/pull/245",
+    "rationale": "An optional options argument replaces the defaulted one. Existing callers can still omit it."
+  },
+  {
+    "repo": "corpus/p-queue",
+    "base": "ea65ce3659cb3e3be2fbe7049e69e280f04c8378",
+    "head": "9007110c1ea0e0bf3d1b41e64f2a12658c680f22",
+    "expected": [],
+    "pr": "https://github.com/sindresorhus/p-queue/pull/246",
+    "rationale": "Adds a library reference only."
+  },
+  {
+    "repo": "corpus/p-queue",
+    "base": "180ab9e25cd10b6f548767d7176076b50d25e188",
+    "head": "276e6af53d230491984f635d68415ab8d98f2d66",
+    "expected": [],
+    "pr": "https://github.com/sindresorhus/p-queue/pull/252",
+    "rationale": "Adds intervalCap accessors and updates initialization without changing required arguments."
+  },
+  {
+    "repo": "pool/consola",
+    "pr": "https://github.com/unjs/consola/pull/472",
+    "base": "c47faac1738b7383971c6c20b5a34ffa15e7cc3b",
+    "head": "b2575f031637c47edcb0f3500495a70eedba0936",
+    "lines": 44,
+    "screen": {
+      "7006": 1
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/defu",
+    "pr": "https://github.com/unjs/defu/pull/206",
+    "base": "82632b66f5914e9946edce300e10633a3d5c0cb7",
+    "head": "d6e1244b6ee27d0caf5e40413748bf31ce655484",
+    "lines": 35,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/ky",
+    "pr": "https://github.com/sindresorhus/ky/pull/883",
+    "base": "d27ad21266d162ee218d4ea69dce192b84b6f967",
+    "head": "045fdd745bf8ce5111fa48309057da5cab2876cc",
+    "lines": 124,
+    "screen": {
+      "7006": 5,
+      "2454": 1,
+      "2339": 1
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/mitt",
+    "pr": "https://github.com/developit/mitt/pull/221",
+    "base": "6b41670516ed8e8b738612f60491995470aa63b3",
+    "head": "6dba7699dc07e979581bd2ffd08dfffb8a0839bb",
+    "lines": 33,
+    "screen": {
+      "7006": 2
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/ofetch",
+    "pr": "https://github.com/unjs/ofetch/pull/677",
+    "base": "1dbc37fd1ceab832fc7c90cad81b1091c95ba563",
+    "head": "b826855e91edb8bbc161b4ebe4545c419c8fe65b",
+    "lines": 18,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/p-queue",
+    "pr": "https://github.com/sindresorhus/p-queue/pull/230",
+    "base": "d3131d64caba2891a3a9b7dc1dbb08cbb406387a",
+    "head": "efec91d03635570c83f05cf52d702bac372f11f6",
+    "lines": 267,
+    "screen": {
+      "2339": 1
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/tiny-invariant",
+    "pr": "https://github.com/alexreardon/tiny-invariant/pull/173",
+    "base": "619da0f9119558cd57aeff1ba5d022cad74f9bc7",
+    "head": "39666f267a483de364bbb3e73049821ab1ed9bfb",
+    "lines": 22,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/tinybench",
+    "pr": "https://github.com/tinylibs/tinybench/pull/775",
+    "base": "96572ae9c74e3c47012a98d0c6165a7a4102c834",
+    "head": "3f53fd880313a08a43f5da27a392ecdb03171021",
+    "lines": 268,
+    "screen": {
+      "2339": 6,
+      "2307": 2,
+      "2591": 2
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/tinyspy",
+    "pr": "https://github.com/tinylibs/tinyspy/pull/62",
+    "base": "3d2c9c8550061066a07cfb5c6e97f73e544675a5",
+    "head": "8de78ea5590f08e6c6708d4a4b434cdcc92fff06",
+    "lines": 23,
+    "screen": {
+      "7006": 1
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/ufo",
+    "pr": "https://github.com/unjs/ufo/pull/438",
+    "base": "f06c800d0c59f2a4a1b9ba65eb6cb61a84419be6",
+    "head": "d98f9f21510959a875d4d17f05090779ecbb8bb4",
+    "lines": 253,
+    "screen": {
+      "2307": 3,
+      "1309": 1
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/valtio",
+    "pr": "https://github.com/pmndrs/valtio/pull/1243",
+    "base": "4689e794def74e02cc23373353df3a8613749aef",
+    "head": "b475bf97768cae0f6a31d6c139e1ca22872e61c1",
+    "lines": 109,
+    "screen": {
+      "2591": 8,
+      "2307": 2
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/zustand",
+    "pr": "https://github.com/pmndrs/zustand/pull/3615",
+    "base": "e76346b36c1e29e4de747996748fda3b22cda6d9",
+    "head": "b36e23b4a2be71233b68982534589774741f9332",
+    "lines": 147,
+    "screen": {
+      "7006": 5
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/consola",
+    "pr": "https://github.com/unjs/consola/pull/471",
+    "base": "c47faac1738b7383971c6c20b5a34ffa15e7cc3b",
+    "head": "f41af52c40b95634e1b84ffa013b1f57fc385ab2",
+    "lines": 52,
+    "screen": {
+      "2835": 3,
+      "7006": 3
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/defu",
+    "pr": "https://github.com/unjs/defu/pull/205",
+    "base": "82632b66f5914e9946edce300e10633a3d5c0cb7",
+    "head": "cad977a890157c84ac0e8d65bfd3887c68d321f4",
+    "lines": 72,
+    "screen": {
+      "2307": 4,
+      "7006": 3
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/ky",
+    "pr": "https://github.com/sindresorhus/ky/pull/881",
+    "base": "0bda554d448c1b57c17a5c18114432c02465d467",
+    "head": "db318a71b0ba7ff2c52896ac46682f7914c9a82b",
+    "lines": 109,
+    "screen": {
+      "7006": 12,
+      "7017": 1
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/mitt",
+    "pr": "https://github.com/developit/mitt/pull/220",
+    "base": "6b41670516ed8e8b738612f60491995470aa63b3",
+    "head": "37d600507156902a8e6203c82d55e7da0f815116",
+    "lines": 6,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/ofetch",
+    "pr": "https://github.com/unjs/ofetch/pull/676",
+    "base": "1dbc37fd1ceab832fc7c90cad81b1091c95ba563",
+    "head": "e84e1978a0d5568185141c595f31d42f8a967693",
+    "lines": 100,
+    "screen": {
+      "5097": 1,
+      "7031": 1
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/p-queue",
+    "pr": "https://github.com/sindresorhus/p-queue/pull/226",
+    "base": "26b09b90a58ea1b8006ef5f35abbbae518d8ee18",
+    "head": "df967b5f0430e3142a697d9f208c545e95ccc61c",
+    "lines": 27,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/tiny-invariant",
+    "pr": "https://github.com/alexreardon/tiny-invariant/pull/131",
+    "base": "9db6d3d84157df98f7fcb23c4da7938948d3fe95",
+    "head": "1fd36d539a564f1b3c43bdd237178d4bbdded378",
+    "lines": 18,
+    "screen": {
+      "2304": 1,
+      "2593": 1,
+      "7006": 1
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/tinybench",
+    "pr": "https://github.com/tinylibs/tinybench/pull/771",
+    "base": "263f51bfbec8acc8fa825255e0ac0321130ed50f",
+    "head": "f6852fd7f11a507a43012a43ed723367d5ab1545",
+    "lines": 80,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/tinyspy",
+    "pr": "https://github.com/tinylibs/tinyspy/pull/61",
+    "base": "3d2c9c8550061066a07cfb5c6e97f73e544675a5",
+    "head": "ec7b2c233f3a06965a9f0409e818d260d535e3d3",
+    "lines": 21,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/ufo",
+    "pr": "https://github.com/unjs/ufo/pull/437",
+    "base": "f06c800d0c59f2a4a1b9ba65eb6cb61a84419be6",
+    "head": "019633ea94aaf2f70e86d46ba36665b592dc28a3",
+    "lines": 5,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/valtio",
+    "pr": "https://github.com/pmndrs/valtio/pull/1242",
+    "base": "4689e794def74e02cc23373353df3a8613749aef",
+    "head": "d07b4322972bbc73c803ab57ef7cf70f4ffa0f91",
+    "lines": 109,
+    "screen": {
+      "2591": 8,
+      "2307": 2
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/zustand",
+    "pr": "https://github.com/pmndrs/zustand/pull/3602",
+    "base": "9fed2eb2f3af672da9f7bf694b996df3831fc207",
+    "head": "ec6ced1bba01f6178f6a192f45810004d763b084",
+    "lines": 55,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/consola",
+    "pr": "https://github.com/unjs/consola/pull/468",
+    "base": "c47faac1738b7383971c6c20b5a34ffa15e7cc3b",
+    "head": "fde90a67398fc5d72bd53cc506c28c8cd2196672",
+    "lines": 22,
+    "screen": {
+      "7006": 1
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/defu",
+    "pr": "https://github.com/unjs/defu/pull/203",
+    "base": "82632b66f5914e9946edce300e10633a3d5c0cb7",
+    "head": "31ce8d908f2c635931a6e85bd6a8cf6974fc72b8",
+    "lines": 12,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/ky",
+    "pr": "https://github.com/sindresorhus/ky/pull/880",
+    "base": "294fe63be57d73bda18194b7e23ab7225c054643",
+    "head": "e22943f7dacf64beec1efb1958604424f07dd4b4",
+    "lines": 84,
+    "screen": {
+      "7006": 9
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/mitt",
+    "pr": "https://github.com/developit/mitt/pull/219",
+    "base": "6b41670516ed8e8b738612f60491995470aa63b3",
+    "head": "bef9a65b19a3afc83ff7d304f644ad88f19e2203",
+    "lines": 40,
+    "screen": {
+      "2307": 1,
+      "2578": 3,
+      "7006": 1
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/ofetch",
+    "pr": "https://github.com/unjs/ofetch/pull/675",
+    "base": "1dbc37fd1ceab832fc7c90cad81b1091c95ba563",
+    "head": "f406a753b70c5e570c709fa4fcb917604be18d26",
+    "lines": 338,
+    "screen": {
+      "7006": 2
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/p-queue",
+    "pr": "https://github.com/sindresorhus/p-queue/pull/224",
+    "base": "9dff653cad2823764443bfbc410c24445bc95947",
+    "head": "879aad444813df2c65fd66f42169078bc0fc0dd5",
+    "lines": 69,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/tinybench",
+    "pr": "https://github.com/tinylibs/tinybench/pull/752",
+    "base": "e3fdc63fcca53b138c70c12cb759726c28711c38",
+    "head": "efdc81f8332ecf8419742ea663a0c6a606323a4a",
+    "lines": 60,
+    "screen": {
+      "7017": 1,
+      "2307": 1,
+      "7006": 3,
+      "2591": 5,
+      "2345": 1
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/tinyspy",
+    "pr": "https://github.com/tinylibs/tinyspy/pull/58",
+    "base": "02cd6ca1ba812434a7b89ca3a801cf26222dfb4b",
+    "head": "673ea72e1ea6ca3906a03c3e571dcf49f32a4a1b",
+    "lines": 46,
+    "screen": {
+      "2550": 2
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/ufo",
+    "pr": "https://github.com/unjs/ufo/pull/436",
+    "base": "f06c800d0c59f2a4a1b9ba65eb6cb61a84419be6",
+    "head": "70429223b57a6bada0801c254ad23a430c4d06fb",
+    "lines": 18,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/valtio",
+    "pr": "https://github.com/pmndrs/valtio/pull/1241",
+    "base": "4689e794def74e02cc23373353df3a8613749aef",
+    "head": "f6fef2e39c6f5f20f246d1c36776e2172bed9641",
+    "lines": 105,
+    "screen": {
+      "2591": 8,
+      "2307": 2
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/zustand",
+    "pr": "https://github.com/pmndrs/zustand/pull/3592",
+    "base": "d7a5583cffd80af515f7dfb69583c95cbdc9e2ce",
+    "head": "d14523f83e9d3277b167279e40e339b899cdeaa7",
+    "lines": 55,
+    "screen": {
+      "2307": 1,
+      "7006": 1
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/consola",
+    "pr": "https://github.com/unjs/consola/pull/466",
+    "base": "c47faac1738b7383971c6c20b5a34ffa15e7cc3b",
+    "head": "1b701f3de5f6fd87241254e64bfb0a846f0c90d1",
+    "lines": 54,
+    "screen": {
+      "2307": 1,
+      "2835": 2,
+      "7006": 2
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/defu",
+    "pr": "https://github.com/unjs/defu/pull/202",
+    "base": "82632b66f5914e9946edce300e10633a3d5c0cb7",
+    "head": "723297403b44fd1b4a548c8859b09a953aac3bb3",
+    "lines": 74,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/ky",
+    "pr": "https://github.com/sindresorhus/ky/pull/877",
+    "base": "c426f19597777ba0c060250ba55f166422e8832b",
+    "head": "8a9ae13b6ae2e1cfd9e1a62343ebe8526e7870ec",
+    "lines": 217,
+    "screen": {
+      "7006": 7
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/mitt",
+    "pr": "https://github.com/developit/mitt/pull/193",
+    "base": "6b41670516ed8e8b738612f60491995470aa63b3",
+    "head": "c93d9f8c1dd1e00bb747fcc908db7ed17a378ac6",
+    "lines": 49,
+    "screen": {
+      "2307": 3
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/ofetch",
+    "pr": "https://github.com/unjs/ofetch/pull/674",
+    "base": "1dbc37fd1ceab832fc7c90cad81b1091c95ba563",
+    "head": "19a3bd78ed6db376090c2d481d5788a505779667",
+    "lines": 226,
+    "screen": {
+      "5097": 3,
+      "2307": 1
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/p-queue",
+    "pr": "https://github.com/sindresorhus/p-queue/pull/220",
+    "base": "70dd11f35ae1853f002e017f3ed06a2497715d99",
+    "head": "ccaef5471de95743d5bf3f80f70918d0a0c5d8d8",
+    "lines": 22,
+    "screen": {
+      "7006": 1
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/tinybench",
+    "pr": "https://github.com/tinylibs/tinybench/pull/746",
+    "base": "bcaad8a142cbc20bbf670ce4ace91eccdf30501c",
+    "head": "600e89288ffbefaa56b24f4c4a069825b0c99225",
+    "lines": 154,
+    "screen": {
+      "2835": 1
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/tinyspy",
+    "pr": "https://github.com/tinylibs/tinyspy/pull/54",
+    "base": "fd7928085647ce0058ae73cca2d42628063d0027",
+    "head": "90022574a2ca95188bb5b594d7a468f0a021a0ca",
+    "lines": 2,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/ufo",
+    "pr": "https://github.com/unjs/ufo/pull/435",
+    "base": "f06c800d0c59f2a4a1b9ba65eb6cb61a84419be6",
+    "head": "4452e04d6659b3c150e25d54ae635d183e180421",
+    "lines": 16,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/valtio",
+    "pr": "https://github.com/pmndrs/valtio/pull/1240",
+    "base": "4689e794def74e02cc23373353df3a8613749aef",
+    "head": "f88ad843440da5dd82e390643057174cebd2e565",
+    "lines": 35,
+    "screen": {
+      "2591": 8,
+      "2835": 7
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/zustand",
+    "pr": "https://github.com/pmndrs/zustand/pull/3583",
+    "base": "382d29c485e67018c06e75ec7235130d0968522c",
+    "head": "1e885155b0b91da4bd09cf6b30d6b3459f4f99c8",
+    "lines": 273,
+    "screen": {
+      "2307": 5
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/consola",
+    "pr": "https://github.com/unjs/consola/pull/464",
+    "base": "c47faac1738b7383971c6c20b5a34ffa15e7cc3b",
+    "head": "e510521c4acd1e93200162ddefc0ad43813b62c8",
+    "lines": 23,
+    "screen": {
+      "2307": 1,
+      "2835": 1,
+      "7006": 1
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/defu",
+    "pr": "https://github.com/unjs/defu/pull/200",
+    "base": "82632b66f5914e9946edce300e10633a3d5c0cb7",
+    "head": "0e2eddb9d379e6b38a2e80e835f258cb8e406c7a",
+    "lines": 6,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/ky",
+    "pr": "https://github.com/sindresorhus/ky/pull/873",
+    "base": "f37e82cda0df4001d7da7d029f235aa570df111a",
+    "head": "6ba48af6ec2992919cc5ba9841a94c2567bc69b6",
+    "lines": 120,
+    "screen": {
+      "7006": 13,
+      "7031": 2,
+      "7017": 1
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/mitt",
+    "pr": "https://github.com/developit/mitt/pull/185",
+    "base": "6b41670516ed8e8b738612f60491995470aa63b3",
+    "head": "50df3ee85e2288b9c2af88ca6954e0a550275293",
+    "lines": 2,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/ofetch",
+    "pr": "https://github.com/unjs/ofetch/pull/673",
+    "base": "1dbc37fd1ceab832fc7c90cad81b1091c95ba563",
+    "head": "712095c0a6a9ea1153724a398a77cc1e832162a6",
+    "lines": 58,
+    "screen": {
+      "5097": 1,
+      "2591": 1
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/p-queue",
+    "pr": "https://github.com/sindresorhus/p-queue/pull/210",
+    "base": "47a4f19ab3d4422e06cb1b618f4c45a11b5def30",
+    "head": "28e14c8e5cc86aebf11e9553db293c02b50f6883",
+    "lines": 79,
+    "screen": {
+      "2339": 2,
+      "7006": 2
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/tinybench",
+    "pr": "https://github.com/tinylibs/tinybench/pull/743",
+    "base": "783bf3a867a4f287ef057a1e4f8554c56d9e6375",
+    "head": "31f74c55a7e9d2f758827a96762dfa3f6979c9d9",
+    "lines": 77,
+    "screen": {
+      "2835": 1
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/tinyspy",
+    "pr": "https://github.com/tinylibs/tinyspy/pull/51",
+    "base": "40f116744c33033bb526b408fb63c918912ed322",
+    "head": "50139c1dd4095a76aefdc7a199a788242f0a1d52",
+    "lines": 170,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/ufo",
+    "pr": "https://github.com/unjs/ufo/pull/434",
+    "base": "f06c800d0c59f2a4a1b9ba65eb6cb61a84419be6",
+    "head": "5e0a341aa6c0add3aa82995d26560dca3d73a8e1",
+    "lines": 50,
+    "screen": {
+      "2307": 1
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/valtio",
+    "pr": "https://github.com/pmndrs/valtio/pull/1239",
+    "base": "4689e794def74e02cc23373353df3a8613749aef",
+    "head": "a84e5dfca4ae17cff13e36a03ea3e69934a20d48",
+    "lines": 14,
+    "screen": {
+      "2835": 7
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/zustand",
+    "pr": "https://github.com/pmndrs/zustand/pull/3580",
+    "base": "b57db4f86ef179285da216eeb291266da82c361c",
+    "head": "5b3ae418540608060d06582151da9ef1ea515ff0",
+    "lines": 146,
+    "screen": {
+      "7006": 1
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/consola",
+    "pr": "https://github.com/unjs/consola/pull/462",
+    "base": "c47faac1738b7383971c6c20b5a34ffa15e7cc3b",
+    "head": "17c0c8815b95df437bc858349f68589f2566eacb",
+    "lines": 222,
+    "screen": {
+      "2307": 2,
+      "2835": 4,
+      "2591": 3,
+      "7006": 6,
+      "2339": 2,
+      "2834": 1
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/defu",
+    "pr": "https://github.com/unjs/defu/pull/199",
+    "base": "82632b66f5914e9946edce300e10633a3d5c0cb7",
+    "head": "d624f0d8082b84ba42d458ee334bd5770d4e71c1",
+    "lines": 17,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/ky",
+    "pr": "https://github.com/sindresorhus/ky/pull/871",
+    "base": "b1012515602768026ae6f27adb76b7bc657764e1",
+    "head": "1da35ba2a08038025b4245a83d812b368bbcad97",
+    "lines": 98,
+    "screen": {
+      "7006": 2,
+      "2339": 1
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/mitt",
+    "pr": "https://github.com/developit/mitt/pull/184",
+    "base": "6b41670516ed8e8b738612f60491995470aa63b3",
+    "head": "296f749467e0453fa7b713e63ee16e9d4e5b1a51",
+    "lines": 6,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/ofetch",
+    "pr": "https://github.com/unjs/ofetch/pull/672",
+    "base": "1dbc37fd1ceab832fc7c90cad81b1091c95ba563",
+    "head": "5ffa15e041e1300f4951897b0f3306c6a5df67dd",
+    "lines": 33,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/p-queue",
+    "pr": "https://github.com/sindresorhus/p-queue/pull/209",
+    "base": "47a4f19ab3d4422e06cb1b618f4c45a11b5def30",
+    "head": "21a7501e14fc3be2f93fed7137c8c045053c43b0",
+    "lines": 228,
+    "screen": {
+      "7006": 6
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/tinybench",
+    "pr": "https://github.com/tinylibs/tinybench/pull/742",
+    "base": "1ec388d0fb89d77669fd3764ca24d3710d193dfc",
+    "head": "875f3a697cf49e7ce3a379ce8c33edac91bb3524",
+    "lines": 292,
+    "screen": {
+      "2835": 1,
+      "2307": 2,
+      "2834": 3,
+      "2591": 4,
+      "7006": 4
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/tinyspy",
+    "pr": "https://github.com/tinylibs/tinyspy/pull/50",
+    "base": "40f116744c33033bb526b408fb63c918912ed322",
+    "head": "1b76a91e2504ccb60ed03c383e49379357d571b8",
+    "lines": 68,
+    "screen": {
+      "2540": 1
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/ufo",
+    "pr": "https://github.com/unjs/ufo/pull/432",
+    "base": "f06c800d0c59f2a4a1b9ba65eb6cb61a84419be6",
+    "head": "69b9fd3fdf7306ed3fd29b6b895e508b7fc365ac",
+    "lines": 19,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/valtio",
+    "pr": "https://github.com/pmndrs/valtio/pull/1238",
+    "base": "4689e794def74e02cc23373353df3a8613749aef",
+    "head": "e8f42ecc2c23469b2cf13734a94e3d89c431747a",
+    "lines": 14,
+    "screen": {
+      "2835": 7
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/zustand",
+    "pr": "https://github.com/pmndrs/zustand/pull/3568",
+    "base": "b126c338444a328d729f07ca9c192596d003c2cb",
+    "head": "34b4c426d2a9b4df8cef369938d59f2156bbdd94",
+    "lines": 74,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/consola",
+    "pr": "https://github.com/unjs/consola/pull/460",
+    "base": "c47faac1738b7383971c6c20b5a34ffa15e7cc3b",
+    "head": "4ce1b69c837f86293c4f7f487e36d0dd6dfa03b1",
+    "lines": 210,
+    "screen": {
+      "2307": 1,
+      "2835": 2,
+      "7006": 7
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/defu",
+    "pr": "https://github.com/unjs/defu/pull/197",
+    "base": "82632b66f5914e9946edce300e10633a3d5c0cb7",
+    "head": "034b6bc66740522a398dea276d205fa1e5bda25a",
+    "lines": 25,
+    "screen": {
+      "2307": 1,
+      "7006": 1
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/ky",
+    "pr": "https://github.com/sindresorhus/ky/pull/870",
+    "base": "61d6d66d27911001b9b4d57ab93139f9ad61384b",
+    "head": "019ee682d0e499e2da5b16c96e88e5cc24b12d62",
+    "lines": 2,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/mitt",
+    "pr": "https://github.com/developit/mitt/pull/180",
+    "base": "1194efba1adb575a1fdb26d7638f448faf5df2d4",
+    "head": "dfc165f0b2ca8f87974b6588800222e80d039536",
+    "lines": 4,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/ofetch",
+    "pr": "https://github.com/unjs/ofetch/pull/671",
+    "base": "1dbc37fd1ceab832fc7c90cad81b1091c95ba563",
+    "head": "fd86b1e6fa1dfdb59771d6e11f99a3be14ab84a5",
+    "lines": 25,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/p-queue",
+    "pr": "https://github.com/sindresorhus/p-queue/pull/206",
+    "base": "47a4f19ab3d4422e06cb1b618f4c45a11b5def30",
+    "head": "1dc92948800df206ab0ff438b45d84b36289c57d",
+    "lines": 66,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/tinybench",
+    "pr": "https://github.com/tinylibs/tinybench/pull/741",
+    "base": "bf3ba4cb71fc98c186e931eed2dc5db55f053241",
+    "head": "d1398c48326e803c5d163f6bfc5da0444bbe3f20",
+    "lines": 150,
+    "screen": {
+      "2835": 1,
+      "2307": 1,
+      "2834": 1,
+      "2591": 2,
+      "7006": 2
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/tinyspy",
+    "pr": "https://github.com/tinylibs/tinyspy/pull/48",
+    "base": "eb84aacf5a0afa6afc88bf2a3d96eb021993ed6a",
+    "head": "047b3fa2083a5299175910119249c76ed6eb9717",
+    "lines": 26,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/ufo",
+    "pr": "https://github.com/unjs/ufo/pull/431",
+    "base": "f06c800d0c59f2a4a1b9ba65eb6cb61a84419be6",
+    "head": "8ae74d6871746fe7a94249e500b81ce250597a9e",
+    "lines": 121,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/valtio",
+    "pr": "https://github.com/pmndrs/valtio/pull/1237",
+    "base": "4689e794def74e02cc23373353df3a8613749aef",
+    "head": "34a00bc30d1ffb172212e532fb3a0d305f381c14",
+    "lines": 14,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/zustand",
+    "pr": "https://github.com/pmndrs/zustand/pull/3563",
+    "base": "2115efb9e270e73ad1d3472dfe0e0c7b8c6abcd4",
+    "head": "685c5a3ea63d86b085215d237f81cf6f20f481a2",
+    "lines": 2,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/consola",
+    "pr": "https://github.com/unjs/consola/pull/459",
+    "base": "c47faac1738b7383971c6c20b5a34ffa15e7cc3b",
+    "head": "a542b25230ae9938da776a234fc993955de4b392",
+    "lines": 52,
+    "screen": {
+      "2307": 1,
+      "2835": 2,
+      "7006": 3
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/defu",
+    "pr": "https://github.com/unjs/defu/pull/195",
+    "base": "82632b66f5914e9946edce300e10633a3d5c0cb7",
+    "head": "77254b6db260848c42a3ebb05bc9d6717c7bd4ae",
+    "lines": 23,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/ky",
+    "pr": "https://github.com/sindresorhus/ky/pull/868",
+    "base": "61d6d66d27911001b9b4d57ab93139f9ad61384b",
+    "head": "d2a127098a3b256b5cea849a9d16fa1e27afbaa1",
+    "lines": 17,
+    "screen": {
+      "7006": 1
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/mitt",
+    "pr": "https://github.com/developit/mitt/pull/165",
+    "base": "1194efba1adb575a1fdb26d7638f448faf5df2d4",
+    "head": "cbf2c0a0bb18198ef9b89b8c17ed0b7bf60d9f6e",
+    "lines": 24,
+    "screen": {
+      "2593": 3
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/ofetch",
+    "pr": "https://github.com/unjs/ofetch/pull/670",
+    "base": "1dbc37fd1ceab832fc7c90cad81b1091c95ba563",
+    "head": "929655b750e9c9ca6b288bffed3de5a56c7ec570",
+    "lines": 26,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/p-queue",
+    "pr": "https://github.com/sindresorhus/p-queue/pull/202",
+    "base": "e2f579008debac1e09b162569020c5c754492d01",
+    "head": "1ea9adc11b0922cb80d6d72fe7297c4bf3e5f1a6",
+    "lines": 2,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/tinybench",
+    "pr": "https://github.com/tinylibs/tinybench/pull/740",
+    "base": "bf3ba4cb71fc98c186e931eed2dc5db55f053241",
+    "head": "e0532d5e3f7dbe4fb2476f832a591c7157ee0aaa",
+    "lines": 299,
+    "screen": {
+      "7006": 8
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/tinyspy",
+    "pr": "https://github.com/tinylibs/tinyspy/pull/47",
+    "base": "4ba81972326ad82c10e4feca2ab006d122686aac",
+    "head": "ba2bca73da6398dbb8aade2aa95067a51f3e3e15",
+    "lines": 61,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/ufo",
+    "pr": "https://github.com/unjs/ufo/pull/430",
+    "base": "f06c800d0c59f2a4a1b9ba65eb6cb61a84419be6",
+    "head": "fe84ffafe25e833e1cd841707a022dfdc6bb3a2b",
+    "lines": 12,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/valtio",
+    "pr": "https://github.com/pmndrs/valtio/pull/1235",
+    "base": "4689e794def74e02cc23373353df3a8613749aef",
+    "head": "8e191b86acbc7f8f900a0535ecd19d8f1d49d212",
+    "lines": 14,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/zustand",
+    "pr": "https://github.com/pmndrs/zustand/pull/3560",
+    "base": "aa6d2a1d94dbf49db261393502445601d439f4e5",
+    "head": "fb80405d4961ed3ba86d26450a9dc965f0bbaba5",
+    "lines": 25,
+    "screen": {
+      "2339": 1
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/consola",
+    "pr": "https://github.com/unjs/consola/pull/456",
+    "base": "c47faac1738b7383971c6c20b5a34ffa15e7cc3b",
+    "head": "6410e9523a7aad00d18a5695937609308278f7cf",
+    "lines": 41,
+    "screen": {
+      "2307": 1
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/defu",
+    "pr": "https://github.com/unjs/defu/pull/193",
+    "base": "82632b66f5914e9946edce300e10633a3d5c0cb7",
+    "head": "eb18fd34c217410c5186d425ecbd0622148c4f7e",
+    "lines": 26,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/ky",
+    "pr": "https://github.com/sindresorhus/ky/pull/867",
+    "base": "61d6d66d27911001b9b4d57ab93139f9ad61384b",
+    "head": "61b90ed1cab2756b095facc5b3c7ccac9bc5f487",
+    "lines": 49,
+    "screen": {
+      "7006": 6
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/mitt",
+    "pr": "https://github.com/developit/mitt/pull/138",
+    "base": "c580f81a4c5fd99a01c5529427e0858abca63de3",
+    "head": "a3313f70429c02e3f050a68a68d1564a4b41ad81",
+    "lines": 17,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/ofetch",
+    "pr": "https://github.com/unjs/ofetch/pull/668",
+    "base": "1dbc37fd1ceab832fc7c90cad81b1091c95ba563",
+    "head": "51a91879e9a7e73af8b70f5fde760d95fd76106c",
+    "lines": 42,
+    "screen": {
+      "2307": 1,
+      "5097": 1,
+      "2322": 2
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/p-queue",
+    "pr": "https://github.com/sindresorhus/p-queue/pull/161",
+    "base": "35e2d38b6e081475547b3c96d2e8f17f337acbd7",
+    "head": "ed884cd9746917ee368b1338996ef4057d3e30d6",
+    "lines": 343,
+    "screen": {
+      "2503": 2,
+      "7006": 2
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/tinybench",
+    "pr": "https://github.com/tinylibs/tinybench/pull/738",
+    "base": "fac38afe0b7f1df13b22a1cda69ea2bb7abe41f8",
+    "head": "aa359c07617026de477bedabf34269e4e6e4e6ed",
+    "lines": 101,
+    "screen": {
+      "7006": 4
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/tinyspy",
+    "pr": "https://github.com/tinylibs/tinyspy/pull/45",
+    "base": "9244f270bb8f5fe5344131cbfdfa39ff6970d862",
+    "head": "4f375d3f6dd53bc7ca4e81a5f07a5684b6cfefa2",
+    "lines": 73,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/ufo",
+    "pr": "https://github.com/unjs/ufo/pull/429",
+    "base": "f06c800d0c59f2a4a1b9ba65eb6cb61a84419be6",
+    "head": "3fdad6c87d34e00f40b73d6e3153d79e9fbb50b9",
+    "lines": 14,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/valtio",
+    "pr": "https://github.com/pmndrs/valtio/pull/1233",
+    "base": "670845b6f7a196cc714b666e4b07ca3379804188",
+    "head": "ba600079bd3a05314fe817fe06950ad387c32b0d",
+    "lines": 304,
+    "screen": {
+      "7006": 8,
+      "7026": 10,
+      "2307": 8,
+      "18046": 2
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/zustand",
+    "pr": "https://github.com/pmndrs/zustand/pull/3555",
+    "base": "f44cecc72a8ec39fbd270fc29e2058806932bf2a",
+    "head": "f7e54de7bae49099f67ecb9a3635c1a48b72f97b",
+    "lines": 180,
+    "screen": {
+      "2307": 1
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/consola",
+    "pr": "https://github.com/unjs/consola/pull/454",
+    "base": "c47faac1738b7383971c6c20b5a34ffa15e7cc3b",
+    "head": "844e5b5414dbcf783a73997909a557e8dee9ab3a",
+    "lines": 36,
+    "screen": {
+      "7006": 2
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/defu",
+    "pr": "https://github.com/unjs/defu/pull/191",
+    "base": "82632b66f5914e9946edce300e10633a3d5c0cb7",
+    "head": "5da594ef869ad3848b71885bec16f1aba550aef3",
+    "lines": 24,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/ky",
+    "pr": "https://github.com/sindresorhus/ky/pull/861",
+    "base": "e9eeb35770bdf6d894998c6c9f9a3fb090c8b5d2",
+    "head": "b7ea609d1b534846cdc5bcdd1eaef149167e77e7",
+    "lines": 40,
+    "screen": {
+      "7006": 1,
+      "2339": 1
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/mitt",
+    "pr": "https://github.com/developit/mitt/pull/137",
+    "base": "22c5dcba10736aecb1f39ee88d9f85278108c988",
+    "head": "b78c73a2fe6b9b80bd39198d801683ba497d0a7a",
+    "lines": 9,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/ofetch",
+    "pr": "https://github.com/unjs/ofetch/pull/667",
+    "base": "1dbc37fd1ceab832fc7c90cad81b1091c95ba563",
+    "head": "2906433c3d67ca135be75908e74695dac08460a2",
+    "lines": 75,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/p-queue",
+    "pr": "https://github.com/sindresorhus/p-queue/pull/156",
+    "base": "e997308164571ebbdecdc63170a304c23e2cc13f",
+    "head": "9160d13d9d34ceea3880cc4642537ff4bc86f2c3",
+    "lines": 28,
+    "screen": {
+      "7006": 1,
+      "2353": 7
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/tinybench",
+    "pr": "https://github.com/tinylibs/tinybench/pull/737",
+    "base": "2dce5f74e303bbd15d34d6dd30e7e17d798db660",
+    "head": "3048f3bb8dba89553bad98819fbdce8a1033ea23",
+    "lines": 20,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/tinyspy",
+    "pr": "https://github.com/tinylibs/tinyspy/pull/43",
+    "base": "cd4d86683a2a62f34d9df90308039d1faa88f9f7",
+    "head": "5c9f13b299cb89206c90521c3a4474ce37ad9c44",
+    "lines": 1,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/ufo",
+    "pr": "https://github.com/unjs/ufo/pull/428",
+    "base": "f06c800d0c59f2a4a1b9ba65eb6cb61a84419be6",
+    "head": "35ce45b31e8578e734d3023d98bb2790807c9d41",
+    "lines": 29,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/valtio",
+    "pr": "https://github.com/pmndrs/valtio/pull/1229",
+    "base": "38e9a8786dcce2566ae30ddedca83ce99e5c2038",
+    "head": "3f95353f9e87a118fbf9d8370a054015d3584428",
+    "lines": 77,
+    "screen": {
+      "7006": 2
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/zustand",
+    "pr": "https://github.com/pmndrs/zustand/pull/3531",
+    "base": "beca84e600e4e250f6b244d22878e72948f331c7",
+    "head": "a9e0896bfa5e0dd84755e9961e0211232e123c69",
+    "lines": 96,
+    "screen": {
+      "7031": 2,
+      "7006": 1
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/consola",
+    "pr": "https://github.com/unjs/consola/pull/453",
+    "base": "c47faac1738b7383971c6c20b5a34ffa15e7cc3b",
+    "head": "c994bf5662fe18abffc5a44fd20a5e3303a7f556",
+    "lines": 24,
+    "screen": {
+      "7006": 1
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/defu",
+    "pr": "https://github.com/unjs/defu/pull/190",
+    "base": "82632b66f5914e9946edce300e10633a3d5c0cb7",
+    "head": "41f7cc2c4e00042764f377cb86935ff190491c7f",
+    "lines": 41,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/ky",
+    "pr": "https://github.com/sindresorhus/ky/pull/858",
+    "base": "4ba8c15feaca524b4a716413db21a481c494721b",
+    "head": "2b0fdf38e0818a4d72f4f44c85773ed9ff8cf863",
+    "lines": 251,
+    "screen": {
+      "7006": 7,
+      "2339": 1,
+      "2322": 1
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/mitt",
+    "pr": "https://github.com/developit/mitt/pull/128",
+    "base": "22c5dcba10736aecb1f39ee88d9f85278108c988",
+    "head": "8cfc61c9edf68a35cdecf6c1f30b8c567535e8dd",
+    "lines": 14,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/ofetch",
+    "pr": "https://github.com/unjs/ofetch/pull/666",
+    "base": "1dbc37fd1ceab832fc7c90cad81b1091c95ba563",
+    "head": "7fc088e5dd2c8157dee82846f01c6aadf84a0c0a",
+    "lines": 71,
+    "screen": {
+      "5097": 1
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/p-queue",
+    "pr": "https://github.com/sindresorhus/p-queue/pull/150",
+    "base": "76b81cd707a6cd31b41f25e5d7fa8abc7486c4bf",
+    "head": "a3422ec34ab4ef48e315af91534d5468e8ec31f0",
+    "lines": 18,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/tinybench",
+    "pr": "https://github.com/tinylibs/tinybench/pull/733",
+    "base": "74f2a7a7b9ee877632f65b07019d10541cab25bb",
+    "head": "6e5119b5dce619d5600537b2e07e2d143241536e",
+    "lines": 50,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/tinyspy",
+    "pr": "https://github.com/tinylibs/tinyspy/pull/42",
+    "base": "9469e1e1c5b020b98660707e07730b9c958c9173",
+    "head": "782cbb103b3ec30626c979bcdcc428bf4131ed03",
+    "lines": 71,
+    "screen": {
+      "7009": 1
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/ufo",
+    "pr": "https://github.com/unjs/ufo/pull/427",
+    "base": "f06c800d0c59f2a4a1b9ba65eb6cb61a84419be6",
+    "head": "1e8884ef64192ed639c71b73b4f06fdbaa056054",
+    "lines": 200,
+    "screen": {
+      "2307": 3
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/valtio",
+    "pr": "https://github.com/pmndrs/valtio/pull/1225",
+    "base": "4689e794def74e02cc23373353df3a8613749aef",
+    "head": "b4ec296546a5ed26a954992fbe0d47e670066d8d",
+    "lines": 34,
+    "screen": {
+      "2353": 1
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/zustand",
+    "pr": "https://github.com/pmndrs/zustand/pull/3511",
+    "base": "8476d2ca288d787c1ffdd53615f44c85e98f87be",
+    "head": "488862fb016b94d2d537a5f4836a1ddf8952fda9",
+    "lines": 24,
+    "screen": {
+      "7006": 2,
+      "2578": 2
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/consola",
+    "pr": "https://github.com/unjs/consola/pull/452",
+    "base": "c47faac1738b7383971c6c20b5a34ffa15e7cc3b",
+    "head": "a25870d626cb3b0ccaa7a623de3ba209fece895c",
+    "lines": 2,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/defu",
+    "pr": "https://github.com/unjs/defu/pull/189",
+    "base": "82632b66f5914e9946edce300e10633a3d5c0cb7",
+    "head": "90173c719b7f80d8ecbd835aa75d771ff9109dda",
+    "lines": 22,
+    "screen": {
+      "2538": 1
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/ky",
+    "pr": "https://github.com/sindresorhus/ky/pull/854",
+    "base": "bbc98fc6970ce52e9a88b8af31c01c15c6f363a3",
+    "head": "1af0fabd89a6b308a21c600087a6c782b99fc81e",
+    "lines": 124,
+    "screen": {
+      "7006": 9
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/mitt",
+    "pr": "https://github.com/developit/mitt/pull/125",
+    "base": "62a2351bbe57caea0e7a0fe650603ea0a07ba554",
+    "head": "9c12b6066f523c52c91d3a8d9e28d414d961e266",
+    "lines": 14,
+    "screen": {
+      "2322": 1,
+      "2370": 1,
+      "1047": 1,
+      "2556": 2,
+      "2488": 2,
+      "2593": 1
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/ofetch",
+    "pr": "https://github.com/unjs/ofetch/pull/665",
+    "base": "1dbc37fd1ceab832fc7c90cad81b1091c95ba563",
+    "head": "d38822cbb92a2f52e54a3d99efcd94eb2647ef40",
+    "lines": 17,
+    "screen": {
+      "5097": 1
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/p-queue",
+    "pr": "https://github.com/sindresorhus/p-queue/pull/141",
+    "base": "76b81cd707a6cd31b41f25e5d7fa8abc7486c4bf",
+    "head": "9e7f566fc7459a678976f0f18bf643744f36837a",
+    "lines": 138,
+    "screen": {
+      "7006": 3
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/tinybench",
+    "pr": "https://github.com/tinylibs/tinybench/pull/720",
+    "base": "75a53e9bb08786fdc2947b5984641d64fcd45c5a",
+    "head": "8e2b8c7c1d2aaa31181eeb7c465d1bff612827ed",
+    "lines": 136,
+    "screen": {
+      "2835": 3,
+      "7006": 1
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/tinyspy",
+    "pr": "https://github.com/tinylibs/tinyspy/pull/38",
+    "base": "e08c7121bd7f001f6f1c986bcbcbeb794f6a0466",
+    "head": "7de246cd0f519d203dbd59385e72e04c63cf148a",
+    "lines": 29,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/ufo",
+    "pr": "https://github.com/unjs/ufo/pull/426",
+    "base": "f06c800d0c59f2a4a1b9ba65eb6cb61a84419be6",
+    "head": "12b1cea5330e1c66fa654f52e22a9463995bb55c",
+    "lines": 34,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/valtio",
+    "pr": "https://github.com/pmndrs/valtio/pull/1224",
+    "base": "2cbc84c55ee4a34115074a75abadcb6643e0c5a4",
+    "head": "189e74618fc8a7d40120453085bc2f49d9217d48",
+    "lines": 12,
+    "screen": {
+      "2353": 1
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/consola",
+    "pr": "https://github.com/unjs/consola/pull/447",
+    "base": "c47faac1738b7383971c6c20b5a34ffa15e7cc3b",
+    "head": "42bab526d0998ed9dbdd7af3329247c0fbc4f253",
+    "lines": 50,
+    "screen": {
+      "7006": 2
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/defu",
+    "pr": "https://github.com/unjs/defu/pull/188",
+    "base": "82632b66f5914e9946edce300e10633a3d5c0cb7",
+    "head": "32fac62744a0f3cda40962e92da315385332032f",
+    "lines": 4,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/ky",
+    "pr": "https://github.com/sindresorhus/ky/pull/853",
+    "base": "d3750141ce7540fcb68137e3b73536dd0e9cec3d",
+    "head": "0a5473962f3a7b7c969c986725938e383867d55b",
+    "lines": 24,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/mitt",
+    "pr": "https://github.com/developit/mitt/pull/114",
+    "base": "22c5dcba10736aecb1f39ee88d9f85278108c988",
+    "head": "d994e0c867d8141be707e8ad7548966b08362b22",
+    "lines": 171,
+    "screen": {
+      "2307": 1,
+      "2304": 1,
+      "7006": 1,
+      "2578": 7
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/ofetch",
+    "pr": "https://github.com/unjs/ofetch/pull/662",
+    "base": "1dbc37fd1ceab832fc7c90cad81b1091c95ba563",
+    "head": "592087dde9f19da1675d73db97bbd9e36c7ec717",
+    "lines": 15,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/p-queue",
+    "pr": "https://github.com/sindresorhus/p-queue/pull/132",
+    "base": "70366509968a692dbd586b58cef978723cb23dab",
+    "head": "6f6480d17f41215166a674af84c2ff9041e3b70f",
+    "lines": 15,
+    "screen": {
+      "2307": 1
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/tinyspy",
+    "pr": "https://github.com/tinylibs/tinyspy/pull/37",
+    "base": "e08c7121bd7f001f6f1c986bcbcbeb794f6a0466",
+    "head": "85b119ac7a4ba952229e7d1241a7173a144c1f3d",
+    "lines": 12,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/ufo",
+    "pr": "https://github.com/unjs/ufo/pull/425",
+    "base": "f06c800d0c59f2a4a1b9ba65eb6cb61a84419be6",
+    "head": "67527f090e304e278b255140851338dffd1c1505",
+    "lines": 21,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/valtio",
+    "pr": "https://github.com/pmndrs/valtio/pull/1221",
+    "base": "706350c29948eb9f59ff6219b229365737218cd8",
+    "head": "f168cb1d1d27896b1d1b107eddd76254c222c2fc",
+    "lines": 21,
+    "screen": {
+      "2307": 3
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/consola",
+    "pr": "https://github.com/unjs/consola/pull/446",
+    "base": "c47faac1738b7383971c6c20b5a34ffa15e7cc3b",
+    "head": "1011d26f2b4c5a71f5f0e9a1f272a6cff5f88653",
+    "lines": 66,
+    "screen": {
+      "2835": 4,
+      "2307": 2,
+      "7006": 2
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/defu",
+    "pr": "https://github.com/unjs/defu/pull/187",
+    "base": "82632b66f5914e9946edce300e10633a3d5c0cb7",
+    "head": "fd425158e368e73eecb472691e974a88b76d000d",
+    "lines": 24,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/ky",
+    "pr": "https://github.com/sindresorhus/ky/pull/852",
+    "base": "b324279a02150cb8e888d8150d26033997f45816",
+    "head": "ab58af041a67042672d9dd9c40c4b55a2116d3ac",
+    "lines": 2,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/mitt",
+    "pr": "https://github.com/developit/mitt/pull/110",
+    "base": "244cac2aa3d6831774129d6dc4942465dcef8099",
+    "head": "486fdad3cf3b61992fbb152e56f5531fb3c61cf0",
+    "lines": 4,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/ofetch",
+    "pr": "https://github.com/unjs/ofetch/pull/661",
+    "base": "1dbc37fd1ceab832fc7c90cad81b1091c95ba563",
+    "head": "377e461b7702a8e5e35603e3dade11069ac24819",
+    "lines": 33,
+    "screen": {
+      "5097": 1
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/p-queue",
+    "pr": "https://github.com/sindresorhus/p-queue/pull/131",
+    "base": "8c7325a4c59c4ecd1edbc196a36450655821776f",
+    "head": "bf4da02b53a9fa339139454c9ac8576f320fd21e",
+    "lines": 51,
+    "screen": {
+      "2339": 2,
+      "7006": 1
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/tinyspy",
+    "pr": "https://github.com/tinylibs/tinyspy/pull/33",
+    "base": "acccf30b8b682575dd06dc9b88d6a283600c7983",
+    "head": "f4507955511b5a045587b160b1702f9050fb0d81",
+    "lines": 73,
+    "screen": {
+      "7009": 1
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/ufo",
+    "pr": "https://github.com/unjs/ufo/pull/424",
+    "base": "f06c800d0c59f2a4a1b9ba65eb6cb61a84419be6",
+    "head": "2ae7e77d87b909f3139cee5e499dfea1e9d657f1",
+    "lines": 29,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/valtio",
+    "pr": "https://github.com/pmndrs/valtio/pull/1220",
+    "base": "383ccf185997cd6ec69ea136bcaccece9d6a7eb7",
+    "head": "3510558f204ea3b9d29da9bd99a6285537bfc3ea",
+    "lines": 23,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/consola",
+    "pr": "https://github.com/unjs/consola/pull/445",
+    "base": "c47faac1738b7383971c6c20b5a34ffa15e7cc3b",
+    "head": "e5a3254b7033db87da422a1e03e323a999672f1d",
+    "lines": 45,
+    "screen": {
+      "2835": 2
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/defu",
+    "pr": "https://github.com/unjs/defu/pull/186",
+    "base": "82632b66f5914e9946edce300e10633a3d5c0cb7",
+    "head": "8684a25b5511abaabb515c26af73fa9c0c987f6e",
+    "lines": 22,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/ky",
+    "pr": "https://github.com/sindresorhus/ky/pull/850",
+    "base": "7f0b6a939b5515bb9177fdb2d9ac66461e7a642d",
+    "head": "7b7f991f405aa73759bb3c5228aa9736e6df15ef",
+    "lines": 2,
+    "screen": {
+      "7006": 1
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/mitt",
+    "pr": "https://github.com/developit/mitt/pull/109",
+    "base": "7d25805889ccda393e622d3732cc2dc287dc3c15",
+    "head": "c41393e9b05242530d8586182c85c70d1515d256",
+    "lines": 8,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/ofetch",
+    "pr": "https://github.com/unjs/ofetch/pull/660",
+    "base": "1dbc37fd1ceab832fc7c90cad81b1091c95ba563",
+    "head": "64f8a21e3f7c23ba0bccd2583607316a36b94f09",
+    "lines": 23,
+    "screen": {
+      "7006": 2
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/p-queue",
+    "pr": "https://github.com/sindresorhus/p-queue/pull/130",
+    "base": "1ed5b4cd26cfa6745813f7d14ff0660cacf0f752",
+    "head": "c7726eab5bf84aaf737f431785ee97a716a8cb1c",
+    "lines": 66,
+    "screen": {
+      "2339": 4,
+      "7006": 1
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/tinyspy",
+    "pr": "https://github.com/tinylibs/tinyspy/pull/31",
+    "base": "0ac4b76a6b17626bd2e587392f6f621de69f3fd9",
+    "head": "2b6aa9994f5c3b74e98b921db65983304fb221cd",
+    "lines": 50,
+    "screen": {
+      "2834": 1
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/ufo",
+    "pr": "https://github.com/unjs/ufo/pull/423",
+    "base": "f06c800d0c59f2a4a1b9ba65eb6cb61a84419be6",
+    "head": "88203e17e972bf9c9d8ac31e37f4a226640267f2",
+    "lines": 38,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/valtio",
+    "pr": "https://github.com/pmndrs/valtio/pull/1211",
+    "base": "975fb17d5ebc10b86e957ff815ffaa4625a909b8",
+    "head": "dcde42652f9609b5a6d52deb4cb390e104ba02c1",
+    "lines": 18,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/consola",
+    "pr": "https://github.com/unjs/consola/pull/444",
+    "base": "c47faac1738b7383971c6c20b5a34ffa15e7cc3b",
+    "head": "2a87fa1a41aee3ba628eec5830b9f4ea9327aad5",
+    "lines": 72,
+    "screen": {
+      "2307": 1,
+      "2835": 1
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/defu",
+    "pr": "https://github.com/unjs/defu/pull/185",
+    "base": "82632b66f5914e9946edce300e10633a3d5c0cb7",
+    "head": "c5898e436a241b320b4df5efc8b32535b3f7d800",
+    "lines": 17,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/ky",
+    "pr": "https://github.com/sindresorhus/ky/pull/849",
+    "base": "1d15eb6d33360f751421b5cc64a36151fd4d3c07",
+    "head": "5a9bc3133a4027e5bf6da8a09ad3afd207410fc8",
+    "lines": 153,
+    "screen": {
+      "2322": 1,
+      "7006": 15,
+      "2347": 2
+    },
+    "expected": [
+      {
+        "path": "test/hooks.ts",
+        "line": 1394,
+        "rule": "Call compatibility"
+      }
+    ],
+    "rationale": "An unchanged ky.post call passes JSON.parse as parseJson. The new second parameter is a context object incompatible with the optional reviver function (TS2322 at line 1397). Include this consumer even though the root config only includes source, to measure missed coverage."
+  },
+  {
+    "repo": "pool/mitt",
+    "pr": "https://github.com/developit/mitt/pull/107",
+    "base": "244cac2aa3d6831774129d6dc4942465dcef8099",
+    "head": "fd012c58d28bc2acd55cccc3a10d72307734199f",
+    "lines": 259,
+    "screen": {
+      "2307": 5,
+      "2593": 22,
+      "7034": 1,
+      "2304": 1,
+      "7005": 21,
+      "7006": 2,
+      "2578": 3
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/ofetch",
+    "pr": "https://github.com/unjs/ofetch/pull/658",
+    "base": "1dbc37fd1ceab832fc7c90cad81b1091c95ba563",
+    "head": "2e97ef4998006c2efe781c8089009332a5b3bd8d",
+    "lines": 46,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/p-queue",
+    "pr": "https://github.com/sindresorhus/p-queue/pull/120",
+    "base": "55d74e14c5ea6b77a26410089ea548a10d727bf9",
+    "head": "8c59692e315c0530b657d2305220649331c3d870",
+    "lines": 3,
+    "screen": {
+      "2339": 1
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/tinyspy",
+    "pr": "https://github.com/tinylibs/tinyspy/pull/30",
+    "base": "0ac4b76a6b17626bd2e587392f6f621de69f3fd9",
+    "head": "08b7a759ae8132e678bb8ec8fe8da1181fdaec2d",
+    "lines": 22,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/ufo",
+    "pr": "https://github.com/unjs/ufo/pull/422",
+    "base": "f06c800d0c59f2a4a1b9ba65eb6cb61a84419be6",
+    "head": "8f8e66dd58fe4f416a100005942fb161a2fd58c8",
+    "lines": 12,
+    "screen": {
+      "7006": 1
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/valtio",
+    "pr": "https://github.com/pmndrs/valtio/pull/1210",
+    "base": "975fb17d5ebc10b86e957ff815ffaa4625a909b8",
+    "head": "9ba469276029cf3a69ecf7ccd8149c247c45b665",
+    "lines": 6,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/consola",
+    "pr": "https://github.com/unjs/consola/pull/442",
+    "base": "c47faac1738b7383971c6c20b5a34ffa15e7cc3b",
+    "head": "4d71f8f83bd67d6d387439593413cd2b7d0548a9",
+    "lines": 4,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/defu",
+    "pr": "https://github.com/unjs/defu/pull/183",
+    "base": "82632b66f5914e9946edce300e10633a3d5c0cb7",
+    "head": "a365500ddb6a37d0aad786d024ec8509121f2840",
+    "lines": 34,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/ky",
+    "pr": "https://github.com/sindresorhus/ky/pull/847",
+    "base": "75d6f0a0fba46d4f39e79c044ac8fe6f5f9ae7b7",
+    "head": "8c822e826ebc965295849e544060033f0a324b66",
+    "lines": 52,
+    "screen": {
+      "7006": 3
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/mitt",
+    "pr": "https://github.com/developit/mitt/pull/105",
+    "base": "244cac2aa3d6831774129d6dc4942465dcef8099",
+    "head": "76a353cb867a7302a9ddfb9a2a96ab5364af1db9",
+    "lines": 7,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/ofetch",
+    "pr": "https://github.com/unjs/ofetch/pull/657",
+    "base": "1dbc37fd1ceab832fc7c90cad81b1091c95ba563",
+    "head": "a82687fb8cecdaa00359482d161c15ee86cf7ea6",
+    "lines": 2,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/p-queue",
+    "pr": "https://github.com/sindresorhus/p-queue/pull/111",
+    "base": "68f8d6ed4b783d99c934dc79075750986a82a7b1",
+    "head": "84e68901aaf7d02ff38add724dd8fa12b0486840",
+    "lines": 90,
+    "screen": {
+      "2339": 4,
+      "7006": 2
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/tinyspy",
+    "pr": "https://github.com/tinylibs/tinyspy/pull/24",
+    "base": "eed04c97a3fec2b026071a1a4becc0af4d5d0ff8",
+    "head": "f0058a0e14ba8ff549190028f8471ff1a6b17fe4",
+    "lines": 30,
+    "screen": {
+      "2835": 1
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/ufo",
+    "pr": "https://github.com/unjs/ufo/pull/421",
+    "base": "f06c800d0c59f2a4a1b9ba65eb6cb61a84419be6",
+    "head": "6ab756258f74e2d0a310bd247bd95782cc7b611c",
+    "lines": 38,
+    "screen": {},
+    "expected": [],
+    "rationale": "No new diagnostic in standalone compiler comparison."
+  },
+  {
+    "repo": "pool/valtio",
+    "pr": "https://github.com/pmndrs/valtio/pull/1209",
+    "base": "975fb17d5ebc10b86e957ff815ffaa4625a909b8",
+    "head": "a5c4d4285f148945b0627475656ec68690bed5c6",
+    "lines": 84,
+    "screen": {
+      "2307": 6,
+      "7026": 6,
+      "2875": 1
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  },
+  {
+    "repo": "pool/consola",
+    "pr": "https://github.com/unjs/consola/pull/439",
+    "base": "c47faac1738b7383971c6c20b5a34ffa15e7cc3b",
+    "head": "6602b7dbedacfdc366ba2a088f0c1c177a3de766",
+    "lines": 26,
+    "screen": {
+      "7006": 1
+    },
+    "expected": [],
+    "rationale": "No confirmed broken existing caller in the standalone diagnostic delta. Provisional negative."
+  }
+]
