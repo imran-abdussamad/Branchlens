@@ -11,3 +11,9 @@ Run `python -m unittest test_core_projects` for removal, safe rename and multi-p
 
 ### Dependency and project resolution update
 The bundled compiler and standard libraries are both TypeScript 5.8.3 (chosen to match the available complete distribution). Project references are passed to the compiler with source redirects enabled. Missing generated declarations remain explicit analysis gaps. For installed dependency declarations, set `BRANCHLENS_DEPENDENCY_ROOT` to the trusted checkout root; no package code is executed and no install is performed. The same declarations are used for both revisions, so dependency-version changes are not verified. Symlinked packages are not traversed. Rename candidates can cross files but must be unique and declaration-text equivalent after name normalization. Changed call text is matched conservatively when there is a single call per symbol/file; removed references with changed lines require unambiguous prior symbol binding. These are not general AST edit tracking.
+
+### Member resolution and configuration
+
+The compiler uses the bundled TypeScript 5.8.3 default library entry point for ES5 projects. The optional trusted dependency root also supplies package tsconfig.json and tsconfig.*.json files for extends resolution. Dependency configs are not scanned as application projects. Use an isolated directory of reviewed declarations and package metadata. The analyzer never installs dependencies. A shared declaration set cannot establish version parity between revisions.
+
+A missing property diagnostic (TS2339 or TS2551) can identify a broken inherited member if the base resolves a declaration and the same access or call occurs uniquely in the same file and lexical context. Repeated expressions, changed receivers and unresolved base symbols are insufficient evidence. Unexplained diagnostics remain gaps. This matching is conservative and can miss real changes across overlapping tsconfigs.

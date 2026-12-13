@@ -7,14 +7,26 @@ function enclosingCall(file,position){
  // An error inside a statement block belongs to that statement, not to an outer call.
  for(let n=found;n;n=n.parent){if(ts.isCallExpression(n)||ts.isNewExpression(n))return n;if(ts.isBlock(n))return;}
 }
+// Match a property access only in the same lexical context. A different receiver
+// or an ambiguous repeated call cannot establish that a member disappeared.
+function memberIdentity(n, file) {
+ const scope = [];
+ for (let parent = n.parent; parent; parent = parent.parent) {
+  if (ts.isClassLike(parent) || ts.isFunctionLike(parent)) {
+   scope.push([parent.kind, parent.name?.getText(file)]);
+  }
+ }
+ return JSON.stringify([file.fileName, scope, n.getText(file)]);
+}
+
 function index(files){
  files={...(input.dependencies||{}),...files};
  const root='/repo', map=new Map(Object.entries(files).map(([k,v])=>[root+'/'+k,v]));
  const dirs=new Set(['/repo']); for(const f of map.keys()) for(let d=p.dirname(f);d!=='/';d=p.dirname(d)) dirs.add(d);
  const sys={...ts.sys,fileExists:f=>map.has(f),readFile:f=>map.get(f),directoryExists:d=>dirs.has(d),getCurrentDirectory:()=>root,readDirectory:(d,ext,exclude,include,depth)=>ts.matchFiles(d,ext,exclude,include,true,root,depth,x=>({files:[...map.keys()].filter(f=>p.dirname(f)===x).map(f=>p.basename(f)),directories:[...dirs].filter(f=>p.dirname(f)===x).map(f=>p.basename(f))}),x=>x),getDirectories:d=>[...dirs].filter(x=>p.dirname(x)===d),realpath:f=>f};
  const defaults={noEmit:true,strict:true,target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.NodeNext,moduleResolution:ts.ModuleResolutionKind.NodeNext};
- const configs=[...map.keys()].filter(f=>/\/tsconfig(?:\.[^/]+)?\.json$/.test(f));
- const projects=[], gaps=[], symbols=new Map(), calls=[], broken=[], references=[], errors=new Map();
+ const configs=[...map.keys()].filter(f=>!f.includes("/node_modules/")&&/\/tsconfig(?:\.[^/]+)?\.json$/.test(f));
+ const members=new Map(), projects=[], gaps=[], symbols=new Map(), calls=[], broken=[], references=[], errors=new Map();
  for(const config of configs){const c=ts.readConfigFile(config,sys.readFile); const parsed=ts.parseJsonConfigFileContent(c.config||{},sys,p.dirname(config),{},config); gaps.push(...[c.error,...parsed.errors].filter(Boolean).map(d=>config+': '+ts.flattenDiagnosticMessageText(d.messageText,' '))); projects.push({options:{...parsed.options,noEmit:true},roots:parsed.fileNames,references:parsed.projectReferences});}
  if(!configs.length)projects.push({options:defaults,roots:[...map.keys()].filter(f=>/\.(?:ts|tsx|mts|cts)$/.test(f))});
  for(const {options,roots,references:projectReferences} of projects){
@@ -25,36 +37,62 @@ function index(files){
  const loc=n=>({path:n.getSourceFile().fileName.slice(root.length+1),line:n.getSourceFile().getLineAndCharacterOfPosition(n.getStart()).line+1});
  function key(s){if(!s)return null;if(s.flags&ts.SymbolFlags.Alias){try{s=checker.getAliasedSymbol(s)}catch{return null}} const d=s.valueDeclaration||s.declarations?.[0]; if(!d||!d.getSourceFile().fileName.startsWith(root+'/'))return null; return d.getSourceFile().fileName.slice(root.length+1)+'::'+checker.getFullyQualifiedName(s).replace(/^"[^"]+"\./,'');}
  for(const f of program.getSourceFiles().filter(f=>f.fileName.startsWith(root+'/')&&!f.fileName.includes('/node_modules/'))){
- const diagnostics=program.getSemanticDiagnostics(f); const attributed=new Map();
- for(const d of [...program.getSyntacticDiagnostics(f),...diagnostics]){if(d.start===undefined)continue; const line=f.getLineAndCharacterOfPosition(d.start).line+1; const e={path:f.fileName.slice(6),line,code:d.code,message:ts.flattenDiagnosticMessageText(d.messageText,' '),source:f.text.split(/\r?\n/)[line-1]?.trim()}; errors.set([e.path,d.start,e.code].join(':'),e); const owner=CALL_ERRORS.has(d.code)&&enclosingCall(f,d.start); if(owner){if(!attributed.has(owner))attributed.set(owner,[]);attributed.get(owner).push({code:d.code,line,message:e.message});}}
- for(const d of diagnostics.filter(d=>[2304,2305,2306,2339,2459,2614,2724,2551,2307].includes(d.code))){if(d.start===undefined)continue; const line=f.getLineAndCharacterOfPosition(d.start).line+1; broken.push({path:f.fileName.slice(6),line,code:d.code,message:ts.flattenDiagnosticMessageText(d.messageText," "),token:f.text.slice(d.start,d.start+d.length),source:f.text.split(/\r?\n/)[line-1]?.trim()});} for(const d of diagnostics.filter(d=>[2307,2792,7016,2304,6305].includes(d.code))) gaps.push(f.fileName.slice(6)+': '+ts.flattenDiagnosticMessageText(d.messageText,' '));
+ const diagnostics=program.getSemanticDiagnostics(f);
+ const missingMembers = new Map(diagnostics.filter(d => d.code===2339 || d.code===2551)
+   .map(d => [d.start, d]));
+ const lines = f.text.split(/\r?\n/); const attributed=new Map();
+ for(const d of [...program.getSyntacticDiagnostics(f),...diagnostics]){if(d.start===undefined)continue; const line=f.getLineAndCharacterOfPosition(d.start).line+1; const e={path:f.fileName.slice(6),line,code:d.code,message:ts.flattenDiagnosticMessageText(d.messageText,' '),source:lines[line-1]?.trim()}; errors.set([e.path,d.start,e.code].join(':'),e); const owner=CALL_ERRORS.has(d.code)&&enclosingCall(f,d.start); if(owner){if(!attributed.has(owner))attributed.set(owner,[]);attributed.get(owner).push({code:d.code,line,message:e.message});}}
+ for(const d of diagnostics.filter(d=>[2304,2305,2306,2339,2459,2614,2724,2551,2307].includes(d.code))){if(d.start===undefined)continue; const line=f.getLineAndCharacterOfPosition(d.start).line+1; broken.push({path:f.fileName.slice(6),line,code:d.code,message:ts.flattenDiagnosticMessageText(d.messageText," "),token:f.text.slice(d.start,d.start+d.length),source:lines[line-1]?.trim()});} for(const d of diagnostics.filter(d=>[2307,2792,7016,2304,6305].includes(d.code))) gaps.push(f.fileName.slice(6)+': '+ts.flattenDiagnosticMessageText(d.messageText,' '));
  function visit(n){if(ts.isIdentifier(n)){const k=key(checker.getSymbolAtLocation(n));if(k)references.push({...loc(n),key:k,text:n.text});}if((ts.isFunctionDeclaration(n)||ts.isMethodDeclaration(n)||ts.isVariableDeclaration(n))&&n.name&&ts.isIdentifier(n.name)){const s=checker.getSymbolAtLocation(n.name), k=key(s); if(k)symbols.set(k,{...loc(n),symbol:n.name.text,text:n.getText(),type:checker.typeToString(checker.getTypeAtLocation(n.name),n,ts.TypeFormatFlags.NoTruncation)});}
+ if(ts.isPropertyAccessExpression(n)){
+  const member=n.name;
+  const expression=ts.isCallExpression(n.parent) && n.parent.expression===n ? n.parent : n;
+  const id=memberIdentity(expression,f);
+  const sym=checker.getSymbolAtLocation(member);
+  const declaration=sym?.valueDeclaration || sym?.declarations?.[0];
+  const diagnostic=missingMembers.get(member.getStart(f));
+  const entry={...loc(member), symbol:member.text};
+  if (diagnostic) {
+   entry.error={code:diagnostic.code,message:ts.flattenDiagnosticMessageText(diagnostic.messageText,' ')};
+  } else if (declaration && declaration.getSourceFile().fileName.startsWith(root+'/')) {
+   entry.declaration=loc(declaration);
+  }
+  members.set(id, members.has(id) ? null : entry);
+ }
  if(ts.isCallExpression(n)||ts.isNewExpression(n)){const target=ts.isPropertyAccessExpression(n.expression)?n.expression.name:n.expression;const s=checker.getSymbolAtLocation(target), k=key(s);if(k){const resolved=s.flags&ts.SymbolFlags.Alias?checker.getAliasedSymbol(s):s;const d=resolved.valueDeclaration||resolved.declarations[0];const signature=checker.getResolvedSignature(n);calls.push({...loc(n),key:k,text:n.getText(),symbol:resolved.getName(),declaration:loc(d),signature:signature?checker.signatureToString(signature):'',errors:attributed.get(n)||[]});}}
  ts.forEachChild(n,visit); } visit(f);
- } } return {symbols,references,errors:[...errors.values()],calls:[...new Map(calls.map(c=>[JSON.stringify(c),c])).values()],broken:[...new Map(broken.map(c=>[JSON.stringify(c),c])).values()],gaps};
+ } } return {members,symbols,references,errors:[...errors.values()],calls:[...new Map(calls.map(c=>[JSON.stringify(c),c])).values()],broken:[...new Map(broken.map(c=>[JSON.stringify(c),c])).values()],gaps};
 }
 function groupByKey(calls){const groups=new Map();for(const c of calls){if(!groups.has(c.key))groups.set(c.key,[]);groups.get(c.key).push(c);}return groups;}
 const a=index(input.base),b=index(input.head),changed=new Set(input.changed), findings=[],test_coverage=[],tests=new Set(),explained=new Set();
 const isTest=f=>!/(^|\/)(fixtures?|__fixtures__|mocks?|__mocks__|snapshots?|__snapshots__)(\/|$)/i.test(f)&&/(\.(test|spec)\.[cm]?tsx?$|(^|\/)(__tests__|tests?)\/)/i.test(f);
-for(const [key,current] of groupByKey(b.calls)){
- const old=a.calls.filter(c=>c.key===key);
+for(const [id, member] of b.members){
+ const prior=a.members.get(id);
+ if (!member?.error || !prior?.declaration) continue;
+ const {error,...site}=member;
+ findings.push({rule:'Removed symbol reference',confidence:'Evidence',...site,...error,
+  declaration:{...prior.declaration,revision:input.base_sha}});
+}
+const oldCalls=groupByKey(a.calls), newCalls=groupByKey(b.calls);
+for(const [key,current] of newCalls){
+ const old=oldCalls.get(key)||[];
  for(const c of current){if(!c.errors.length||!old.some(o=>o.path===c.path&&!o.errors.length&&(o.text===c.text||old.filter(x=>x.path===c.path).length===1&&current.filter(x=>x.path===c.path).length===1))||old.some(o=>o.path===c.path&&o.errors.length))continue;
  const before=a.symbols.get(key)?.type||old[0]?.signature, after=b.symbols.get(key)?.type||c.signature;
  c.errors.forEach(e=>explained.add([c.path,e.line,e.code].join(':')));
  findings.push({rule:'Call compatibility',confidence:'Evidence',path:c.path,line:c.line,revision:input.head_sha,symbol:c.symbol,...(before!==after?{before}:{}),after,call:c.text,message:c.errors[0].message,code:c.errors[0].code,declaration:c.declaration});}
 }
 for(const [key,s] of b.symbols){if(a.symbols.get(key)?.text===s.text||isTest(s.path))continue;
- const current=b.calls.filter(c=>c.key===key);
+ const current=newCalls.get(key)||[];
  const refs=[...new Map(current.filter(c=>isTest(c.path)).sort((x,y)=>Number(changed.has(y.path))-Number(changed.has(x.path))||x.path.localeCompare(y.path)||x.line-y.line).map(c=>[c.path,{path:c.path,line:c.line,changed:changed.has(c.path)}])).values()].slice(0,3);
  test_coverage.push({path:s.path,symbol:s.symbol,status:refs.length?'referenced':'no_reference',tests:refs});
  current.filter(c=>isTest(c.path)).forEach(c=>tests.add(c.path));
 }
 for(const [key,s] of a.symbols){if(b.symbols.has(key)||isTest(s.path))continue;
- const old=a.calls.filter(c=>c.key===key);
+ const old=oldCalls.get(key)||[];
  const candidates=[...b.symbols.entries()].filter(([k,t])=>!a.symbols.has(k)&&t.text.replace(t.symbol,'$NAME')===s.text.replace(s.symbol,'$NAME'));
  const rename=candidates.length===1?candidates[0][1].symbol:null;
  for(const c of a.references.filter(r=>r.key===key)){const lines=(input.base[c.path]||'').split(/\r?\n/); const source=lines[c.line-1]?.trim();
- for(const d of b.broken.filter(d=>d.path===c.path&&c.text===d.token&& (d.source===source || a.references.filter(r=>r.path===c.path&&r.text===c.text).every(r=>r.key===key))&&d.token&& !a.broken.some(o=>o.path===d.path&&o.token===d.token&&o.code===d.code))){findings.push({rule:'Removed symbol reference',confidence:'Evidence',path:d.path,line:d.line,revision:input.head_sha,symbol:s.symbol,message:d.message,code:d.code,declaration:{path:s.path,line:s.line,revision:input.base_sha},...(rename?{possible_replacement:rename}:{})});}}
+ for(const d of b.broken.filter(d=>d.code!==2339&&d.code!==2551&&d.path===c.path&&c.text===d.token&& (d.source===source || a.references.filter(r=>r.path===c.path&&r.text===c.text).every(r=>r.key===key))&&d.token&& !a.broken.some(o=>o.path===d.path&&o.token===d.token&&o.code===d.code))){findings.push({rule:'Removed symbol reference',confidence:'Evidence',path:d.path,line:d.line,revision:input.head_sha,symbol:s.symbol,message:d.message,code:d.code,declaration:{path:s.path,line:s.line,revision:input.base_sha},...(rename?{possible_replacement:rename}:{})});}}
  const refs=[...new Map(old.filter(c=>isTest(c.path)).sort((x,y)=>Number(changed.has(y.path))-Number(changed.has(x.path))).map(c=>[c.path,{path:c.path,line:c.line,changed:changed.has(c.path)}])).values()].slice(0,3);
  test_coverage.push({path:s.path,symbol:s.symbol,status:refs.length?'referenced':'no_reference',tests:refs,revision:input.base_sha});
  old.filter(c=>isTest(c.path)).forEach(c=>tests.add(c.path));

@@ -52,7 +52,11 @@ def analyze_core(repo,base,head):
             for name in names:
                 f=Path(directory)/name
                 rel=f.relative_to(root).as_posix()
-                if 'node_modules' not in rel.split('/') or f.is_symlink() or not (name.endswith(('.d.ts','.d.mts','.d.cts')) or name=='package.json'): continue
+                if 'node_modules' not in rel.split('/') or f.is_symlink() or not f.is_file():
+                    continue
+                config = name.startswith('tsconfig.') and name.endswith('.json')
+                if not (config or name == 'package.json' or name.endswith(('.d.ts', '.d.mts', '.d.cts'))):
+                    continue
                 size=f.stat().st_size
                 if size>MAX_FILE_BYTES:
                     gaps.append('Dependency declaration exceeds file limit: '+rel)
