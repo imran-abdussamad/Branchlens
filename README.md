@@ -8,6 +8,8 @@ Use a disposable GitHub-hosted Ubuntu runner. Vendor a reviewed BranchLens relea
 
 Open a pull request and inspect the BranchLens job summary and three-day JSON artifact. The workflow needs only read access to contents. It builds from trusted code and passes Git data into a network-disabled, disposable container on your runner. No hosted account is required. Findings are advisory. A failed job or incomplete analysis requires manual review.
 
+On public repositories the Action defaults to fetching SHA-512-pinned package archives from the public npm registry for supported npm and pnpm locks. Set `with: {dependencies: 'off'}` on the BranchLens step to skip those requests. Private, internal and unknown repository visibility skip them automatically. See [the coverage limits](CORE.md#action-dependency-coverage) and [the registry boundary](SECURITY.md#public-action-registry-access).
+
 Upgrading from an earlier template? Replace the installed workflow too. PR comments and follow-up tracking are disabled. The selected-tests template now only recommends tests in the report. Install just one template. Local CLI, MCP and GitLab integrations require a separate trusted environment.
 
 Hosted GitHub App reviews are optional and require a separate gVisor execution host. See [deployment and staging requirements](SECURITY.md) before enabling them.

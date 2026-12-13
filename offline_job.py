@@ -115,7 +115,24 @@ def hosted_review(repo, base, head, token, config):
     return report
 
 
-def container(data, image, *, action=False):
+def action_review(data, image, *, prepare=False):
+    if not prepare:
+        return json.loads(container(data, image, action=True))
+    bundle = b''
+    try:
+        plan = container(data, image, action=True, stage='plan')
+        if plan != b'[]':
+            client = Path(__file__).resolve().with_name('locked_types.py')
+            bundle = exchange([sys.executable, '-I', str(client)], plan, 120, 48_000_000)
+    except (OSError, ValueError, RuntimeError, subprocess.TimeoutExpired):
+        pass  # Offline review will record unavailable declarations.
+    framed = len(bundle).to_bytes(4, 'big') + bundle + data
+    return json.loads(container(framed, image, action=True, stage='prepared'))
+
+
+def container(data, image, *, action=False, stage='review'):
+    if stage != 'review' and (not action or stage not in ('plan', 'prepared')):
+        raise ValueError('Invalid review stage')
     if not re.fullmatch('sha256:[a-f0-9]{64}', image):
         raise ValueError('Expected immutable local image ID')
     name = 'branchlens-' + secrets.token_hex(16)
@@ -125,8 +142,10 @@ def container(data, image, *, action=False):
                '--user=1000:1000', '--memory=1536m', '--memory-swap=1536m',
                '--pids-limit=128', '--cpus=2', '--no-healthcheck', '--log-driver=none',
                '--tmpfs=/tmp:rw,noexec,nosuid,nodev,size=384m', '--entrypoint=/usr/bin/timeout',
-               image, '-s', 'KILL', '240', 'python', '-I', '/app/isolated_review.py']
+               image, '-s', 'KILL', '60' if stage == 'plan' else '240', 'python', '-I', '/app/isolated_review.py', stage]
     try:
+        if stage == 'plan':
+            return exchange(command, data, 75, 65536)
         return exchange(command, data, 255)
     finally:
         subprocess.run(['docker', 'rm', '-f', name], env=ENV, timeout=10,

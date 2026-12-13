@@ -12,7 +12,7 @@ MAX_TREE_ENTRIES = 100_000
 # npm lockfiles are never compiler input and are often larger than the file limit.
 LOCKFILES = ('package-lock.json', 'npm-shrinkwrap.json')
 
-def analyze_core(repo,base,head):
+def analyze_core(repo,base,head,*,revision_types=None):
     oversized=set()
     def snapshot(ref):
         result={}
@@ -74,7 +74,7 @@ def analyze_core(repo,base,head):
         return dependencies
 
     dependencies={}
-    revision_root=os.environ.get('BRANCHLENS_TYPES_BY_REVISION')
+    revision_root=revision_types or os.environ.get('BRANCHLENS_TYPES_BY_REVISION')
     shared_root=os.environ.get('BRANCHLENS_DEPENDENCY_ROOT')
     if revision_root and shared_root:
         raise ValueError('Choose either per-revision declarations or a shared root')
@@ -82,7 +82,8 @@ def analyze_core(repo,base,head):
     if revision_root:
         for ref,files in ((base,before),(head,after)):
             sha=git(repo,'rev-parse','--verify','--end-of-options',ref+'^{commit}').decode().strip()
-            files.update(declarations(Path(revision_root)/sha))
+            if revision_types is None or (Path(revision_root)/sha).exists():
+                files.update(declarations(Path(revision_root)/sha))
     elif shared_root:
         dependencies=declarations(Path(shared_root))
         gaps.append('Installed dependency declarations shared across revisions; dependency version changes are not verified')
