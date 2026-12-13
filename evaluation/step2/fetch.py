@@ -22,8 +22,8 @@ SOURCES = {
 }
 
 
-def main():
-    cases = json.loads(Path(__file__).with_name("manifest.json").read_text())
+def main(manifest=None):
+    cases = json.loads((manifest or Path(__file__).with_name("manifest.json")).read_text())
     for directory, slug in SOURCES.items():
         commits = sorted({case[key] for case in cases if case["repo"] == directory
                           for key in ("base", "head")})
