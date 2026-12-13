@@ -99,7 +99,8 @@ def plan(manifest, npm, pnpm, imported):
         canonical = url(pin)
         if not pnpm and (record.get('link') or record['resolved'] != canonical):
             raise ValueError('Unexpected npm source')
-        if refs.setdefault(name, ref if pnpm else version) != (ref if pnpm else version):
+        resolved = ref if pnpm else version
+        if refs.setdefault(name, resolved) != resolved:
             raise ValueError('Conflicting versions')
         pins[name] = pin
         if len(pins) > 80:
@@ -189,9 +190,10 @@ def declarations(data, pin):
             if not member.isfile():
                 continue
             parts = member.name.split('/')
-            if len(parts) < 2 or '\\' in member.name or any(p in ('', '.', '..', 'node_modules') for p in parts):
+            if (len(parts) < 2 or parts[0] == '.' or parts[-1] == '.' or
+                    '\\' in member.name or any(p in ('', '..', 'node_modules') for p in parts)):
                 raise ValueError('Invalid package path')
-            path = '/'.join(parts[1:])
+            path = '/'.join(p for p in parts[1:] if p != '.')
             name = parts[-1]
             if not (name.endswith(('.d.ts', '.d.mts', '.d.cts')) or name == 'package.json'
                     or name.startswith('tsconfig.') and name.endswith('.json')):

@@ -2,6 +2,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 import json
+import os
 from pathlib import Path
 import tempfile
 
@@ -37,6 +38,8 @@ def run(pair):
 
 
 if __name__ == '__main__':
+    for key in ('BRANCHLENS_TYPES_BY_REVISION', 'BRANCHLENS_DEPENDENCY_ROOT'):
+        os.environ.pop(key, None)
     labels = json.loads((HERE/'labels.json').read_text())
     with ThreadPoolExecutor(3) as pool:
         print(json.dumps(summarize(list(pool.map(run, zip(SAMPLE, labels, strict=True)))), indent=2))

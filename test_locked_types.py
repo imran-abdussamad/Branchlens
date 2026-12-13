@@ -82,6 +82,8 @@ class LockedTests(unittest.TestCase):
         with patch.object(types, 'download') as download, self.assertRaises(ValueError):
             types.fetch_bundle([pin, ('../lib', *pin[1:])])
         download.assert_not_called()
+        dotted, data = archive('1.0.0', './dist/index.d.ts')
+        self.assertIn('dist/index.d.ts', types.declarations(data, dotted))
         bad, data = archive('1.0.0', '../escape.d.ts')
         with self.assertRaises(ValueError):
             types.declarations(data, bad)
