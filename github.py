@@ -1,3 +1,9 @@
+from collections import OrderedDict
+import hashlib
+import math
+import random
+import threading
+from urllib.error import HTTPError
 import base64
 import json
 import os
@@ -10,11 +16,78 @@ from analysis_process import analysis_environment
 API = 'https://api.github.com'
 
 
+class RateLimited(Exception):
+    def __init__(self, seconds):
+        self.retry_after = max(1, math.ceil(seconds))
+
+
+_cooldowns = OrderedDict()
+_access = OrderedDict()
+_lock = threading.Lock()
+_stripes = [threading.Lock() for _ in range(32)]
+
+
 def api(path, token, data=None, method=None):
     body = json.dumps(data).encode() if data is not None else None
     req = urllib.request.Request(API+path,body,{'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json','Content-Type':'application/json','User-Agent':'PR-Impact'},method=method)
-    with urllib.request.urlopen(req,timeout=25) as response:
-        return json.load(response)
+    key = hashlib.sha256(token.encode()).digest()
+    for attempt in range(3):
+        with _lock:
+            remaining = _cooldowns.get(key, 0)-time.monotonic()
+        if remaining > 0:
+            raise RateLimited(remaining)
+        try:
+            with urllib.request.urlopen(req,timeout=15) as response:
+                return json.load(response)
+        except HTTPError as exc:
+            headers = exc.headers or {}
+            retry = headers.get('Retry-After','')
+            reset = headers.get('X-RateLimit-Reset','')
+            primary = headers.get('X-RateLimit-Remaining')=='0'
+            limited = exc.code == 429 or (exc.code==403 and
+                      (primary or retry or b'secondary rate limit' in exc.read(8192).lower()))
+            exc.close()
+            if limited:
+                delay = int(retry) if retry.isdecimal() else 60
+                if primary and reset.isdecimal():
+                    delay = max(delay, int(reset)-time.time())
+                delay = max(1,delay)
+                if delay<=2 and attempt<2 and req.get_method()=='GET':
+                    time.sleep(delay)
+                    continue
+                with _lock:
+                    _cooldowns[key] = time.monotonic()+delay
+                    if len(_cooldowns)>1024:
+                        _cooldowns.popitem(last=False)
+                raise RateLimited(delay) from None
+            if not 500 <= exc.code < 600 or attempt==2 or req.get_method()!='GET':
+                raise
+            time.sleep(.25 * 2**attempt + random.random()*.1)
+
+
+def visible_repositories(session_key, token):
+    """Cache only the dashboard list. Never use cached access to authorize mutations."""
+    with _stripes[hash(session_key)%len(_stripes)]:
+        with _lock:
+            cached = _access.get(session_key)
+            if cached and cached[0] > time.monotonic():
+                return cached[1]
+        names = set()
+        for page in range(1,101):
+            rows = api(f'/user/repos?per_page=100&sort=full_name&direction=asc&page={page}',token)
+            names.update(row['full_name'].casefold() for row in rows
+                         if row.get('permissions',{}).get('pull') is True)
+            if len(rows)<100:
+                break
+        else:
+            raise RuntimeError('Repository pagination limit reached')
+        result = frozenset(names)
+        with _lock:
+            _access[session_key] = (time.monotonic()+30, result)
+            _access.move_to_end(session_key)
+            if len(_access)>128:
+                _access.popitem(last=False)
+        return result
 
 
 def installation_token(installation, repo, *, transfer=False):

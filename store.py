@@ -37,6 +37,9 @@ def init(root):
     with transaction(root) as db:
         db.executescript("""
         pragma journal_mode=WAL;
+        create table if not exists maintenance(name text primary key,at real not null);
+        create table if not exists graph_cache_v5(key text primary key,data text);
+
         create table if not exists cache(key text primary key,data text);
         create table if not exists repos(name text primary key,installation integer,config text);
         create table if not exists jobs(id integer primary key,delivery text unique,repo text,num integer,state text,attempts integer default 0,available real default 0,error text);
@@ -46,8 +49,21 @@ def init(root):
         create index if not exists jobs_ready on jobs(state,available,id);
         create index if not exists reports_repo_created on reports(repo,created);
         create table if not exists sessions(key text primary key,token text,actor text,expires real);
+        create index if not exists deliveries_age on deliveries(received);
+        create index if not exists events_age on events(at);
+        create index if not exists jobs_pr on jobs(repo,num,id);
         create index if not exists sessions_expires on sessions(expires);
         """)
+
+        db.execute('begin immediate')
+        columns = {row['name'] for row in db.execute('pragma table_info(jobs)')}
+        for name, kind in dict(head='text', queued_at='real', finished='real', outcome='text',
+                               alerted='integer default 0', alert_after='real default 0').items():
+            if name not in columns:
+                db.execute(f'alter table jobs add column {name} {kind}')
+        db.execute('create index if not exists jobs_finished on jobs(finished)')
+        db.execute("update jobs set queued_at=? where queued_at is null", (time.time(),))
+        db.execute("update jobs set finished=? where finished is null and state in ('done','failed')", (time.time(),))
 
 
 def event(db,repo,report,actor,kind,target=''):
@@ -74,4 +90,17 @@ def receive(db, delivery, kind, payload):
     for item in added:
         db.execute('insert into repos values(?,?,?) on conflict(name) do update set installation=excluded.installation',(item['full_name'],install,json.dumps(DEFAULT)))
     if kind=='pull_request' and added:
-        db.execute("insert or ignore into jobs(delivery,repo,num,state) values(?,?,?,'queued')",(delivery,payload['repository']['full_name'],int(payload['number'])))
+        repo, num = payload['repository']['full_name'], int(payload['number'])
+        head = payload.get('pull_request', {}).get('head', {}).get('sha')
+        now = time.time()
+        if head:
+            # The delivery insert already holds the SQLite write lock.
+            latest = db.execute("select head,state from jobs where repo=? and num=? order by id desc limit 1",
+                                (repo,num)).fetchone()
+            if latest and latest['head'] == head and (latest['state'] in ('queued','running') or
+                                                     (action=='synchronize' and latest['state']=='done')):
+                return
+            db.execute("""update jobs set state='superseded',finished=?
+                          where repo=? and num=? and state='queued'""", (now,repo,num))
+        db.execute("insert or ignore into jobs(delivery,repo,num,state,head,queued_at) values(?,?,?,'queued',?,?)",
+                   (delivery,repo,num,head,now))
