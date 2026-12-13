@@ -22,6 +22,8 @@ def main():
         print('## BranchLens', report['decision'], file=summary)
         print(f"{len(report['findings'])} findings · {len(report['analysis_gaps'])} gaps · "
               f"{len(report['tests'])} candidate tests", file=summary)
+        if report.get('resolution_fallbacks'):
+            print('Some imports used fallback resolution. See resolution_fallbacks in the artifact.', file=summary)
         print('See the report artifact for locations and suggested tests.', file=summary)
 
 

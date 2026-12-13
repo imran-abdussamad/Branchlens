@@ -10,7 +10,7 @@ BranchLens statically inspects repository content. Treat every repository, Git o
 - Owner-only database file permissions on POSIX; newly created data directories use mode 0700.
 - Bounded API request bodies, socket inactivity timeouts and explicit HTTP framing validation.
 - On POSIX, the shared Git inspection helper enforces a 32 MB stdout limit while reading and a 60-second deadline per invocation. Network fetch and aggregate job storage are separate limits.
-- Compiler snapshots bounded to 2,000,000 bytes per file, 32,000,000 bytes and 10,000 files per revision.
+- Project files and JSON are limited to 2,000,000 bytes each. Trusted external declarations have a separate 3,000,000-byte file limit. Project and dependency snapshots each allow 32,000,000 bytes and 10,000 files per revision.
 - Node adapters run with an allowlisted environment, restricted filesystem permissions, a V8 old-generation heap limit and wall-clock timeout.
 
 The primary Action uses the default branch for trusted tooling. It never checks out the PR working tree. Protect that branch, the workflow and the vendored action. Use ephemeral GitHub-hosted runners only. Restrict artifact access as for the source repository. The local CLI, MCP, GitLab template, evaluation scripts and direct adapter invocations do not provide full-job isolation.

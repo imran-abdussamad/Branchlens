@@ -59,6 +59,7 @@ def run(args):
             return dict(record, scored=False, incomplete=True, failure=type(exc).__name__)
     record.update(incomplete=row['incomplete'], gaps=len(row['gaps']),
                   first_gap=row['gaps'][0].replace(str(ROOT), '.')[:300] if row['gaps'] else None,
+                  gap_details=[g.replace(str(ROOT), '.')[:500] for g in row['gaps']],
                   predictions=row['tp']+row['fp'])
     if eligible:
         record.update({k: row[k] for k in ('tp','fp','fn')})

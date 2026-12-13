@@ -1,5 +1,20 @@
 # Prospective compiler comparison
 
+## Import resolution replay
+
+The [new replay](import-replay.json) uses the same 23 PRs, 35 snapshots and 14 scoreable labels. All ten regenerated dependency lock hashes and all on-disk TypeScript diagnostics matched the frozen records. This is a regression comparison on known cases. It supplies no new independent evidence of precision.
+
+| Dependency inputs | Original incomplete | Replay incomplete | Replay abstention rate |
+| --- | ---: | ---: | ---: |
+| No installed declarations | 23 | 22 | 95.65% |
+| Separate declarations per revision | 14 | 9 | 39.13% |
+
+With per-revision declarations, unresolved imports fell from 11 PRs to four. The four defu reviews now resolve installed packages and directory imports. The three mitt reviews use the declared source entry where generated types are absent. Two mitt cases still abstain due to JavaScript changes or new diagnostics. The other incomplete cases are two ky reviews, one p-queue review and four consola reviews. Predictions stayed identical in both modes. The precision gate still fails.
+
+The four consola PRs import `printj` without listing it in package.json or the lockfile. The [separate experiment](supplement-results.json) supplies the published declarations for `printj@1.3.1` to private copies of the declaration trees. All four imports resolve. Three reviews complete and #434 still has a test diagnostic. This version is hypothetical and does not count toward either row. To reproduce after the standard replay run `python evaluation/tsc/supplement.py`. It uses the same install sandbox with lifecycle scripts disabled and a pinned integrity hash. The scanner never fetches unknown imports.
+
+## Original baseline
+
 **Precision gate failed.** BranchLens identified the only confirmed broken caller in both runs. The two runs cover the same PRs. They supply one distinct labelled prediction. Its 95% Wilson interval is 20.65% to 100%. There is insufficient evidence for the precision claim.
 
 | Mode | Complete | Incomplete | Abstention rate | Scored PRs | TP / FP / FN |
