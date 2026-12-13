@@ -136,11 +136,12 @@ def plan(manifest, npm, pnpm, imported):
     return sorted(pins.values())
 
 
-def revision(repo, sha):
+def root_files(repo, sha):
     from review import git
+    from trusted_snapshot import LOCKS
     names = ('package.json', 'package-lock.json', 'pnpm-lock.yaml')
     files = {}
-    for entry in git(repo, 'ls-tree', '-lz', sha, '--', *names, 'yarn.lock', 'npm-shrinkwrap.json').split(b'\0'):
+    for entry in git(repo, 'ls-tree', '-lz', sha, '--', 'package.json', *LOCKS).split(b'\0'):
         if not entry:
             continue
         meta, path = entry.split(b'\t')
@@ -148,6 +149,12 @@ def revision(repo, sha):
         if path.decode() not in names or mode not in (b'100644', b'100755') or int(size) > 2_000_000:
             raise ValueError('Unsupported lock or manifest')
         files[path.decode()] = git(repo, 'cat-file', 'blob', oid.decode())
+    return files
+
+
+def revision(repo, sha):
+    from review import git
+    files = root_files(repo, sha)
     pattern = r"""(from[[:space:]]+|import[[:space:]]*[(]?|require[(])['"](@[a-z0-9._-]+/)?[a-z0-9._-]+"""
     try:
         matches = git(repo, 'grep', '-IhoE', pattern, sha, '--', '*.ts', '*.tsx', '*.mts', '*.cts')
@@ -156,7 +163,8 @@ def revision(repo, sha):
             raise
         matches = b''
     imported = {re.split(r"""['"]""", line)[-1] for line in matches.decode().splitlines()}
-    return plan(json.loads(files.get(names[0], '{}')), files.get(names[1]), files.get(names[2]), imported)
+    return plan(json.loads(files.get('package.json', '{}')), files.get('package-lock.json'),
+                files.get('pnpm-lock.yaml'), imported)
 
 
 def plans(repo, base, head):
@@ -236,9 +244,22 @@ def materialize(revisions, bundle, root):
         raise ValueError('Extra package bytes')
 
 
-def analyze_locked(repo, base, head, bundle, root):
+def approved_pair(repo, base, head, directory):
+    from trusted_snapshot import read
+    files, keys = {}, {}
+    for sha in {base, head}:
+        inputs = root_files(repo, sha)
+        if set(inputs) != {'package.json'}:
+            raise ValueError('Only root manifests without locks can use snapshots')
+        keys[sha], files[sha] = read(directory, inputs['package.json'])
+    return files, dict(base_manifest=keys[base], head_manifest=keys[head])
+
+
+def analyze_locked(repo, base, head, bundle, root, *, snapshots=None, offline=False):
+    from trusted_snapshot import DIRECTORY
     from symbol_core import analyze_core
-    revisions = plans(repo, base, head)
+    revisions = dict.fromkeys((base, head)) if offline else plans(repo, base, head)
+    approved, provenance = None, {}
     status = 'unavailable'
     if None not in revisions.values():
         try:
@@ -246,11 +267,18 @@ def analyze_locked(repo, base, head, bundle, root):
             status = 'direct' if any(revisions.values()) else 'no-dependencies'
         except Exception:
             pass  # Discard the entire partial snapshot.
-    report = analyze_core(repo, base, head, revision_types=root if status == 'direct' else None)
+    elif not bundle:
+        try:
+            approved, provenance = approved_pair(repo, base, head, snapshots or DIRECTORY)
+            status = 'snapshot'
+        except Exception:
+            pass  # Missing, stale or malformed snapshots cannot clear a gap.
+    report = analyze_core(repo, base, head, revision_types=root if status == 'direct' else None,
+                          approved=approved)
     report['dependency_preparation'] = dict(status=status, base=len(revisions[base] or []),
-                                            head=len(revisions[head] or []))
+                                            head=len(revisions[head] or []), **provenance)
     if status == 'unavailable':
-        report['analysis_gaps'].append('Could not verify locked dependency declarations for both revisions')
+        report['analysis_gaps'].append('Could not verify dependency declarations for both revisions')
         report['incomplete'] = True
         if not report['findings']:
             report['decision'] = 'incomplete'

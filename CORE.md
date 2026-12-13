@@ -55,3 +55,25 @@ Inspect `resolution_fallbacks` in the report for the first 100 fallback bindings
 For public GitHub Actions, the planner reads the merge base and PR head independently. It supports a single root package with npm lock v2/v3 or pnpm lock v9. It checks the root specifiers and takes exact versions from the lock. It selects direct dependencies including dev and optional dependencies, one dependency level below statically detected imports, and further explicit @types dependencies along those paths. The import scan is heuristic. The flat snapshot does not reproduce a full package manager installation, build outputs, peer selection or arbitrary nested graphs.
 
 The artifact records dependency_preparation with the selected counts and status. A direct result indicates verified package inputs. Check analysis_gaps separately for unresolved imports. An unavailable result keeps findings and forces incomplete coverage, including for missing locks with declared dependencies, unsupported layouts, failed downloads or invalid archives. A root with no declared dependencies needs no downloads. Disabled mode uses the original offline review.
+
+## Trusted declarations for lockless projects
+
+Use an approved dependency tree from a trusted build. For each supported root package.json, run this in the trusted vendored action directory with Python 3.12.
+
+```sh
+python trusted_snapshot.py /approved/project/package.json /approved/project
+```
+
+The second argument is a directory containing node_modules. Use a clean staging directory containing the dependency tree only if the project also contains nested installations. The exporter includes declaration files, package metadata and TypeScript configs. It skips symlinks. It never installs or runs packages. Review the generated trusted-snapshots/<sha256>.json.gz file before committing it with the vendored Action on the protected default branch. Protect these files like the workflow. The exporter refuses to overwrite existing approvals.
+
+The public Action's auto mode tries approved snapshots when it cannot plan a lock-based review. To use approved snapshots without contacting npm, set the following input on the Action step, including for private repositories.
+
+```yaml
+- uses: ./.branchlens
+  with:
+    dependencies: snapshots
+```
+
+Both revisions must have a single root package.json and no recognized root lockfile. Each snapshot is selected by the SHA-256 of the exact manifest bytes. Even formatting changes require a matching approval. A matching manifest identifies the approved tree, but cannot prove that a future unlocked install will select the same versions. Regenerate and review approvals when the chosen dependencies change. For projects that commit locks, use auto on public repositories. Use off to skip both mechanisms.
+
+Reports with status snapshot include base_manifest and head_manifest. The base and head package download counts are zero in this mode. Missing inputs, mismatched manifest hashes or malformed snapshots leave coverage incomplete. Existing findings remain visible.

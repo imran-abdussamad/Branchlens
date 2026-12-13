@@ -2,7 +2,7 @@ name: BranchLens offline PR review
 description: Analyze Git objects in a disposable offline container
 inputs:
   dependencies:
-    description: 'Use auto for pinned public npm declarations on public repos or off to skip'
+    description: 'auto for public repositories, snapshots for offline trusted declarations, off to skip'
     required: false
     default: auto
 runs:

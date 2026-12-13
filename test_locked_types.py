@@ -32,7 +32,7 @@ def archive(version, extra='index.d.ts'):
     return ('lib', version, 'sha512-'+base64.b64encode(hashlib.sha512(raw).digest()).decode()), raw
 
 
-def fixture(pins, code):
+def fixture(pins, code, *, locked=True):
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
 
@@ -49,7 +49,8 @@ def fixture(pins, code):
             (root/'package.json').write_text(json.dumps(manifest))
             record = dict(version=version, integrity=integrity, resolved=types.url(pin))
             lock = dict(lockfileVersion=3, packages={'': manifest, 'node_modules/'+name: record})
-            (root/'package-lock.json').write_text(json.dumps(lock))
+            if locked:
+                (root/'package-lock.json').write_text(json.dumps(lock))
             git('add', '.')
             git('-c', 'user.name=test', '-c', 'user.email=test@example.org', 'commit', '-qm', 'test')
             commits.append(git('rev-parse', 'HEAD').decode().strip())

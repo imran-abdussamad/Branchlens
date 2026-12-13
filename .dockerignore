@@ -8,3 +8,8 @@
 !vendor/**
 vendor/node_modules/
 test_*.py
+
+!trusted-snapshots/
+trusted-snapshots/*
+!trusted-snapshots/README.md
+!trusted-snapshots/*.json.gz

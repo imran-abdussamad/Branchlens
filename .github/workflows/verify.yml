@@ -83,9 +83,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Provision synthetic offline declarations
+        run: python -c "from test_trusted_snapshot import provision, trusted; provision(trusted.DIRECTORY, '1.0.0', 'number')"
       - run: docker build -t branchlens:ci .
       - name: Verify offline Git, Python and TypeScript review
-        run: JOB_IMAGE="$(docker image inspect --format={{.Id}} branchlens:ci)" python -m unittest -v test_offline_job.OfflineTests.test_disposable_image test_locked_types.LockedTests.test_container
+        run: JOB_IMAGE="$(docker image inspect --format={{.Id}} branchlens:ci)" python -m unittest -v test_offline_job.OfflineTests.test_disposable_image test_locked_types.LockedTests.test_container test_trusted_snapshot.SnapshotTests.test_offline_container
       - name: Exercise GitHub transfer and offline Action on this PR
         if: github.event_name == 'pull_request'
         env:
