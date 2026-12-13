@@ -17,6 +17,8 @@ The primary Action uses the default branch for trusted tooling. It never checks 
 
 ## Deployment requirements
 
+See [Hosted operations](OPERATIONS.md) for metrics, alerts, rate limits, scheduled backups, retention and migration thresholds.
+
 Use Python 3.12, Node.js 22.13 or newer, Git and OpenSSL. Install requirements.txt. Live mode requires the existing GitHub App settings, an HTTPS PUBLIC_URL, and BRANCHLENS_SESSION_KEY. Generate the latter in a trusted terminal:
 
     python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"

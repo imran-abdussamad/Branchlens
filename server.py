@@ -1,5 +1,8 @@
 """Single-instance GitHub review service."""
 import argparse
+import ipaddress
+from collections import OrderedDict
+from operations import log, scrape
 import hashlib
 import hmac
 from http import HTTPStatus
@@ -33,13 +36,70 @@ def cookie(name,value,ttl):
     return f'{name}={value}; Path=/; HttpOnly; SameSite=Lax; Max-Age={ttl}'+secure
 
 
+class Limiter:
+    def __init__(self):
+        self.buckets = OrderedDict()
+        self.lock = threading.Lock()
+
+    def allow(self, key, limit):
+        with self.lock:
+            now = time.monotonic()
+            start, count = self.buckets.get(key, (now,0))
+            if now-start >= 60:
+                start,count = now,0
+            self.buckets[key] = start, count+1
+            self.buckets.move_to_end(key)
+            if len(self.buckets)>8192:
+                self.buckets.popitem(last=False)
+            return count < limit
+
+
+limits = Limiter()
+ROUTES = {'/','/login','/callback','/overview','/api/home','/api/config',
+          '/healthz','/readyz','/metrics','/webhook'}
+
+
+def route_label(path):
+    # Only fixed route names are safe to log, even on malformed requests.
+    path = path.partition('?')[0]
+    for prefix in ('/report/', '/api/report/'):
+        if path.startswith(prefix):
+            return prefix+':id'
+    return path if path in ROUTES else 'unknown'
+
+
 class Handler(BaseHTTPRequestHandler):
     timeout = 15
     server_version = 'BranchLens'
     sys_version = ''
 
+    def handle_one_request(self):
+        self.started = time.monotonic()
+        self.nonce = secrets.token_urlsafe(24)
+        self.status = None
+        try:
+            super().handle_one_request()
+        finally:
+            if self.status is not None:
+                method = self.command if self.command in ('GET','POST','HEAD') else 'other'
+                log('access', route=route_label(getattr(self,'path','')), method=method,
+                    status=self.status, duration_ms=round((time.monotonic()-self.started)*1000,2))
+
+    def log_request(self, code='-', size='-'):
+        self.status = int(code)
+
     def log_message(self,*args):
-        pass  # OAuth callback URLs contain short-lived codes.
+        # BaseHTTPRequestHandler formats raw request lines, including OAuth codes.
+        log('http_protocol_error', logging.WARNING)
+
+    def end_headers(self):
+        nonce = self.nonce
+        self.send_header('Content-Security-Policy',
+            f"default-src 'none'; script-src 'nonce-{nonce}'; style-src 'nonce-{nonce}'; "
+            "connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
+        if not DEMO or os.getenv('RENDER_EXTERNAL_URL','').startswith('https://'):
+            self.send_header('Strict-Transport-Security','max-age=31536000')
+        super().end_headers()
 
     def reply(self,status,body=b'',mime='text/plain',headers=()):
         self.send_response(status)
@@ -66,10 +126,12 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(403,b'Access denied. Sign in again if your session expired.')
         except (ValueError,KeyError,TypeError,CookieError):
             self.reply(400,b'Invalid request')
+        except github.RateLimited as exc:
+            self.reply(503,b'GitHub requested backoff',headers=[('Retry-After',str(exc.retry_after))])
         except HTTPError as exc:
             self.reply(403 if exc.code in (401,403,404) else 502,b'GitHub request unsuccessful')
-        except Exception:
-            logging.exception('Request failed')
+        except Exception as exc:
+            log('request_failed', logging.ERROR, error=type(exc).__name__)
             self.reply(500,b'Request failed')
 
     def health(self,path):
@@ -86,9 +148,39 @@ class Handler(BaseHTTPRequestHandler):
 
     do_GET=do_POST=handle_one
 
+    def client_key(self):
+        peer = self.client_address[0]
+        # Forwarding headers are untrusted unless the operator pins the proxy network.
+        proxies = os.getenv('BRANCHLENS_TRUSTED_PROXIES','')
+        if not proxies:
+            return peer
+        networks = [ipaddress.ip_network(c.strip()) for c in proxies.split(',')]
+        try:
+            candidate = ipaddress.ip_address(peer)
+            chain = ','.join(self.headers.get_all('X-Forwarded-For',[]))
+            for hop in reversed(chain.split(',')):
+                if not any(candidate in network for network in networks):
+                    break
+                candidate = ipaddress.ip_address(hop.strip())
+            return str(candidate)
+        except ValueError:
+            return peer
+
     def route(self,db):
         url=urlparse(self.path)
         path=url.path
+        if path=='/metrics' and self.command=='GET':
+            token = os.getenv('BRANCHLENS_METRICS_TOKEN','')
+            if not token or not hmac.compare_digest(self.headers.get('Authorization','').encode(),
+                                                     ('Bearer '+token).encode()):
+                return self.reply(403)
+            return self.reply(200,scrape(db),'text/plain; version=0.0.4; charset=utf-8')
+        auth = path in ('/login','/callback')
+        if auth or path.startswith('/api/'):
+            key = (self.client_key(), 'login' if auth else 'api')
+            if not limits.allow(key, 20 if auth else 180):
+                self.close_connection=True
+                return self.reply(429,b'Too many requests',headers=[('Retry-After','60')])
         cookies=SimpleCookie()
         cookies.load(self.headers.get('Cookie',''))
         def value(name):
@@ -143,7 +235,10 @@ class Handler(BaseHTTPRequestHandler):
         if path=='/' and 'demo' in parse_qs(url.query, keep_blank_values=True):
             return redirect('/overview')
         if path in ('/', '/overview') or path.startswith('/report/'):
-            return self.reply(200,Path(__file__).with_name('index.html').read_bytes(),'text/html; charset=utf-8')
+            page = Path(__file__).with_name('index.html').read_text()
+            for tag in ('script','style'):
+                page = page.replace(f'<{tag}>',f'<{tag} nonce="{self.nonce}">')
+            return self.reply(200,page.encode(),'text/html; charset=utf-8')
         if not path.startswith('/api/'):
             return self.reply(404)
         if self.command=='POST' and self.headers.get('X-Impact-Request')!='review':
@@ -168,9 +263,11 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(405,headers=[('Allow','POST')])
         if path=='/api/home':
             repos=[]
+            visible = None if DEMO else github.visible_repositories(
+                session['key'],session_cipher().decrypt(session['token'].encode()).decode())
             for row in db.execute('select * from repos order by name'):
                 repo=row['name']
-                if allowed(repo):
+                if DEMO or repo.casefold() in visible:
                     reports=[dict(r) for r in db.execute('select id,num,title,created,head from reports where repo=? order by created desc limit 50',(repo,))]
                     actions=[dict(r) for r in db.execute('select kind,count(*) as count from events where repo=? group by kind',(repo,))]
                     audit=[dict(r) for r in db.execute('select actor,kind,target,at from events where repo=? order by id desc limit 20',(repo,))]
