@@ -1,0 +1,24 @@
+[
+  {
+    "pr": "https://github.com/unjs/consola/pull/437",
+    "gaps": [],
+    "findings": []
+  },
+  {
+    "pr": "https://github.com/unjs/consola/pull/435",
+    "gaps": [],
+    "findings": []
+  },
+  {
+    "pr": "https://github.com/unjs/consola/pull/434",
+    "gaps": [
+      "New compiler error without a call finding: test/consola.test.ts:73 Argument of type '{ type: \"log\"; level: number; date: Date; args: string[]; }' is not assignable to parameter of type 'LogObject'.   Property 'tag' is missing in type '{ type: \"log\"; level: number; date: Date; args: string[]; }' but required in type 'LogObject'."
+    ],
+    "findings": []
+  },
+  {
+    "pr": "https://github.com/unjs/consola/pull/433",
+    "gaps": [],
+    "findings": []
+  }
+]

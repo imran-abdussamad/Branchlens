@@ -44,3 +44,20 @@ class ProspectiveSample(unittest.TestCase):
                         self.assertAlmostEqual(x, y)
                 else:
                     self.assertEqual(result[key], value)
+
+    def test_import_replay_preserves_denominators_and_original_predictions(self):
+        before = json.loads((BASE/'results.json').read_text())
+        after = json.loads((BASE/'import-replay.json').read_text())
+        for mode in before:
+            old, new = before[mode], after[mode]
+            for key in ('cases','scored','tp','fp','fn','precision_gate_passed'):
+                self.assertEqual(old[key],new[key])
+            self.assertEqual(new['abstentions'],sum(row['incomplete'] for row in new['results']))
+            for a,b in zip(old['results'],new['results'],strict=True):
+                for key in ('pr','predictions','scored'):
+                    self.assertEqual(a[key],b[key])
+                self.assertEqual(b['gaps'],len(b['gap_details']))
+                self.assertNotIn('failure',b)
+        supplemental = json.loads((BASE/'supplement-results.json').read_text())
+        self.assertEqual([r['pr'] for r in supplemental],
+                         [r['pr'] for r in after['installed_types']['results'] if 'consola/' in r['pr']])

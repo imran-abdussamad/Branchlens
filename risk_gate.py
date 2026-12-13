@@ -32,6 +32,8 @@ def describe(core):
     if core is None:
         return 'No TypeScript sources or project configurations changed. Other languages are outside this check.'
     lines = [f"{len(core['findings'])} compiler findings. {len(core['analysis_gaps'])} analysis gaps."]
+    if core.get('resolution_fallbacks'):
+        lines.append('Some imports used fallback resolution. Check the report before relying on build compatibility.')
     for item in core['findings'][:12]:
         lines.append(f"{item['rule']} at {item['path']}:{item['line']} — {item['message']}")
     for gap in core['analysis_gaps'][:10]:

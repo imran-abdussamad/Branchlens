@@ -79,3 +79,15 @@ class RevisionDeclarations(unittest.TestCase):
         os.environ['BRANCHLENS_DEPENDENCY_ROOT'] = str(self.root)
         with self.assertRaises(ValueError):
             analyze_core(self.f.repo, self.base, self.head)
+
+    def test_generated_declaration_has_separate_bounded_budget(self):
+        declaration = self.root / self.head / 'node_modules/pkg/index.d.ts'
+        content = declaration.read_text()
+        declaration.write_text(content.ljust(2_350_000))
+        report = analyze_core(self.f.repo,self.base,self.head)
+        self.assertFalse(report['incomplete'],report)
+        self.assertEqual([f['line'] for f in report['findings']], [2])
+        declaration.write_text(content.ljust(3_000_001))
+        report = analyze_core(self.f.repo,self.base,self.head)
+        self.assertTrue(report['incomplete'])
+        self.assertTrue(any('exceeds file limit' in g for g in report['analysis_gaps']))

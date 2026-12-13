@@ -27,11 +27,62 @@ function memberIdentity(n, file) {
 }
 
 const isTest=f=>!/(^|\/)(fixtures?|__fixtures__|mocks?|__mocks__|snapshots?|__snapshots__)(\/|$)/i.test(f)&&/(\.(test|spec)\.[cm]?tsx?$|(^|\/)(__tests__|tests?)\/)/i.test(f);
-function index(files){
+// Keep normal TypeScript resolution first. Only the virtual snapshot can supply
+// a fallback. Never read a package's executable entry point or run a build.
+function addResolutionFallbacks(host,options,map,root,revision,trace){
+ const kind=ts.getEmitModuleResolutionKind(options);
+ const implicit=options.moduleResolution===undefined && kind===ts.ModuleResolutionKind.Classic;
+ if(!implicit && kind!==ts.ModuleResolutionKind.Node10)return;
+ const cache=ts.createModuleResolutionCache(root,x=>x,options);
+ const nodeOptions={...options,moduleResolution:ts.ModuleResolutionKind.Node10};
+ const nodeCache=ts.createModuleResolutionCache(root,x=>x,nodeOptions);
+ function localSource(name,file){
+  if(!/^(?:\.{1,2}\/)*\.{1,2}\/?$/.test(name))return;
+  const folder=p.resolve(p.dirname(file),name);
+  if(folder!==root && !folder.startsWith(root+'/'))return;
+  const manifest=map.get(folder+'/package.json');
+  if(!manifest)return;
+  let pkg;
+  try{pkg=JSON.parse(manifest);}catch{return;}
+  if(!pkg || 'object'!==typeof pkg || 'exports' in pkg || 'typesVersions' in pkg)return;
+  const types=pkg.types??pkg.typings, source=pkg.source;
+  if(typeof types!=='string'||!types||typeof source!=='string'||p.isAbsolute(source))return;
+  const target=p.resolve(folder,source);
+  if(!target.startsWith(folder+'/')||target.includes('/node_modules/')||
+     !/\.[cm]?tsx?$/.test(target)||!map.has(target))return;
+  return {resolvedFileName:target,extension:ts.extensionFromPath(target),isExternalLibraryImport:false};
+ }
+ host.resolveModuleNameLiterals=(literals,file,redirect,opts,sourceFile)=>literals.map(literal=>{
+  const name=literal.text;
+  const mode=sourceFile && ts.getModeForUsageLocation(sourceFile,literal,opts);
+  const original=ts.resolveModuleName(name,file,opts,host,cache,redirect,mode);
+  if(original.resolvedModule || file.includes('/node_modules/') || redirect)return original;
+  let resolved,reason;
+  if(implicit){
+   const candidate=ts.resolveModuleName(name,file,nodeOptions,host,nodeCache,undefined,mode).resolvedModule;
+   if(candidate && map.has(candidate.resolvedFileName)){
+    resolved=candidate;
+    reason='implicit-classic-to-node';
+   }
+  }
+  if(!resolved){
+   resolved=localSource(name,file);
+   reason='package-source';
+  }
+  if(!resolved)return original;
+  if(trace.length<100)trace.push({revision,from:file.slice(root.length+1),specifier:name,
+    target:resolved.resolvedFileName.slice(root.length+1),reason});
+  return {...original,resolvedModule:resolved};
+ });
+}
+const resolutionFallbacks=[];
+function index(files,revision){
  files={...(input.dependencies||{}),...files};
  const root='/repo', map=new Map(Object.entries(files).map(([k,v])=>[root+'/'+k,v]));
  const dirs=new Set(['/repo']); for(const f of map.keys()) for(let d=p.dirname(f);d!=='/';d=p.dirname(d)) dirs.add(d);
- const sys={...ts.sys,fileExists:f=>map.has(f),readFile:f=>map.get(f),directoryExists:d=>dirs.has(d),getCurrentDirectory:()=>root,readDirectory:(d,ext,exclude,include,depth)=>ts.matchFiles(d,ext,exclude,include,true,root,depth,x=>({files:[...map.keys()].filter(f=>p.dirname(f)===x).map(f=>p.basename(f)),directories:[...dirs].filter(f=>p.dirname(f)===x).map(f=>p.basename(f))}),x=>x),getDirectories:d=>[...dirs].filter(x=>p.dirname(x)===d),realpath:f=>f};
+ // TypeScript probes directory imports both with and without a trailing slash.
+ const hasDirectory=d=>dirs.has(d.replace(/\/$/,''));
+ const sys={...ts.sys,fileExists:f=>map.has(f),readFile:f=>map.get(f),directoryExists:hasDirectory,getCurrentDirectory:()=>root,readDirectory:(d,ext,exclude,include,depth)=>ts.matchFiles(d,ext,exclude,include,true,root,depth,x=>({files:[...map.keys()].filter(f=>p.dirname(f)===x).map(f=>p.basename(f)),directories:[...dirs].filter(f=>p.dirname(f)===x).map(f=>p.basename(f))}),x=>x),getDirectories:d=>[...dirs].filter(x=>p.dirname(x)===d),realpath:f=>f};
  const defaults={noEmit:true,strict:true,target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.NodeNext,moduleResolution:ts.ModuleResolutionKind.NodeNext};
  const configs=[...map.keys()].filter(f=>!f.includes("/node_modules/")&&/\/tsconfig(?:\.[^/]+)?\.json$/.test(f));
  const members=new Map(), projects=[], gaps=[], symbols=new Map(), calls=[], broken=[], references=[], errors=new Map();
@@ -58,7 +109,8 @@ function index(files){
  }
  for(const {options,roots,references:projectReferences,extra} of projects){
  const host=ts.createCompilerHost(options); const lib=host.getDefaultLibLocation(); const read=host.readFile, exists=host.fileExists;
- Object.assign(host,sys,{useSourceOfProjectReferenceRedirect:()=>true,useCaseSensitiveFileNames:()=>true,readFile:f=>map.get(f)??(f.startsWith(lib+'/lib.')?read(f):undefined),fileExists:f=>map.has(f)||(f.startsWith(lib+'/lib.')&&exists(f)),directoryExists:d=>dirs.has(d)||d===lib,getSourceFile(f,l){const s=this.readFile(f);return s===undefined?undefined:ts.createSourceFile(f,s,l,true);}});
+ Object.assign(host,sys,{useSourceOfProjectReferenceRedirect:()=>true,useCaseSensitiveFileNames:()=>true,readFile:f=>map.get(f)??(f.startsWith(lib+'/lib.')?read(f):undefined),fileExists:f=>map.has(f)||(f.startsWith(lib+'/lib.')&&exists(f)),directoryExists:d=>hasDirectory(d)||d===lib,getSourceFile(f,l){const s=this.readFile(f);return s===undefined?undefined:ts.createSourceFile(f,s,l,true);}});
+ addResolutionFallbacks(host,options,map,root,revision,resolutionFallbacks);
  const program=ts.createProgram({rootNames:roots,options,host,projectReferences}), checker=program.getTypeChecker();
  gaps.push(...[...program.getOptionsDiagnostics(),...program.getGlobalDiagnostics()].map(d=>ts.flattenDiagnosticMessageText(d.messageText," ")));
  const loc=n=>({path:n.getSourceFile().fileName.slice(root.length+1),line:n.getSourceFile().getLineAndCharacterOfPosition(n.getStart()).line+1});
@@ -93,7 +145,7 @@ function index(files){
  } } return {members,symbols,references,errors:[...errors.values()],calls:[...new Map(calls.map(c=>[JSON.stringify(c),c])).values()],broken:[...new Map(broken.map(c=>[JSON.stringify(c),c])).values()],gaps};
 }
 function groupByKey(calls){const groups=new Map();for(const c of calls){if(!groups.has(c.key))groups.set(c.key,[]);groups.get(c.key).push(c);}return groups;}
-const a=index(input.base),b=index(input.head),changed=new Set(input.changed), findings=[],test_coverage=[],tests=new Set(),explained=new Set();
+const a=index(input.base,'base'),b=index(input.head,'head'),changed=new Set(input.changed), findings=[],test_coverage=[],tests=new Set(),explained=new Set();
 for(const [id, member] of b.members){
  const prior=a.members.get(id);
  if (!member?.error || !prior?.declaration) continue;
@@ -142,4 +194,4 @@ const introduced=b.errors.filter(e=>{const k=identity(e),left=seen.get(k)||0;if(
 const unexplained=introduced.slice(0,20).map(e=>'New compiler error without a call finding: '+e.path+':'+e.line+' '+e.message);
 if(introduced.length>20)unexplained.push((introduced.length-20)+' more new compiler errors');
 for(const f of changed)if(isTest(f))tests.add(f);
-const gaps=[...new Set([...a.gaps,...b.gaps,...input.gaps,...unexplained])];console.log(JSON.stringify({version:2,compiler:ts.version,engine:'typescript-checker',base:input.base_sha,head:input.head_sha,decision:findings.length?'review':gaps.length?'incomplete':'no_detected_breakage',incomplete:!!gaps.length,analysis_gaps:gaps,findings,test_coverage,tests:[...tests].filter(f=>Object.hasOwn(input.head,f)&&/\.[cm]?tsx?$/.test(f)).sort(),next_actions:[...(findings.length?['Fix flagged call sites']:[]),...(test_coverage.some(t=>t.status==='no_reference')?['Add or identify tests for unreferenced symbols']:[]),...(gaps.length?['Resolve analysis gaps']:[])]}));
+const gaps=[...new Set([...a.gaps,...b.gaps,...input.gaps,...unexplained])];console.log(JSON.stringify({version:2,resolution_fallbacks:resolutionFallbacks,compiler:ts.version,engine:'typescript-checker',base:input.base_sha,head:input.head_sha,decision:findings.length?'review':gaps.length?'incomplete':'no_detected_breakage',incomplete:!!gaps.length,analysis_gaps:gaps,findings,test_coverage,tests:[...tests].filter(f=>Object.hasOwn(input.head,f)&&/\.[cm]?tsx?$/.test(f)).sort(),next_actions:[...(findings.length?['Fix flagged call sites']:[]),...(test_coverage.some(t=>t.status==='no_reference')?['Add or identify tests for unreferenced symbols']:[]),...(gaps.length?['Resolve analysis gaps']:[])]}));

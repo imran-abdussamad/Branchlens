@@ -4,6 +4,8 @@ from review import AnalysisLimitExceeded, git, paths
 from analysis_process import analysis_environment, node_command
 
 MAX_FILE_BYTES = 2_000_000
+# Trusted compiler packages can include generated DOM declarations above 2 MB.
+MAX_DECLARATION_BYTES = 3_000_000
 MAX_SNAPSHOT_BYTES = 32_000_000
 MAX_SOURCE_FILES = 10_000
 MAX_TREE_ENTRIES = 100_000
@@ -59,7 +61,8 @@ def analyze_core(repo,base,head):
                 if not (config or name == 'package.json' or name.endswith(('.d.ts', '.d.mts', '.d.cts'))):
                     continue
                 size=f.stat().st_size
-                if size>MAX_FILE_BYTES:
+                limit = MAX_FILE_BYTES if name.endswith('.json') else MAX_DECLARATION_BYTES
+                if size>limit:
                     gaps.append('Dependency declaration exceeds file limit: '+rel)
                     continue
                 total_dependencies+=size
