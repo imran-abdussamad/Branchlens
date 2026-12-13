@@ -29,7 +29,8 @@ def process(root,db,job):
         return
     try:
         base,head=pr['base']['sha'],pr['head']['sha']
-        report=hosted_review(repo,base,head,token,config)
+        read_token=github.installation_token(settings['installation'],repo,transfer=True)
+        report=hosted_review(repo,base,head,read_token,config)
         from datetime import datetime
         report['opened_at']=datetime.fromisoformat(pr['created_at'].replace('Z','+00:00')).timestamp()
         row=db.execute('insert into reports(repo,num,title,head,data,created) values(?,?,?,?,?,?) on conflict(repo,num,head) do update set data=excluded.data,title=excluded.title returning id',(repo,num,pr['title'],head,json.dumps(report),time.time())).fetchone()

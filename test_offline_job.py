@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 from demo import sample
 import offline_job as job
-from isolated_review import review
+from isolated_review import review, require_isolation
 from store import DEFAULT
 
 
@@ -45,6 +45,22 @@ class OfflineTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 job.download('org/repo', '--help', 'b'*40, 'secret')
             connection.return_value.request.assert_not_called()
+
+    def test_launcher_drift(self):
+        with patch('os.geteuid', return_value=1000), patch('os.statvfs') as fs, \
+             patch('socket.if_nameindex') as interfaces, patch.dict(os.environ, {}, clear=True):
+            fs.return_value.f_flag = os.ST_RDONLY
+            interfaces.return_value = [(1, 'lo')]
+            require_isolation()
+            with patch.dict(os.environ, GH_TOKEN='secret'), self.assertRaises(RuntimeError):
+                require_isolation()
+            interfaces.return_value.append((2, 'eth0'))
+            with self.assertRaises(RuntimeError):
+                require_isolation()
+            interfaces.return_value = [(1, 'lo')]
+            fs.return_value.f_flag = 0
+            with self.assertRaises(RuntimeError):
+                require_isolation()
 
     def test_no_fallback(self):
         with patch.dict(os.environ, {}, clear=True), patch.object(job, 'exchange') as run:

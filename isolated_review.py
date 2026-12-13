@@ -1,5 +1,7 @@
 """Offline entry point. The only consumer of Git protocol data."""
 import json
+import os
+import socket
 from pathlib import Path
 import resource
 import subprocess
@@ -8,6 +10,17 @@ import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from offline_job import HEADER_LIMIT, PACK_LIMIT, fetch_request
+
+
+def require_isolation():
+    # Catch launcher drift before accepting any untrusted bytes.
+    if os.geteuid() != 1000 or not (os.statvfs('/').f_flag & os.ST_RDONLY):
+        raise RuntimeError('Unexpected user or writable root')
+    if any(name != 'lo' for _, name in socket.if_nameindex()):
+        raise RuntimeError('Unexpected network interface')
+    if any(key.startswith(('GITHUB_', 'GH_', 'BRANCHLENS_', 'SSH_', 'TRIAGE_'))
+           or key == 'WEBHOOK_SECRET' for key in os.environ):
+        raise RuntimeError('Unexpected environment')
 
 
 def unpack(stream, repo):
@@ -57,5 +70,6 @@ def review(stream):
 
 
 if __name__ == '__main__':
+    require_isolation()
     resource.setrlimit(resource.RLIMIT_FSIZE, (96_000_000, 96_000_000))
     json.dump(review(sys.stdin.buffer), sys.stdout)

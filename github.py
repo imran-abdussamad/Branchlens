@@ -17,7 +17,7 @@ def api(path, token, data=None, method=None):
         return json.load(response)
 
 
-def installation_token(installation, repo):
+def installation_token(installation, repo, *, transfer=False):
     if not re.fullmatch(r'[\w.-]+/[\w.-]+',repo,re.ASCII) or any(part in ('.','..') for part in repo.split('/')):
         raise ValueError('Invalid repository')
     def encode(value):
@@ -26,7 +26,8 @@ def installation_token(installation, repo):
     payload = encode(b'{"alg":"RS256","typ":"JWT"}')+b'.'+encode(json.dumps(dict(iat=now-60,exp=now+480,iss=os.environ['GITHUB_APP_ID'])).encode())
     signature = subprocess.check_output(['openssl','dgst','-sha256','-sign',os.environ['GITHUB_PRIVATE_KEY']],input=payload,timeout=15,env=analysis_environment())
     jwt = (payload+b'.'+encode(signature)).decode()
-    return api(f'/app/installations/{int(installation)}/access_tokens',jwt,{'repositories':[repo.split('/')[1]],'permissions':{'contents':'read','pull_requests':'read','checks':'write'}})['token']
+    permissions = {'contents':'read'} if transfer else {'pull_requests':'read','checks':'write'}
+    return api(f'/app/installations/{int(installation)}/access_tokens',jwt,{'repositories':[repo.split('/')[1]],'permissions':permissions})['token']
 
 
 CHECK_NAME='BranchLens / Change impact'
