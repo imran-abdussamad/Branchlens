@@ -10,7 +10,7 @@ Open a pull request and inspect the BranchLens job summary and three-day JSON ar
 
 On public repositories the Action defaults to fetching SHA-512-pinned package archives from the public npm registry for supported npm and pnpm locks. Set `with: {dependencies: 'off'}` on the BranchLens step to skip those requests. Private, internal and unknown repository visibility skip them automatically. See [the coverage limits](CORE.md#action-dependency-coverage) and [the registry boundary](SECURITY.md#public-action-registry-access).
 
-For repositories without lockfiles, [provision approved declaration snapshots](CORE.md#trusted-declarations-for-lockless-projects). Set `with: {dependencies: snapshots}` for offline snapshot review, including on private repositories.
+For large graphs or projects without lockfiles, [provision approved declaration snapshots](CORE.md#trusted-declaration-snapshots). Set `with: {dependencies: snapshots}` for offline snapshot review, including on private repositories.
 
 Upgrading from an earlier template? Replace the installed workflow too. PR comments and follow-up tracking are disabled. The selected-tests template now only recommends tests in the report. Install just one template. Local CLI, MCP and GitLab integrations require a separate trusted environment.
 

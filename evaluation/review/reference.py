@@ -27,6 +27,15 @@ if __name__ == '__main__':
         lock = disk.WORK/'installs'/key/'package-lock.json'
         if lock.exists():
             locks[key] = hashlib.sha256(lock.read_bytes()).hexdigest()
+    configured = list(map(diff.compare, disk.SAMPLE))
+    for sha in mapping:
+        path = disk.WORK/'source'/sha/'tsconfig.json'
+        config = json.loads(path.read_text())
+        config['include'] = ['source', 'test']
+        config.setdefault('compilerOptions', {})['rootDir'] = '.'
+        path.write_text(json.dumps(config))
+    with ThreadPoolExecutor(3) as pool:
+        list(pool.map(disk.compile_snapshot, mapping.items()))
     rows = list(map(diff.compare, disk.SAMPLE))
-    result = dict(locks=locks, rows=rows)
+    result = dict(locks=locks, configured=configured, rows=rows)
     (disk.WORK/'reference.json').write_text(json.dumps(result, indent=2))

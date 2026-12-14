@@ -47,6 +47,13 @@ def evidence(result):
                 abstention_rate=result['abstentions']/result['cases'] if result['cases'] else None)
 
 
+def coverage_evidence(result):
+    positives = result['tp'] + result['fn']
+    return dict(labelled_positives=positives,
+                recall_wilson_95=wilson_interval(result['tp'], positives),
+                coverage_gate_passed=result['cases'] > 0 and 10 * result['abstentions'] < result['cases'])
+
+
 def site(row):
     if not isinstance(row['path'],str) or type(row['line']) is not int or row['line']<1 or not isinstance(row['rule'],str):
         raise ValueError('Invalid site label')
@@ -84,6 +91,7 @@ def evaluate(cases):
                 abstentions=abstentions,results=rows)
 
     result.update(evidence(result))
+    result.update(coverage_evidence(result))
     return result
 
 
@@ -92,11 +100,15 @@ if __name__=='__main__':
     parser.add_argument('manifest',type=Path)
     parser.add_argument('--require-release-precision', action='store_true',
                         help='Require at least 20 labelled predictions and a 95% Wilson lower bound above 90 percent')
+    parser.add_argument('--require-coverage', action='store_true',
+                        help='Require fewer than 10 percent incomplete reviews')
     args=parser.parse_args()
     cases=json.loads(args.manifest.read_text())
     if not isinstance(cases,list) or not cases:
         parser.error('Provide a nonempty independently labelled corpus')
     result = evaluate(cases)
     print(json.dumps(result, indent=2))
+    if args.require_coverage and not result['coverage_gate_passed']:
+        parser.exit(1, 'Require fewer than 10 percent incomplete reviews.\n')
     if args.require_release_precision and not passes_precision_gate(result):
         parser.exit(1, 'Require at least 20 labelled predictions and a 95% Wilson lower bound strictly above 90 percent.\n')

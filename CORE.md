@@ -52,11 +52,15 @@ Inspect `resolution_fallbacks` in the report for the first 100 fallback bindings
 
 ## Action dependency coverage
 
-For public GitHub Actions, the planner reads the merge base and PR head independently. It supports a single root package with npm lock v2/v3 or pnpm lock v9. It checks the root specifiers and takes exact versions from the lock. It selects direct dependencies including dev and optional dependencies, one dependency level below statically detected imports, and further explicit @types dependencies along those paths. The import scan is heuristic. The flat snapshot does not reproduce a full package manager installation, build outputs, peer selection or arbitrary nested graphs.
+For public GitHub Actions, the planner reads the merge base and PR head independently. It supports a single root package with npm lock v2/v3 or pnpm lock v9. It checks the root specifiers and takes exact versions from the lock. The planner follows pinned transitive dependencies, optional dependencies and resolved peer edges. npm preserves nested package placement. pnpm follows snapshot references including peer variants, placing different versions under their consumers. The planner stops cycles by checking ancestors. It does not implement workspaces, custom registries, symlinked installs or arbitrary build steps.
+
+For a direct download, inspect `dependency_preparation.graph` for each revision. `full` means the reachable lock graph fit the planner limits. `imported` means only recognized imports, ambient types and configuration packages plus their dependencies were selected. `bounded` uses the previous shallow selection when both larger plans exceed the safety limits. A partial plan cannot establish full graph coverage. Use approved snapshots for large graphs. A complete plan still depends on the packages shipping usable declarations.
+
+Generated declarations can resolve to source when an explicit declaration-emitting project with rootDir and an output directory maps an import to one included source through the compiler’s normal resolution rules. This uses TypeScript's output filenames. Existing modules win. No guess is made for ambiguous outputs or undeclared package exports.
 
 The artifact records dependency_preparation with the selected counts and status. A direct result indicates verified package inputs. Check analysis_gaps separately for unresolved imports. An unavailable result keeps findings and forces incomplete coverage, including for missing locks with declared dependencies, unsupported layouts, failed downloads or invalid archives. A root with no declared dependencies needs no downloads. Disabled mode uses the original offline review.
 
-## Trusted declarations for lockless projects
+## Trusted declaration snapshots
 
 Use an approved dependency tree from a trusted build. For each supported root package.json, run this in the trusted vendored action directory with Python 3.12.
 
@@ -66,7 +70,7 @@ python trusted_snapshot.py /approved/project/package.json /approved/project
 
 The second argument is a directory containing node_modules. Use a clean staging directory containing the dependency tree only if the project also contains nested installations. The exporter includes declaration files, package metadata and TypeScript configs. It skips symlinks. It never installs or runs packages. Review the generated trusted-snapshots/<sha256>.json.gz file before committing it with the vendored Action on the protected default branch. Protect these files like the workflow. The exporter refuses to overwrite existing approvals.
 
-The public Action's auto mode tries approved snapshots when it cannot plan a lock-based review. To use approved snapshots without contacting npm, set the following input on the Action step, including for private repositories.
+The public Action prefers matching approvals for both revisions before contacting npm. To use approved snapshots without contacting npm, set the following input on the Action step, including for private repositories.
 
 ```yaml
 - uses: ./.branchlens
@@ -74,7 +78,9 @@ The public Action's auto mode tries approved snapshots when it cannot plan a loc
     dependencies: snapshots
 ```
 
-Both revisions must have a single root package.json and no recognized root lockfile. Each snapshot is selected by the SHA-256 of the exact manifest bytes. Even formatting changes require a matching approval. A matching manifest identifies the approved tree, but cannot prove that a future unlocked install will select the same versions. Regenerate and review approvals when the chosen dependencies change. For projects that commit locks, use auto on public repositories. Use off to skip both mechanisms.
+Both revisions need a single root package.json. With package-lock.json or pnpm-lock.yaml beside it, the key binds the exact manifest and lock bytes and the lock filename. Generate the approved tree from that same lock in an isolated environment with lifecycle scripts disabled. Use a real, hoisted tree for pnpm. Nested node_modules are retained. The exporter trusts the operator to pair the install with the correct inputs. Without a lock, the key is the exact manifest hash. Regenerate approvals when dependency inputs change.
+
+The CLI also accepts a trusted directory of these archives through BRANCHLENS_DEPENDENCY_ROOT. It verifies base and head independently. Missing approvals leave a gap. A legacy shared node_modules tree cannot prove parity and still marks coverage incomplete.
 
 Reports with status snapshot include base_manifest and head_manifest. The base and head package download counts are zero in this mode. Missing inputs, mismatched manifest hashes or malformed snapshots leave coverage incomplete. Existing findings remain visible.
 

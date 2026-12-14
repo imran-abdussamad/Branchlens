@@ -36,6 +36,15 @@ function addResolutionFallbacks(host,options,map,root,revision,trace,outputs){
  const cache=ts.createModuleResolutionCache(root,x=>x,options);
  const nodeOptions={...options,moduleResolution:ts.ModuleResolutionKind.Node10};
  const nodeCache=ts.createModuleResolutionCache(root,x=>x,nodeOptions);
+ const emitCache=ts.createModuleResolutionCache(root,x=>x,options);
+ const emittedDirs=new Set();
+ for(const file of outputs.keys()){
+  for(let d=p.dirname(file);d.startsWith(root+'/');d=p.dirname(d))emittedDirs.add(d);
+ }
+ const emittedHost={...host,
+  directoryExists:d=>emittedDirs.has(d.replace(/\/$/,'')) || host.directoryExists(d),
+  fileExists:f=>Boolean(outputs.get(f)) || host.fileExists(f)
+ };
  function localSource(name,file){
   if(!/^(?:\.{1,2}\/)*\.{1,2}\/?$/.test(name))return;
   const folder=p.resolve(p.dirname(file),name);
@@ -69,8 +78,11 @@ function addResolutionFallbacks(host,options,map,root,revision,trace,outputs){
    resolved=localSource(name,file);
    reason='package-source';
   }
-  if(!resolved && /^\.{1,2}\//.test(name)){
-   const output=p.resolve(p.dirname(file),name);
+  if(!resolved && outputs.size){
+   // Ask the compiler again with the predicted outputs visible. Its own
+   // package exports, module conditions and extension rules still apply.
+   const retry=ts.resolveModuleName(name,file,opts,emittedHost,emitCache,redirect,mode);
+   const output=retry.resolvedModule?.resolvedFileName;
    const target=outputs.get(output);
    if(target && !map.has(output)){
     resolved={resolvedFileName:target,extension:ts.extensionFromPath(target),isExternalLibraryImport:false};

@@ -1,0 +1,132 @@
+{
+  "cases": 7,
+  "scored": 6,
+  "tp": 0,
+  "fp": 0,
+  "fn": 0,
+  "abstentions": 5,
+  "precision": null,
+  "recall": null,
+  "labelled_predictions": 0,
+  "precision_wilson_95": null,
+  "precision_gate_passed": false,
+  "abstention_rate": 0.7142857142857143,
+  "results": [
+    {
+      "pr": null,
+      "scored": true,
+      "incomplete": true,
+      "predictions": [],
+      "preparation": "snapshot",
+      "gaps": [
+        "test-d/normalized-options.ts: Cannot find module 'ky' or its corresponding type declarations."
+      ],
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "head": "c6c5dbfedd648c94fefe35a06267b31c52dd9b82"
+    },
+    {
+      "pr": null,
+      "scored": true,
+      "incomplete": true,
+      "predictions": [],
+      "preparation": "snapshot",
+      "gaps": [
+        "test-d/normalized-options.ts: Cannot find module 'ky' or its corresponding type declarations.",
+        "New compiler error without a call finding: test/fetch.ts:183 This syntax is not allowed when 'erasableSyntaxOnly' is enabled.",
+        "New compiler error without a call finding: test/fetch.ts:193 'init' is possibly 'undefined'.",
+        "New compiler error without a call finding: test/fetch.ts:193 Property 'dispatcher' does not exist on type 'RequestInit'.",
+        "New compiler error without a call finding: test/fetch.ts:194 'init' is possibly 'undefined'.",
+        "New compiler error without a call finding: test/fetch.ts:194 Property 'dispatcher' does not exist on type 'RequestInit'.",
+        "New compiler error without a call finding: test/fetch.ts:198 Object literal may only specify known properties, and 'dispatcher' does not exist in type 'Options'.",
+        "New compiler error without a call finding: test/fetch.ts:199 Object literal may only specify known properties, and 'dispatcher' does not exist in type 'Options'.",
+        "New compiler error without a call finding: test/fetch.ts:206 This syntax is not allowed when 'erasableSyntaxOnly' is enabled.",
+        "New compiler error without a call finding: test/fetch.ts:210 'init' is possibly 'undefined'.",
+        "New compiler error without a call finding: test/fetch.ts:210 Property 'dispatcher' does not exist on type 'RequestInit'.",
+        "New compiler error without a call finding: test/fetch.ts:214 Object literal may only specify known properties, and 'dispatcher' does not exist in type 'Options'.",
+        "New compiler error without a call finding: test/fetch.ts:215 Object literal may only specify known properties, and 'dispatcher' does not exist in type 'Options'.",
+        "New compiler error without a call finding: test/fetch.ts:252 Property 'url' does not exist on type 'URL | RequestInfo'.   Property 'url' does not exist on type 'string'.",
+        "New compiler error without a call finding: test/fetch.ts:278 Property 'url' does not exist on type 'URL | RequestInfo'.   Property 'url' does not exist on type 'string'.",
+        "New compiler error without a call finding: test/retry.ts:1281 Property 'b' comes from an index signature, so it must be accessed with ['b']."
+      ],
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "head": "e06d351070314670526711e79d1a66ce0b932a50"
+    },
+    {
+      "pr": null,
+      "scored": true,
+      "incomplete": true,
+      "predictions": [],
+      "preparation": "snapshot",
+      "gaps": [
+        "test-d/normalized-options.ts: Cannot find module 'ky' or its corresponding type declarations."
+      ],
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "head": "2f0a3fb6235e680afb35ddebd8b94d303aa7b4b7"
+    },
+    {
+      "pr": null,
+      "scored": false,
+      "incomplete": false,
+      "predictions": [],
+      "preparation": "snapshot",
+      "gaps": [],
+      "head": "d6cf96b05fd59f9690389075aff83ef6797fa6e1"
+    },
+    {
+      "pr": null,
+      "scored": true,
+      "incomplete": true,
+      "predictions": [],
+      "preparation": "snapshot",
+      "gaps": [
+        "New compiler error without a call finding: test/rate-limit.ts:539 Assertions require every name in the call target to be declared with an explicit type annotation.",
+        "New compiler error without a call finding: test/rate-limit.ts:540 Assertions require every name in the call target to be declared with an explicit type annotation.",
+        "New compiler error without a call finding: test/rate-limit.ts:541 Assertions require every name in the call target to be declared with an explicit type annotation.",
+        "New compiler error without a call finding: test/rate-limit.ts:542 Assertions require every name in the call target to be declared with an explicit type annotation.",
+        "New compiler error without a call finding: test/rate-limit.ts:549 Assertions require every name in the call target to be declared with an explicit type annotation.",
+        "New compiler error without a call finding: test/rate-limit.ts:550 Assertions require every name in the call target to be declared with an explicit type annotation.",
+        "New compiler error without a call finding: test/rate-limit.ts:604 Assertions require every name in the call target to be declared with an explicit type annotation.",
+        "New compiler error without a call finding: test/rate-limit.ts:605 Assertions require every name in the call target to be declared with an explicit type annotation."
+      ],
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "head": "6c08a4f35e038c85e5529e9da8b1f118227df589"
+    },
+    {
+      "pr": null,
+      "scored": true,
+      "incomplete": false,
+      "predictions": [],
+      "preparation": "snapshot",
+      "gaps": [],
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "head": "a6096de0fe60ab142c7db3a416416cfebad44601"
+    },
+    {
+      "pr": null,
+      "scored": true,
+      "incomplete": true,
+      "predictions": [],
+      "preparation": "snapshot",
+      "gaps": [
+        "New compiler error without a call finding: test/basic.ts:137 'errors' is declared but its value is never read."
+      ],
+      "tp": [],
+      "fp": [],
+      "fn": [],
+      "head": "e48716fa1236fdd8ac0ad88f7831467f2455976a"
+    }
+  ],
+  "labelled_positives": 0,
+  "recall_wilson_95": null,
+  "coverage_gate_passed": false
+}

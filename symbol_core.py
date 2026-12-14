@@ -80,6 +80,13 @@ def analyze_core(repo,base,head,*,revision_types=None,approved=None):
     if revision_root and shared_root:
         raise ValueError('Choose either per-revision declarations or a shared root')
     before,after=snapshot(base),snapshot(head)
+    if shared_root and approved is None and any(Path(shared_root).glob('*.json.gz')):
+        from locked_types import approved_pair
+        try:
+            approved, _ = approved_pair(repo, base, head, Path(shared_root))
+        except (ValueError, TypeError, OSError, EOFError, AttributeError, KeyError):
+            gaps.append('Missing matching dependency approvals for base or head')
+            shared_root = None
     if approved is not None:
         before.update(approved[base])
         after.update(approved[head])
