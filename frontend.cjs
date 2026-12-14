@@ -1,7 +1,7 @@
 // Parse trusted input envelopes containing untrusted source. No project config,
 // plugins, or source modules are loaded by this adapter.
 const fs = require('node:fs');
-const ts = require('./vendor/typescript.cjs');
+const ts = require('./vendor/compiler.cjs');
 const printer = ts.createPrinter({removeComments: true});
 function extract({path, source}) {
   const file = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true);

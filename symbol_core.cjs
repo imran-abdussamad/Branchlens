@@ -1,8 +1,7 @@
 // Trusted compiler only; project files are virtual, never executed.
 const fs=require('fs'), p=require('path').posix;
 // Only load from the trusted tool installation, never the scanned project.
-const compilerPath=__dirname+'/vendor/node_modules/typescript/lib/typescript.js';
-const ts=fs.existsSync(compilerPath)?require(compilerPath):require('./vendor/typescript.cjs');
+const ts=require('./vendor/compiler.cjs');
 const input=JSON.parse(fs.readFileSync(0,'utf8'));
 const CALL_ERRORS=new Set([2322,2345,2353,2554,2555,2559,2739,2740,2741,2769,2575]);
 function enclosingCall(file,position){
@@ -29,10 +28,11 @@ function memberIdentity(n, file) {
 const isTest=f=>!/(^|\/)(fixtures?|__fixtures__|mocks?|__mocks__|snapshots?|__snapshots__)(\/|$)/i.test(f)&&/(\.(test|spec)\.[cm]?tsx?$|(^|\/)(__tests__|tests?)\/)/i.test(f);
 // Keep normal TypeScript resolution first. Only the virtual snapshot can supply
 // a fallback. Never read a package's executable entry point or run a build.
-function addResolutionFallbacks(host,options,map,root,revision,trace){
+function addResolutionFallbacks(host,options,map,root,revision,trace,outputs){
  const kind=ts.getEmitModuleResolutionKind(options);
  const implicit=options.moduleResolution===undefined && kind===ts.ModuleResolutionKind.Classic;
- if(!implicit && kind!==ts.ModuleResolutionKind.Node10)return;
+ const legacy=implicit || kind===ts.ModuleResolutionKind.Node10;
+ if(!legacy && (!outputs.size || kind===ts.ModuleResolutionKind.Classic))return;
  const cache=ts.createModuleResolutionCache(root,x=>x,options);
  const nodeOptions={...options,moduleResolution:ts.ModuleResolutionKind.Node10};
  const nodeCache=ts.createModuleResolutionCache(root,x=>x,nodeOptions);
@@ -65,15 +65,44 @@ function addResolutionFallbacks(host,options,map,root,revision,trace){
     reason='implicit-classic-to-node';
    }
   }
-  if(!resolved){
+  if(!resolved && legacy){
    resolved=localSource(name,file);
    reason='package-source';
+  }
+  if(!resolved && /^\.{1,2}\//.test(name)){
+   const output=p.resolve(p.dirname(file),name);
+   const target=outputs.get(output);
+   if(target && !map.has(output)){
+    resolved={resolvedFileName:target,extension:ts.extensionFromPath(target),isExternalLibraryImport:false};
+    reason='declaration-source';
+   }
   }
   if(!resolved)return original;
   if(trace.length<100)trace.push({revision,from:file.slice(root.length+1),specifier:name,
     target:resolved.resolvedFileName.slice(root.length+1),reason});
   return {...original,resolvedModule:resolved};
  });
+}
+// Index only explicit compiler outputs from included project sources. Never
+// infer an npm package entry, run a build or override an existing resolution.
+function declarationOutputs(projects,root){
+ const targets=new Map();
+ for(const {config,options,roots} of projects){
+  if(!config || !options.rootDir || !(options.declaration || options.composite) ||
+     !(options.outDir || options.declarationDir) || options.outFile || options.noEmit)continue;
+  for(const file of roots){
+   if(file.includes('/node_modules/') || !/\.[cm]?tsx?$/.test(file) ||
+      /\.d\.[cm]?ts$/.test(file) || !file.startsWith(options.rootDir+'/'))continue;
+   const parsed={options:{...options,configFilePath:config},fileNames:roots,errors:[]};
+   const names=ts.getOutputFileNames(parsed,file,false);
+   for(const output of names){
+    if(!output.startsWith(root+'/') || output.includes('/node_modules/') ||
+       !/\.(?:[cm]?js|d\.[cm]?ts)$/.test(output))continue;
+    targets.set(output,targets.has(output)&&targets.get(output)!==file?null:file);
+   }
+  }
+ }
+ return targets;
 }
 const resolutionFallbacks=[];
 function index(files,revision){
@@ -86,11 +115,13 @@ function index(files,revision){
  const defaults={noEmit:true,strict:true,target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.NodeNext,moduleResolution:ts.ModuleResolutionKind.NodeNext};
  const configs=[...map.keys()].filter(f=>!f.includes("/node_modules/")&&/\/tsconfig(?:\.[^/]+)?\.json$/.test(f));
  const members=new Map(), projects=[], gaps=[], symbols=new Map(), calls=[], broken=[], references=[], errors=new Map();
- for(const config of configs){const c=ts.readConfigFile(config,sys.readFile); const parsed=ts.parseJsonConfigFileContent(c.config||{},sys,p.dirname(config),{},config); gaps.push(...[c.error,...parsed.errors].filter(Boolean).map(d=>config+': '+ts.flattenDiagnosticMessageText(d.messageText,' '))); projects.push({config,options:{...parsed.options,noEmit:true},roots:parsed.fileNames,references:parsed.projectReferences});}
+ for(const config of configs){const c=ts.readConfigFile(config,sys.readFile); const parsed=ts.parseJsonConfigFileContent(c.config||{},sys,p.dirname(config),{},config); gaps.push(...[c.error,...parsed.errors].filter(Boolean).map(d=>config+': '+ts.flattenDiagnosticMessageText(d.messageText,' '))); projects.push({config,options:parsed.options,roots:parsed.fileNames,references:parsed.projectReferences});}
  const sources=[...map.keys()].filter(f=>!f.includes('/node_modules/') && /\.[cm]?tsx?$/.test(f));
  if(!configs.length)projects.push({options:defaults,roots:sources});
  // Check consumers excluded by build-only configs with their nearest project's
  // resolution settings. Never introduce test globals into the production program.
+ const outputs=declarationOutputs(projects,root);
+ for(const project of projects)project.options={...project.options,noEmit:true};
  const covered=new Set(projects.flatMap(project=>project.roots));
  const supplemental=new Map();
  for(const path of sources){
@@ -110,7 +141,7 @@ function index(files,revision){
  for(const {options,roots,references:projectReferences,extra} of projects){
  const host=ts.createCompilerHost(options); const lib=host.getDefaultLibLocation(); const read=host.readFile, exists=host.fileExists;
  Object.assign(host,sys,{useSourceOfProjectReferenceRedirect:()=>true,useCaseSensitiveFileNames:()=>true,readFile:f=>map.get(f)??(f.startsWith(lib+'/lib.')?read(f):undefined),fileExists:f=>map.has(f)||(f.startsWith(lib+'/lib.')&&exists(f)),directoryExists:d=>hasDirectory(d)||d===lib,getSourceFile(f,l){const s=this.readFile(f);return s===undefined?undefined:ts.createSourceFile(f,s,l,true);}});
- addResolutionFallbacks(host,options,map,root,revision,resolutionFallbacks);
+ addResolutionFallbacks(host,options,map,root,revision,resolutionFallbacks,outputs);
  const program=ts.createProgram({rootNames:roots,options,host,projectReferences}), checker=program.getTypeChecker();
  gaps.push(...[...program.getOptionsDiagnostics(),...program.getGlobalDiagnostics()].map(d=>ts.flattenDiagnosticMessageText(d.messageText," ")));
  const loc=n=>({path:n.getSourceFile().fileName.slice(root.length+1),line:n.getSourceFile().getLineAndCharacterOfPosition(n.getStart()).line+1});

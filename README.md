@@ -34,6 +34,7 @@ The same experimental core supports the Python CLI, MCP preflight and GitHub Act
 From the BranchLens checkout, with Python, Node.js and Git available:
 
 ```sh
+npm ci --prefix vendor --ignore-scripts --no-audit --no-fund
 python branchlens.py --repo /path/to/repository preflight --base HEAD --working-tree
 ```
 
