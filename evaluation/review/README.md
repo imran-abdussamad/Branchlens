@@ -1,0 +1,11 @@
+# Independent validation pool
+
+No reviewer is assigned. There are no human verdicts yet. Share only [the instructions](REVIEWER.md) and [the form](review.csv) for review. The packet adds seven actual API study PRs to 48 newly mined candidates. It contains no scanner output, category labels or expected verdicts.
+
+## Frozen selection
+
+The candidate manifest records exact pairs from nine local Git history pools. It excludes base and head IDs from previous studies and skips known PR URLs. Selection uses commit titles and paths. The first-parent history supplies up to three examples per category per repository. For a breaking change use the commit and its first parent. For a revert or a later type fix, take the preceding change to affected TypeScript source and its own first parent. A trigger can be unrelated to the earlier change, so none of these signals establishes a positive. Commit pairs with PR links may differ from the original PR comparison.
+
+The 48 candidates include 18 breaking-change signals, 26 type-fix signals and four revert signals. The 32 development pairs and 16 reserved pairs use different repositories in this pool. Older studies used other commits from these repositories. Keep the reserved pairs from valtio, zustand and tinybench out of development scans and tuning. Use them once after freezing the scanner and collecting independent verdicts. A convenience sample enriched for positives cannot estimate traffic prevalence.
+
+The first development tranche uses the two npm projects ky and p-queue. Take all pairs with the same dependency input key at base and head where that key is shared by at least two pairs. This selects seven comparisons before looking at compiler outcomes. Keep missing reference labels separate from clean results and count incomplete reviews over the entire tranche. Do not pool constructed test clients into these metrics.

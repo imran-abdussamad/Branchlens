@@ -1,0 +1,72 @@
+[
+  {
+    "repo": "pool/ky",
+    "base": "c5dc4e6a923cbadd6385d01f35a468295b17b23c",
+    "head": "c6c5dbfedd648c94fefe35a06267b31c52dd9b82",
+    "pr": null,
+    "compare": "https://github.com/sindresorhus/ky/compare/c5dc4e6a923cbadd6385d01f35a468295b17b23c...c6c5dbfedd648c94fefe35a06267b31c52dd9b82",
+    "trigger": "https://github.com/sindresorhus/ky/commit/ee806e0085374bbbe203c907bab5ed2dba804d6e",
+    "category": "fix-forward",
+    "split": "development"
+  },
+  {
+    "repo": "pool/ky",
+    "base": "e68ea7ad3080fa25ce2eba6a367c00dfff74f0f3",
+    "head": "e06d351070314670526711e79d1a66ce0b932a50",
+    "pr": null,
+    "compare": "https://github.com/sindresorhus/ky/compare/e68ea7ad3080fa25ce2eba6a367c00dfff74f0f3...e06d351070314670526711e79d1a66ce0b932a50",
+    "trigger": "https://github.com/sindresorhus/ky/commit/cc9b5a330d04623052bf90aa09c9ffd938472a56",
+    "category": "fix-forward",
+    "split": "development"
+  },
+  {
+    "repo": "pool/ky",
+    "base": "015ef95890e26ad9f49d5be9485a0c75b2581222",
+    "head": "2f0a3fb6235e680afb35ddebd8b94d303aa7b4b7",
+    "pr": null,
+    "compare": "https://github.com/sindresorhus/ky/compare/015ef95890e26ad9f49d5be9485a0c75b2581222...2f0a3fb6235e680afb35ddebd8b94d303aa7b4b7",
+    "trigger": "https://github.com/sindresorhus/ky/commit/0f2de4755c2c688dff05bf595a549e1385f33c75",
+    "category": "fix-forward",
+    "split": "development"
+  },
+  {
+    "repo": "pool/p-queue",
+    "base": "6fb8337bc7b63021853fa49eed81c61b1bdf4e3f",
+    "head": "d6cf96b05fd59f9690389075aff83ef6797fa6e1",
+    "pr": null,
+    "compare": "https://github.com/sindresorhus/p-queue/compare/6fb8337bc7b63021853fa49eed81c61b1bdf4e3f...d6cf96b05fd59f9690389075aff83ef6797fa6e1",
+    "trigger": "https://github.com/sindresorhus/p-queue/commit/fa3c3e0b4536ba444f57c673be91e0755d7aad2e",
+    "category": "fix-forward",
+    "split": "development"
+  },
+  {
+    "repo": "pool/p-queue",
+    "base": "b33dd44a2fc4abfc85f7eed8b38441f16b4272e8",
+    "head": "6c08a4f35e038c85e5529e9da8b1f118227df589",
+    "pr": null,
+    "compare": "https://github.com/sindresorhus/p-queue/compare/b33dd44a2fc4abfc85f7eed8b38441f16b4272e8...6c08a4f35e038c85e5529e9da8b1f118227df589",
+    "trigger": "https://github.com/sindresorhus/p-queue/commit/36e83aa7c58deed3be055001e4786eed5bc17281",
+    "category": "fix-forward",
+    "split": "development"
+  },
+  {
+    "repo": "pool/p-queue",
+    "base": "fad8ee4e2d2011be49e98dfe2b11566c4aae7dad",
+    "head": "a6096de0fe60ab142c7db3a416416cfebad44601",
+    "pr": null,
+    "compare": "https://github.com/sindresorhus/p-queue/compare/fad8ee4e2d2011be49e98dfe2b11566c4aae7dad...a6096de0fe60ab142c7db3a416416cfebad44601",
+    "trigger": "https://github.com/sindresorhus/p-queue/commit/a6096de0fe60ab142c7db3a416416cfebad44601",
+    "category": "breaking",
+    "split": "development"
+  },
+  {
+    "repo": "pool/p-queue",
+    "base": "62efb742ec5567eb8e18e81063924ef1bae314d5",
+    "head": "e48716fa1236fdd8ac0ad88f7831467f2455976a",
+    "pr": null,
+    "compare": "https://github.com/sindresorhus/p-queue/compare/62efb742ec5567eb8e18e81063924ef1bae314d5...e48716fa1236fdd8ac0ad88f7831467f2455976a",
+    "trigger": "https://github.com/sindresorhus/p-queue/commit/e48716fa1236fdd8ac0ad88f7831467f2455976a",
+    "category": "breaking",
+    "split": "development"
+  }
+]
