@@ -140,7 +140,7 @@ function index(files,revision){
   if(!members.has(id))members.set(id,entry);
   else if(JSON.stringify(prior)!==JSON.stringify(entry))members.set(id,null);
  }
- if(ts.isCallExpression(n)||ts.isNewExpression(n)){const target=ts.isPropertyAccessExpression(n.expression)?n.expression.name:n.expression;const s=checker.getSymbolAtLocation(target), k=key(s);if(k){const resolved=s.flags&ts.SymbolFlags.Alias?checker.getAliasedSymbol(s):s;const d=resolved.valueDeclaration||resolved.declarations[0];const signature=checker.getResolvedSignature(n);calls.push({...loc(n),key:k,text:n.getText(),symbol:resolved.getName(),declaration:loc(d),signature:signature?checker.signatureToString(signature):'',errors:attributed.get(n)||[]});}}
+ if(ts.isCallExpression(n)||ts.isNewExpression(n)){const target=ts.isPropertyAccessExpression(n.expression)?n.expression.name:n.expression;const s=checker.getSymbolAtLocation(target), k=key(s);if(k){const resolved=s.flags&ts.SymbolFlags.Alias?checker.getAliasedSymbol(s):s;const d=resolved.valueDeclaration||resolved.declarations[0];const signature=checker.getResolvedSignature(n);calls.push({...loc(n),offset:n.getStart(),key:k,text:n.getText(),symbol:resolved.getName(),declaration:loc(d),signature:signature?checker.signatureToString(signature):'',errors:attributed.get(n)||[]});}}
  ts.forEachChild(n,visit); } visit(f);
  } } return {members,symbols,references,errors:[...errors.values()],calls:[...new Map(calls.map(c=>[JSON.stringify(c),c])).values()],broken:[...new Map(broken.map(c=>[JSON.stringify(c),c])).values()],gaps};
 }
@@ -163,8 +163,17 @@ for(const [key,current] of newCalls){
  const same=previous.filter(o=>o.text===c.text);
  const exact=same.length===1 && following.filter(o=>o.text===c.text).length===1;
  const single=previous.length===1 && following.length===1;
- if(!exact&&!single)continue;
- const match=exact?same[0]:previous[0];
+ let match=exact?same[0]:single?previous[0]:undefined;
+ // In unchanged files the line is stable, even for repeated identical calls.
+ // A line with multiple identical calls cannot identify an individual site.
+ if(!match && !changed.has(c.path) && Object.hasOwn(input.base,c.path)
+    && input.base[c.path]===input.head[c.path]){
+   const prior=same.filter(o=>o.line===c.line);
+   if(prior.length===1 && following.filter(o=>o.text===c.text && o.line===c.line).length===1){
+     match=prior[0];
+   }
+ }
+ if(!match)continue;
  if(match.errors.length)continue;
  const before=a.symbols.get(key)?.type||match.signature, after=b.symbols.get(key)?.type||c.signature;
  c.errors.forEach(e=>explained.add([c.path,e.line,e.code].join(':')));

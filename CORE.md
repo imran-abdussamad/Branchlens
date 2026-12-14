@@ -77,3 +77,7 @@ The public Action's auto mode tries approved snapshots when it cannot plan a loc
 Both revisions must have a single root package.json and no recognized root lockfile. Each snapshot is selected by the SHA-256 of the exact manifest bytes. Even formatting changes require a matching approval. A matching manifest identifies the approved tree, but cannot prove that a future unlocked install will select the same versions. Regenerate and review approvals when the chosen dependencies change. For projects that commit locks, use auto on public repositories. Use off to skip both mechanisms.
 
 Reports with status snapshot include base_manifest and head_manifest. The base and head package download counts are zero in this mode. Missing inputs, mismatched manifest hashes or malformed snapshots leave coverage incomplete. Existing findings remain visible.
+
+## Repeated calls
+
+The compiler keeps each call's source offset during indexing. When several calls to the same symbol have identical text, an unchanged caller file can disambiguate them by line. A reported line must identify one such call in each revision. Identical calls on one line or an edited file can still be ambiguous. New diagnostics without a reliable match remain analysis gaps.
