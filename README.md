@@ -47,13 +47,13 @@ python -m unittest discover -v
 python benchmark_core.py
 ```
 
-The benchmark contains six synthetic cases. These are smoke tests, not evidence of real-world precision or recall.
+The six synthetic cases are smoke tests. See the [37-PR evaluation](evaluation/tsc/README.md#reliability-gate) and [independent review pool](evaluation/review/README.md) for coverage, precision and recall evidence. The coverage and precision gates are still failing.
 
 ## Design boundaries
 
 - Static analysis only; project code is not executed.
 - Test references are not runtime coverage measurements.
-- Installed dependency declarations may be shared between revisions, so dependency-version changes are not verified.
+- Use separate revision inputs or approved snapshots for dependency changes. Legacy shared installations leave a coverage gap.
 - Missing generated declarations and other resolution gaps limit analysis completeness.
 - Findings are advisory, not a guarantee that a change is safe.
 

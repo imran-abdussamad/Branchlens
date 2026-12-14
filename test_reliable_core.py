@@ -110,7 +110,11 @@ class ScoreTests(unittest.TestCase):
     def test_holdout_is_disjoint(self):
         from pathlib import Path
         root = Path(__file__).parent/'evaluation'/'review'
-        rows = json.loads((root/'candidates.json').read_text())
+        import hashlib
+        data = (root/'candidates.json').read_bytes()
+        self.assertEqual(hashlib.sha256(data).hexdigest(),
+                         '58536089882157c166afe35fd0efae43632cceda11e1f7103b4799ca03292905')
+        rows = json.loads(data)
         held = [r for r in rows if r['split'] == 'holdout']
         dev = [r for r in rows if r['split'] == 'development']
         self.assertEqual((len(held), len(dev)), (16, 32))
@@ -129,3 +133,18 @@ class ScoreTests(unittest.TestCase):
         self.assertEqual(report['recall'], 0)
         self.assertEqual(report['fn'], 1)
         self.assertFalse(report['coverage_gate_passed'])
+
+    def test_recorded_coverage_and_recall(self):
+        from pathlib import Path
+        from evaluate_accuracy import coverage_evidence
+        root = Path(__file__).parent/'evaluation'
+        for name in ('review/results.json', 'tsc/reliability-results.json'):
+            result = json.loads((root/name).read_text())
+            rows = result['results']
+            self.assertEqual(result['cases'], len(rows))
+            self.assertEqual(result['abstentions'], sum(row['incomplete'] for row in rows))
+            for field in ('tp', 'fp', 'fn'):
+                self.assertEqual(result[field], sum(len(r[field]) for r in rows if r['scored']))
+            self.assertEqual(result['coverage_gate_passed'], coverage_evidence(result)['coverage_gate_passed'])
+            positives = result['tp'] + result['fn']
+            self.assertEqual(result['recall'], result['tp']/positives if positives else None)
