@@ -139,7 +139,7 @@ function index(files,revision){
  const supplemental=new Map();
  for(const path of [...sources,...javascriptTests]){
   if(covered.has(path)||!isTest(path))continue;
-  const owners=projects.filter(project=>path.startsWith(p.dirname(project.config)+'/'));
+  const owners=projects.filter(project=>project.config&&path.startsWith(p.dirname(project.config)+'/'));
   owners.sort((a,b)=>p.dirname(b.config).length-p.dirname(a.config).length ||
     Number(p.basename(b.config)==='tsconfig.json')-Number(p.basename(a.config)==='tsconfig.json'));
   const owner=owners[0];
