@@ -25,7 +25,7 @@ function memberIdentity(n, file) {
  return JSON.stringify([file.fileName, scope, n.getText(file)]);
 }
 
-const isTest=f=>!/(^|\/)(fixtures?|__fixtures__|mocks?|__mocks__|snapshots?|__snapshots__)(\/|$)/i.test(f)&&/(\.(test|spec)\.[cm]?tsx?$|(^|\/)(__tests__|tests?)\/)/i.test(f);
+const isTest=f=>!/(^|\/)(fixtures?|__fixtures__|mocks?|__mocks__|snapshots?|__snapshots__)(\/|$)/i.test(f)&&/(\.(test|spec)\.[cm]?[jt]sx?$|(^|\/)(__tests__|tests?)\/)/i.test(f);
 // Keep normal TypeScript resolution first. Only the virtual snapshot can supply
 // a fallback. Never read a package's executable entry point or run a build.
 function addResolutionFallbacks(host,options,map,root,revision,trace,outputs){
@@ -129,6 +129,7 @@ function index(files,revision){
  const members=new Map(), projects=[], gaps=[], supplementalGaps=[], symbols=new Map(), calls=[], broken=[], references=[], errors=new Map();
  for(const config of configs){const c=ts.readConfigFile(config,sys.readFile); const parsed=ts.parseJsonConfigFileContent(c.config||{},sys,p.dirname(config),{},config); gaps.push(...[c.error,...parsed.errors].filter(Boolean).map(d=>config+': '+ts.flattenDiagnosticMessageText(d.messageText,' '))); projects.push({config,options:parsed.options,roots:parsed.fileNames,references:parsed.projectReferences});}
  const sources=[...map.keys()].filter(f=>!f.includes('/node_modules/') && /\.[cm]?tsx?$/.test(f));
+ const javascriptTests=[...map.keys()].filter(f=>!f.includes('/node_modules/')&&isTest(f)&&/\.[cm]?jsx?$/.test(f));
  if(!configs.length)projects.push({options:defaults,roots:sources});
  // Check consumers excluded by build-only configs with their nearest project's
  // resolution settings. Never introduce test globals into the production program.
@@ -136,7 +137,7 @@ function index(files,revision){
  for(const project of projects)project.options={...project.options,noEmit:true};
  const covered=new Set(projects.flatMap(project=>project.roots));
  const supplemental=new Map();
- for(const path of sources){
+ for(const path of [...sources,...javascriptTests]){
   if(covered.has(path)||!isTest(path))continue;
   const owners=projects.filter(project=>path.startsWith(p.dirname(project.config)+'/'));
   owners.sort((a,b)=>p.dirname(b.config).length-p.dirname(a.config).length ||
@@ -146,7 +147,7 @@ function index(files,revision){
   supplemental.get(owner).push(path);
  }
  for(const [owner,roots] of supplemental){
-  const options={...(owner?.options||defaults),noEmit:true};
+  const options={...(owner?.options||defaults),noEmit:true,allowJs:true,checkJs:false};
   for(const flag of ['rootDir','outDir','outFile','composite','tsBuildInfoFile','declarationDir'])delete options[flag];
   projects.push({options,roots,extra:new Set(roots)});
  }
@@ -249,5 +250,5 @@ const unexplained=unexplainedRows.slice(0,20).map(e=>'New compiler error without
 if(unexplainedRows.length>20)unexplained.push((unexplainedRows.length-20)+' more new compiler errors');
 for(const f of changed)if(isTest(f))tests.add(f);
 const generatedOutput=path=>[a.outputs,b.outputs].some(outputs=>{const source=outputs.get('/repo/'+path);return typeof source==='string'&&source.startsWith('/repo/')&&!source.includes('/node_modules/');});
-const unsupported=input.changed.filter(path=>/\.(?:js|jsx)$/.test(path)&&!generatedOutput(path)).map(path=>'Unsupported changed source: '+path);
-const gaps=[...new Set([...a.gaps,...b.gaps,...input.gaps,...unsupported,...unexplained])];console.log(JSON.stringify({version:2,resolution_fallbacks:resolutionFallbacks,compiler:ts.version,engine:'typescript-checker',base:input.base_sha,head:input.head_sha,decision:findings.length?'review':gaps.length?'incomplete':'no_detected_breakage',incomplete:!!gaps.length,analysis_gaps:gaps,supplemental_diagnostics:supplementalDiagnostics,supplemental_gaps:[...new Set([...a.supplementalGaps,...b.supplementalGaps])],findings,test_coverage,tests:[...tests].filter(f=>Object.hasOwn(input.head,f)&&/\.[cm]?tsx?$/.test(f)).sort(),next_actions:[...(findings.length?['Fix flagged call sites']:[]),...(test_coverage.some(t=>t.status==='no_reference')?['Add or identify tests for unreferenced symbols']:[]),...(gaps.length?['Resolve analysis gaps']:[]),...(supplementalDiagnostics.length?['Review supplemental test diagnostics outside the configured project']:[])]}));
+const unsupported=input.changed.filter(path=>/\.(?:js|jsx)$/.test(path)&&!isTest(path)&&!generatedOutput(path)).map(path=>'Unsupported changed source: '+path);
+const gaps=[...new Set([...a.gaps,...b.gaps,...input.gaps,...unsupported,...unexplained])];console.log(JSON.stringify({version:2,resolution_fallbacks:resolutionFallbacks,compiler:ts.version,engine:'typescript-checker',base:input.base_sha,head:input.head_sha,decision:findings.length?'review':gaps.length?'incomplete':'no_detected_breakage',incomplete:!!gaps.length,analysis_gaps:gaps,supplemental_diagnostics:supplementalDiagnostics,supplemental_gaps:[...new Set([...a.supplementalGaps,...b.supplementalGaps])],findings,test_coverage,tests:[...tests].filter(f=>Object.hasOwn(input.head,f)&&/\.[cm]?[jt]sx?$/.test(f)).sort(),next_actions:[...(findings.length?['Fix flagged call sites']:[]),...(test_coverage.some(t=>t.status==='no_reference')?['Add or identify tests for unreferenced symbols']:[]),...(gaps.length?['Resolve analysis gaps']:[]),...(supplementalDiagnostics.length?['Review supplemental test diagnostics outside the configured project']:[])]}));
