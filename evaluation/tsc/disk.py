@@ -90,11 +90,18 @@ def install(key):
     if (folder/'success').exists():
         return
     options = ['--bind', str(folder), '/work', '--chdir', '/work']
+    frozen_npm_lock = folder/'package-lock.json'
+    lock_digest = hashlib.sha256(frozen_npm_lock.read_bytes()).hexdigest() if frozen_npm_lock.is_file() else None
     if (folder/'pnpm-lock.yaml').exists():
         pnpm = Path('harness/node_modules/pnpm').resolve()
         options += ['--ro-bind', str(pnpm), '/pnpm', 'node', '/pnpm/bin/pnpm.cjs',
                     'install', '--frozen-lockfile', '--node-linker=hoisted',
                     '--ignore-scripts', '--ignore-pnpmfile', '--fetch-retries=1']
+    elif lock_digest:
+        # npm install may rewrite lock metadata with the runner's npm version.
+        # npm ci consumes the frozen lock without updating the reviewed input.
+        options += ['npm', 'ci', '--ignore-scripts', '--legacy-peer-deps', '--no-audit',
+                    '--no-fund', '--fetch-retries=1', '--omit=optional']
     else:
         options += ['npm', 'install', '--ignore-scripts', '--legacy-peer-deps', '--no-audit',
                     '--no-fund', '--fetch-retries=1', '--omit=optional']
@@ -103,6 +110,8 @@ def install(key):
             rc = subprocess.run(sandbox(options, True), stdout=log, stderr=log, timeout=400).returncode
         except subprocess.TimeoutExpired:
             rc = 124
+    if rc == 0 and lock_digest and hashlib.sha256(frozen_npm_lock.read_bytes()).hexdigest() != lock_digest:
+        raise ValueError('npm ci modified the frozen package-lock.json')
     if os.environ.get('BRANCHLENS_PRIVILEGED_SANDBOX') == '1':
         subprocess.run(['sudo', 'chown', '-R', f'{os.getuid()}:{os.getgid()}', str(folder)], check=True)
     if rc == 0 and (folder/'node_modules').is_dir():
