@@ -96,6 +96,23 @@ class GraphTests(unittest.TestCase):
                     read(root/'approved', b'{}', other)
 
 
+    def test_pnpm_missing_platform_optional_dependency(self):
+        from locked_types import plan
+        integrity = 'sha512-'+'A'*86+'=='
+        lock = dict(
+            lockfileVersion='9.0',
+            importers={'.': {'dependencies': {
+                'lib': {'specifier': '1', 'version': '1.0.0'}
+            }}},
+            packages={'lib@1.0.0': {'resolution': {'integrity': integrity}}},
+            snapshots={'lib@1.0.0': {
+                'optionalDependencies': {'native-addon': '1.0.0'}
+            }},
+        )
+        layout = plan({'dependencies': {'lib': '1'}}, None, json.dumps(lock), set())
+        self.assertEqual(list(layout), [('lib', '1.0.0', integrity)])
+        self.assertEqual(layout.scope, 'full')
+
 class ScoreTests(unittest.TestCase):
     def test_incomplete_threshold_and_recall(self):
         from evaluate_accuracy import coverage_evidence
