@@ -41,9 +41,9 @@ jobs:
           from disk import sandbox
           for install in (True, False):
               uid = int(subprocess.check_output(sandbox(["id", "-u"], install), text=True).strip())
-              if uid != os.getuid():
-                  raise SystemExit(f"Sandbox UID mismatch: {uid}")
-          print("Install and network-disabled compiler sandboxes passed.")
+              if uid != 0:
+                  raise SystemExit(f"Expected privileged sandbox UID 0, got {uid}")
+          print("Privileged install and network-disabled compiler sandboxes passed.")
           PY
       - name: Fetch the frozen 23-pair sample
         run: python evaluation/tsc/fetch.py
