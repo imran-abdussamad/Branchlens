@@ -44,7 +44,11 @@ class CompilerTests(unittest.TestCase):
                 'include': ['src'],
             }),
             'src/api.ts': 'export function get(): {name: string} { return {name: "ok"}; }',
-            'test/use.test.ts': "import {get} from '../src/api'; const result = get(); result.name;",
+            'test/use.test.ts': "\n".join([
+                "import {get} from '../src/api';",
+                'const result = get();',
+                *['result.name;' for _ in range(22)],
+            ]),
         }
         after = {
             **before,
@@ -53,7 +57,8 @@ class CompilerTests(unittest.TestCase):
         report = run(before, after)
         self.assertFalse(report['incomplete'], report)
         self.assertEqual(report['analysis_gaps'], [])
-        self.assertTrue(any(
+        self.assertEqual(len(report['supplemental_diagnostics']), 22, report)
+        self.assertTrue(all(
             item['path'] == 'test/use.test.ts'
             for item in report['supplemental_diagnostics']
         ), report)
