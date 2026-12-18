@@ -1,0 +1,84 @@
+name: Frozen compiler reliability replay
+on:
+  push:
+    branches: ['evaluation/api-consumers']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: branchlens-frozen-replay-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install isolated build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bubblewrap
+          python -m pip install -r requirements.txt
+          npm ci --prefix vendor --ignore-scripts --no-audit --no-fund
+          npm install --prefix harness --ignore-scripts --no-audit --no-fund pnpm@10.33.4
+      - name: Fetch the frozen 23-pair sample
+        run: python evaluation/tsc/fetch.py
+      - name: Rebuild dependency installs and run the independent compiler
+        run: python evaluation/tsc/disk.py
+      - name: Verify frozen compiler output and dependency hashes
+        run: |
+          mkdir -p tsc-work
+          python evaluation/tsc/diff.py > tsc-work/diagnostics.json
+          python evaluation/tsc/verify_reference.py
+      - name: Replay the original 23-pair comparison
+        run: python evaluation/tsc/scan.py > tsc-work/comparison.json
+      - name: Fetch and compile the 14-pair extension
+        run: |
+          python evaluation/tsc/extension/fetch_pairs.py
+          python evaluation/tsc/extension/reference.py
+          python evaluation/tsc/extension/replay.py > tsc-work/extension-replay.json
+      - name: Re-run the combined 37-pair reliability evaluation
+        run: python evaluation/tsc/reliability.py > tsc-work/reliability-results.json
+      - name: Compare against the frozen baseline
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          baseline = json.loads(Path("evaluation/tsc/reliability-results.json").read_text())
+          current = json.loads(Path("tsc-work/reliability-results.json").read_text())
+          old_prs = [row["pr"] for row in baseline["results"]]
+          new_prs = [row["pr"] for row in current["results"]]
+          if current["cases"] != 37 or new_prs != old_prs:
+              raise SystemExit("The replay did not preserve the frozen 37-case sample.")
+          old = baseline["abstentions"]
+          new = current["abstentions"]
+          summary = (
+              f"## BranchLens frozen reliability replay\n"
+              f"- Cases: {current['cases']} (same frozen sample)\n"
+              f"- Incomplete analyses: {old}/37 baseline → {new}/37 replay\n"
+              f"- Abstention rate: {old / 37:.2%} → {new / 37:.2%}\n"
+              f"- Labelled predictions: {current.get('labelled_predictions', 'see report')}\n"
+              f"- Precision gate: {'PASS' if current.get('precision_gate_passed') else 'FAIL'}\n"
+          )
+          print(summary)
+          Path("tsc-work/summary.md").write_text(summary)
+          with open(__import__("os").environ["GITHUB_STEP_SUMMARY"], "a") as stream:
+              stream.write(summary)
+          PY
+      - name: Upload replay evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: branchlens-frozen-replay-${{ github.sha }}
+          path: tsc-work/
+          if-no-files-found: ignore
+          retention-days: 14
