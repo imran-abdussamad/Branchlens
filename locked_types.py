@@ -130,6 +130,17 @@ def graph(lock, pnpm, roots):
                     break
                 prefix = prefix.rpartition('/node_modules/')[0]
             if pnpm:
+                if target is None and name in optional:
+                    version = ref.split('(', 1)[0]
+                    package_key = name+'@'+version
+                    snapshot_key = name+'@'+ref
+                    # pnpm may omit platform-specific optional packages entirely.
+                    # Skip only a wholly absent optional edge; a half-present lock
+                    # entry is malformed and must remain an analysis gap.
+                    if package_key not in packages and snapshot_key not in lock['snapshots']:
+                        continue
+                    if package_key not in packages or snapshot_key not in lock['snapshots']:
+                        raise ValueError('Incomplete optional dependency lock entry')
                 if target is None or refs[target] != ref:
                     place(path+'/node_modules/'+name, name, ref)
             elif target is not None:
