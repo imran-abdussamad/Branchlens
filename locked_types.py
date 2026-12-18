@@ -78,7 +78,7 @@ class GraphLimit(ValueError):
     pass
 
 
-def graph(lock, pnpm, roots):
+def graph(lock, pnpm, roots, imported=()):
     """Walk resolved lock edges. Keep nested versions distinct and stop cycles."""
     packages = lock['packages']
     paths, refs = {}, {}
@@ -138,6 +138,8 @@ def graph(lock, pnpm, roots):
                     # Skip only a wholly absent optional edge; a half-present lock
                     # entry is malformed and must remain an analysis gap.
                     if package_key not in packages and snapshot_key not in lock['snapshots']:
+                        if name in imported:
+                            raise ValueError('Imported optional dependency absent from pnpm lock')
                         continue
                     if package_key not in packages or snapshot_key not in lock['snapshots']:
                         raise ValueError('Incomplete optional dependency lock entry')
@@ -180,7 +182,7 @@ def plan(manifest, npm, pnpm, imported):
                 raise ValueError('Unsupported dependency specifier')
             roots[name] = entry['version'] if pnpm else None
     try:
-        return graph(lock, pnpm, roots)
+        return graph(lock, pnpm, roots, imported)
     except GraphLimit:
         # Do not weaken the network or expansion limits for large dev toolchains.
         # Try every dependency of the imported packages and ambient types.
@@ -188,7 +190,7 @@ def plan(manifest, npm, pnpm, imported):
                     if name in imported or name.startswith('@types/') or 'tsconfig' in name}
         if selected:
             try:
-                subset = graph(lock, pnpm, selected)
+                subset = graph(lock, pnpm, selected, imported)
                 subset.scope = 'imported'
                 return subset
             except GraphLimit:
