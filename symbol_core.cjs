@@ -155,7 +155,7 @@ function index(files,revision){
  Object.assign(host,sys,{useSourceOfProjectReferenceRedirect:()=>true,useCaseSensitiveFileNames:()=>true,readFile:f=>map.get(f)??(f.startsWith(lib+'/lib.')?read(f):undefined),fileExists:f=>map.has(f)||(f.startsWith(lib+'/lib.')&&exists(f)),directoryExists:d=>hasDirectory(d)||d===lib,getSourceFile(f,l){const s=this.readFile(f);return s===undefined?undefined:ts.createSourceFile(f,s,l,true);}});
  addResolutionFallbacks(host,options,map,root,revision,resolutionFallbacks,outputs);
  const program=ts.createProgram({rootNames:roots,options,host,projectReferences}), checker=program.getTypeChecker();
- gaps.push(...[...program.getOptionsDiagnostics(),...program.getGlobalDiagnostics()].map(d=>ts.flattenDiagnosticMessageText(d.messageText," ")));
+ (extra?supplementalGaps:gaps).push(...[...program.getOptionsDiagnostics(),...program.getGlobalDiagnostics()].map(d=>ts.flattenDiagnosticMessageText(d.messageText," ")));
  const loc=n=>({path:n.getSourceFile().fileName.slice(root.length+1),line:n.getSourceFile().getLineAndCharacterOfPosition(n.getStart()).line+1});
  function key(s){if(!s)return null;if(s.flags&ts.SymbolFlags.Alias){try{s=checker.getAliasedSymbol(s)}catch{return null}} const d=s.valueDeclaration||s.declarations?.[0]; if(!d||!d.getSourceFile().fileName.startsWith(root+'/'))return null; return d.getSourceFile().fileName.slice(root.length+1)+'::'+checker.getFullyQualifiedName(s).replace(/^"[^"]+"\./,'');}
  for(const f of program.getSourceFiles().filter(f=>f.fileName.startsWith(root+'/')&&!f.fileName.includes('/node_modules/')&&(!extra||extra.has(f.fileName)))){
@@ -244,7 +244,8 @@ for(const e of a.errors)seen.set(identity(e),(seen.get(identity(e))||0)+1);
 for(const x of findings)if(x.rule==='Removed symbol reference')explained.add([x.path,x.line,x.code].join(':'));
 const introduced=b.errors.filter(e=>{const k=identity(e),left=seen.get(k)||0;if(left){seen.set(k,left-1);return false;}return !explained.has([e.path,e.line,e.code].join(':'));});
 const supplementalDiagnostics=introduced.filter(e=>e.supplemental).map(({supplemental,...e})=>e);
-const unexplained=introduced.filter(e=>!e.supplemental).slice(0,20).map(e=>'New compiler error without a call finding: '+e.path+':'+e.line+' '+e.message);
-if(introduced.length>20)unexplained.push((introduced.length-20)+' more new compiler errors');
+const unexplainedRows=introduced.filter(e=>!e.supplemental);
+const unexplained=unexplainedRows.slice(0,20).map(e=>'New compiler error without a call finding: '+e.path+':'+e.line+' '+e.message);
+if(unexplainedRows.length>20)unexplained.push((unexplainedRows.length-20)+' more new compiler errors');
 for(const f of changed)if(isTest(f))tests.add(f);
 const gaps=[...new Set([...a.gaps,...b.gaps,...input.gaps,...unexplained])];console.log(JSON.stringify({version:2,resolution_fallbacks:resolutionFallbacks,compiler:ts.version,engine:'typescript-checker',base:input.base_sha,head:input.head_sha,decision:findings.length?'review':gaps.length?'incomplete':'no_detected_breakage',incomplete:!!gaps.length,analysis_gaps:gaps,supplemental_diagnostics:supplementalDiagnostics,supplemental_gaps:[...new Set([...a.supplementalGaps,...b.supplementalGaps])],findings,test_coverage,tests:[...tests].filter(f=>Object.hasOwn(input.head,f)&&/\.[cm]?tsx?$/.test(f)).sort(),next_actions:[...(findings.length?['Fix flagged call sites']:[]),...(test_coverage.some(t=>t.status==='no_reference')?['Add or identify tests for unreferenced symbols']:[]),...(gaps.length?['Resolve analysis gaps']:[]),...(supplementalDiagnostics.length?['Review supplemental test diagnostics outside the configured project']:[])]}));
