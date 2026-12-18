@@ -83,7 +83,11 @@ def sandbox(args, install):
     else:
         flags = ['unshare', '-Urn', '--'] + flags
     if privileged:
-        flags += ['--uid', str(os.getuid()), '--gid', str(os.getgid())]
+        # bwrap requires a user namespace for --uid/--gid. Hosted runners may
+        # prohibit those namespaces, so drop privileges after bwrap has built
+        # the mount namespace using util-linux setpriv instead.
+        args = ['setpriv', '--reuid', str(os.getuid()), '--regid', str(os.getgid()),
+                '--clear-groups', '--'] + args
     return flags + args
 
 
