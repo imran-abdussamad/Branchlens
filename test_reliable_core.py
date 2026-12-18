@@ -102,7 +102,7 @@ class CompilerTests(unittest.TestCase):
                 'exclude': ['test'],
             }),
             'src/index.ts': (
-                'export interface Emitter { on(): void; clear(): void; }\\n'
+                'export interface Emitter { on(): void; clear(): void; }\n'
                 'export default function mitt(): Emitter { return {on() {}, clear() {}}; }'
             ),
             'test/index.js': "import mitt from '..'; const emitter = mitt(); emitter.clear();",
