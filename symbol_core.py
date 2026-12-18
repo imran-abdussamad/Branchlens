@@ -73,7 +73,7 @@ def analyze_core(repo,base,head,*,revision_types=None,approved=None):
                 result[path]=git(repo,'cat-file','blob',oid.decode('ascii')).decode('utf-8','replace')
         return result
     changed=paths(git(repo,'diff','--name-only','-z',base,head))
-    gaps=['Unsupported changed source: '+p for p in changed if p.endswith(('.py','.go','.js','.jsx'))]
+    gaps=['Unsupported changed source: '+p for p in changed if p.endswith(('.py','.go'))]
     dependencies={}
     revision_root=revision_types or os.environ.get('BRANCHLENS_TYPES_BY_REVISION')
     shared_root=os.environ.get('BRANCHLENS_DEPENDENCY_ROOT')
