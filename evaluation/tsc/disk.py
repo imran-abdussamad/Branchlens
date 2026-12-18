@@ -66,8 +66,8 @@ def sandbox(args, install):
     if install:
         if privileged:
             # Hosted runners may disable unprivileged user namespaces. Use the
-            # runner's sudo capability for mount isolation, then drop back to
-            # the invoking UID/GID inside the sandbox before running npm/pnpm.
+            # runner's sudo capability for the mount namespace; install scripts
+            # remain disabled and the writable install tree is chowned afterward.
             flags = ['sudo'] + flags
         else:
             flags += ['--unshare-user']
@@ -82,12 +82,6 @@ def sandbox(args, install):
         flags = ['sudo', 'unshare', '-n', '--'] + flags
     else:
         flags = ['unshare', '-Urn', '--'] + flags
-    if privileged:
-        # bwrap requires a user namespace for --uid/--gid. Hosted runners may
-        # prohibit those namespaces, so drop privileges after bwrap has built
-        # the mount namespace using util-linux setpriv instead.
-        args = ['setpriv', '--reuid', str(os.getuid()), '--regid', str(os.getgid()),
-                '--clear-groups', '--'] + args
     return flags + args
 
 
@@ -109,6 +103,8 @@ def install(key):
             rc = subprocess.run(sandbox(options, True), stdout=log, stderr=log, timeout=400).returncode
         except subprocess.TimeoutExpired:
             rc = 124
+    if os.environ.get('BRANCHLENS_PRIVILEGED_SANDBOX') == '1':
+        subprocess.run(['sudo', 'chown', '-R', f'{os.getuid()}:{os.getgid()}', str(folder)], check=True)
     if rc == 0 and (folder/'node_modules').is_dir():
         (folder/'success').touch()
     print('install', key[:8], rc, flush=True)
