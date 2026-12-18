@@ -112,6 +112,8 @@ class GraphTests(unittest.TestCase):
         layout = plan({'dependencies': {'lib': '1'}}, None, json.dumps(lock), set())
         self.assertEqual(list(layout), [('lib', '1.0.0', integrity)])
         self.assertEqual(layout.scope, 'full')
+        with self.assertRaisesRegex(ValueError, 'Imported optional dependency'):
+            plan({'dependencies': {'lib': '1'}}, None, json.dumps(lock), {'native-addon'})
 
 class ScoreTests(unittest.TestCase):
     def test_incomplete_threshold_and_recall(self):
