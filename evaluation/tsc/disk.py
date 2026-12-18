@@ -56,6 +56,7 @@ def prepare():
 
 
 def sandbox(args, install):
+    privileged = os.environ.get('BRANCHLENS_PRIVILEGED_SANDBOX') == '1'
     flags = ['bwrap', '--die-with-parent', '--new-session', '--unshare-pid', '--unshare-ipc',
              '--unshare-uts', '--ro-bind', '/usr', '/usr', '--symlink', 'usr/bin', '/bin',
              '--symlink', 'usr/lib', '/lib', '--symlink', 'usr/lib64', '/lib64',
@@ -63,13 +64,26 @@ def sandbox(args, install):
              '--tmpfs', '/tmp', '--clearenv', '--setenv', 'PATH', '/node/bin:/usr/bin',
              '--setenv', 'HOME', '/tmp', '--setenv', 'CI', 'true']
     if install:
-        flags += ['--unshare-user', '--ro-bind', '/etc/resolv.conf', '/etc/resolv.conf',
+        if privileged:
+            # Hosted runners may disable unprivileged user namespaces. Use the
+            # runner's sudo capability for mount isolation, then drop back to
+            # the invoking UID/GID inside the sandbox before running npm/pnpm.
+            flags = ['sudo'] + flags
+        else:
+            flags += ['--unshare-user']
+        flags += ['--ro-bind', '/etc/resolv.conf', '/etc/resolv.conf',
                   '--ro-bind', '/etc/ssl/certs', '/etc/ssl/certs']
         for name in ('HTTPS_PROXY', 'HTTP_PROXY', 'NO_PROXY', 'NODE_EXTRA_CA_CERTS'):
             if name in os.environ:
                 flags += ['--setenv', name, os.environ[name]]
+    elif privileged:
+        # The compiler must not access the network. Root creates the network
+        # namespace; bubblewrap still restricts its filesystem and processes.
+        flags = ['sudo', 'unshare', '-n', '--'] + flags
     else:
         flags = ['unshare', '-Urn', '--'] + flags
+    if privileged:
+        flags += ['--uid', str(os.getuid()), '--gid', str(os.getgid())]
     return flags + args
 
 
