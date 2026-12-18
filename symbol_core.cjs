@@ -26,6 +26,20 @@ function memberIdentity(n, file) {
 }
 
 const isTest=f=>!/(^|\/)(fixtures?|__fixtures__|mocks?|__mocks__|snapshots?|__snapshots__)(\/|$)/i.test(f)&&/(\.(test|spec)\.[cm]?[jt]sx?$|(^|\/)(__tests__|tests?)\/)/i.test(f);
+function explicitlyTypecheckedTest(file,map,root){
+ const raw=map.get(root+'/package.json');
+ if(!raw)return false;
+ let scripts;
+ try{scripts=Object.values(JSON.parse(raw).scripts||{});}catch{return false;}
+ const typescript=/\.[cm]?tsx?$/.test(file), javascript=/\.[cm]?jsx?$/.test(file);
+ return scripts.some(command=>{
+  if(typeof command!=='string'||!/\btsc\b/.test(command))return false;
+  if(typescript&&/(?:\*\*\/[^\s]*\.[cm]?tsx?|\b(?:test|tests|__tests__)[/\\][^\s]*\.[cm]?tsx?)/i.test(command))return true;
+  if(javascript&&/(?:\*\*\/[^\s]*\.[cm]?jsx?|\b(?:test|tests|__tests__)[/\\][^\s]*\.[cm]?jsx?)/i.test(command))return true;
+  return /(?:-p|--project)(?:\s+|=)(?:[^\s/]+\/)*(?:tsconfig[^/\s]*test|test\/tsconfig)\.json/i.test(command);
+ });
+}
+
 // Keep normal TypeScript resolution first. Only the virtual snapshot can supply
 // a fallback. Never read a package's executable entry point or run a build.
 function addResolutionFallbacks(host,options,map,root,revision,trace,outputs){
@@ -149,14 +163,14 @@ function index(files,revision){
  for(const [owner,roots] of supplemental){
   const options={...(owner?.options||defaults),noEmit:true,allowJs:true,checkJs:false};
   for(const flag of ['rootDir','outDir','outFile','composite','tsBuildInfoFile','declarationDir'])delete options[flag];
-  projects.push({options,roots,extra:new Set(roots)});
+  projects.push({options,roots,extra:new Set(roots),advisoryExtra:new Set(roots.filter(path=>!explicitlyTypecheckedTest(path,map,root)))});
  }
- for(const {options,roots,references:projectReferences,extra} of projects){
+ for(const {options,roots,references:projectReferences,extra,advisoryExtra} of projects){
  const host=ts.createCompilerHost(options); const lib=host.getDefaultLibLocation(); const read=host.readFile, exists=host.fileExists;
  Object.assign(host,sys,{useSourceOfProjectReferenceRedirect:()=>true,useCaseSensitiveFileNames:()=>true,readFile:f=>map.get(f)??(f.startsWith(lib+'/lib.')?read(f):undefined),fileExists:f=>map.has(f)||(f.startsWith(lib+'/lib.')&&exists(f)),directoryExists:d=>hasDirectory(d)||d===lib,getSourceFile(f,l){const s=this.readFile(f);return s===undefined?undefined:ts.createSourceFile(f,s,l,true);}});
  addResolutionFallbacks(host,options,map,root,revision,resolutionFallbacks,outputs);
  const program=ts.createProgram({rootNames:roots,options,host,projectReferences}), checker=program.getTypeChecker();
- (extra?supplementalGaps:gaps).push(...[...program.getOptionsDiagnostics(),...program.getGlobalDiagnostics()].map(d=>ts.flattenDiagnosticMessageText(d.messageText," ")));
+ (extra&&advisoryExtra?.size===extra.size?supplementalGaps:gaps).push(...[...program.getOptionsDiagnostics(),...program.getGlobalDiagnostics()].map(d=>ts.flattenDiagnosticMessageText(d.messageText," ")));
  const loc=n=>({path:n.getSourceFile().fileName.slice(root.length+1),line:n.getSourceFile().getLineAndCharacterOfPosition(n.getStart()).line+1});
  function key(s){if(!s)return null;if(s.flags&ts.SymbolFlags.Alias){try{s=checker.getAliasedSymbol(s)}catch{return null}} const d=s.valueDeclaration||s.declarations?.[0]; if(!d||!d.getSourceFile().fileName.startsWith(root+'/'))return null; return d.getSourceFile().fileName.slice(root.length+1)+'::'+checker.getFullyQualifiedName(s).replace(/^"[^"]+"\./,'');}
  for(const f of program.getSourceFiles().filter(f=>f.fileName.startsWith(root+'/')&&!f.fileName.includes('/node_modules/')&&(!extra||extra.has(f.fileName)))){
@@ -164,7 +178,7 @@ function index(files,revision){
  const missingMembers = new Map(diagnostics.filter(d => d.code===2339 || d.code===2551)
    .map(d => [d.start, d]));
  const lines = f.text.split(/\r?\n/); const attributed=new Map();
- for(const d of [...program.getSyntacticDiagnostics(f),...diagnostics]){if(d.start===undefined)continue; const line=f.getLineAndCharacterOfPosition(d.start).line+1; const e={path:f.fileName.slice(6),line,code:d.code,message:ts.flattenDiagnosticMessageText(d.messageText,' '),source:lines[line-1]?.trim(),supplemental:Boolean(extra?.has(f.fileName))}; errors.set([e.path,d.start,e.code].join(':'),e); const owner=CALL_ERRORS.has(d.code)&&enclosingCall(f,d.start); if(owner){if(!attributed.has(owner))attributed.set(owner,[]);attributed.get(owner).push({code:d.code,line,message:e.message});}}
+ for(const d of [...program.getSyntacticDiagnostics(f),...diagnostics]){if(d.start===undefined)continue; const line=f.getLineAndCharacterOfPosition(d.start).line+1; const e={path:f.fileName.slice(6),line,code:d.code,message:ts.flattenDiagnosticMessageText(d.messageText,' '),source:lines[line-1]?.trim(),supplemental:Boolean(advisoryExtra?.has(f.fileName))}; errors.set([e.path,d.start,e.code].join(':'),e); const owner=CALL_ERRORS.has(d.code)&&enclosingCall(f,d.start); if(owner){if(!attributed.has(owner))attributed.set(owner,[]);attributed.get(owner).push({code:d.code,line,message:e.message});}}
  for(const d of diagnostics.filter(d=>[2304,2305,2306,2339,2459,2614,2724,2551,2307].includes(d.code))){if(d.start===undefined)continue; const line=f.getLineAndCharacterOfPosition(d.start).line+1; broken.push({path:f.fileName.slice(6),line,code:d.code,message:ts.flattenDiagnosticMessageText(d.messageText," "),token:f.text.slice(d.start,d.start+d.length),source:lines[line-1]?.trim()});} for(const d of diagnostics.filter(d=>[2307,2792,7016,2304,6305].includes(d.code))) gaps.push(f.fileName.slice(6)+': '+ts.flattenDiagnosticMessageText(d.messageText,' '));
  function visit(n){if(ts.isIdentifier(n)){const k=key(checker.getSymbolAtLocation(n));if(k)references.push({...loc(n),key:k,text:n.text});}if((ts.isFunctionDeclaration(n)||ts.isMethodDeclaration(n)||ts.isVariableDeclaration(n))&&n.name&&ts.isIdentifier(n.name)){const s=checker.getSymbolAtLocation(n.name), k=key(s); if(k)symbols.set(k,{...loc(n),symbol:n.name.text,text:n.getText(),type:checker.typeToString(checker.getTypeAtLocation(n.name),n,ts.TypeFormatFlags.NoTruncation)});}
  if(ts.isPropertyAccessExpression(n)){
