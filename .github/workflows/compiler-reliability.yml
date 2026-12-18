@@ -32,6 +32,8 @@ jobs:
       - name: Fetch the frozen 23-pair sample
         run: python evaluation/tsc/fetch.py
       - name: Rebuild dependency installs and run the independent compiler
+        env:
+          BRANCHLENS_PRIVILEGED_SANDBOX: "1"
         run: python evaluation/tsc/disk.py
       - name: Verify frozen compiler output and dependency hashes
         run: |
