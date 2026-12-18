@@ -85,6 +85,37 @@ class CompilerTests(unittest.TestCase):
         ), report)
 
 
+    def test_javascript_test_consumer_is_indexed(self):
+        files = {
+            'package.json': json.dumps({
+                'typings': 'dist/index.d.ts',
+                'source': 'src/index.ts',
+            }),
+            'tsconfig.json': json.dumps({
+                'compilerOptions': {
+                    'declaration': True,
+                    'module': 'commonjs',
+                    'moduleResolution': 'node',
+                    'noEmit': True,
+                },
+                'include': ['src'],
+                'exclude': ['test'],
+            }),
+            'src/index.ts': (
+                'export interface Emitter { on(): void; clear(): void; }\\n'
+                'export default function mitt(): Emitter { return {on() {}, clear() {}}; }'
+            ),
+            'test/index.js': "import mitt from '..'; const emitter = mitt(); emitter.clear();",
+        }
+        report = run(files, files)
+        self.assertFalse(report['incomplete'], report)
+        self.assertIn('test/index.js', report['tests'])
+        self.assertTrue(any(
+            item['from'] == 'test/index.js' and item['reason'] == 'package-source'
+            for item in report['resolution_fallbacks']
+        ), report)
+
+
 class GraphTests(unittest.TestCase):
     def test_npm_nested_cycle_and_hoisting(self):
         from locked_types import plan, url
