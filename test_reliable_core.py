@@ -37,6 +37,28 @@ class CompilerTests(unittest.TestCase):
         self.assertTrue(run(files, files)['incomplete'])
 
 
+    def test_supplemental_test_diagnostics_are_advisory(self):
+        before = {
+            'tsconfig.json': json.dumps({
+                'compilerOptions': {'strict': True},
+                'include': ['src'],
+            }),
+            'src/api.ts': 'export function get(): {name: string} { return {name: "ok"}; }',
+            'test/use.test.ts': "import {get} from '../src/api'; const result = get(); result.name;",
+        }
+        after = {
+            **before,
+            'src/api.ts': 'export function get(): {name: string} | undefined { return {name: "ok"}; }',
+        }
+        report = run(before, after)
+        self.assertFalse(report['incomplete'], report)
+        self.assertEqual(report['analysis_gaps'], [])
+        self.assertTrue(any(
+            item['path'] == 'test/use.test.ts'
+            for item in report['supplemental_diagnostics']
+        ), report)
+
+
 class GraphTests(unittest.TestCase):
     def test_npm_nested_cycle_and_hoisting(self):
         from locked_types import plan, url
