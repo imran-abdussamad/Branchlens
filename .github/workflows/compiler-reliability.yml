@@ -29,6 +29,22 @@ jobs:
           python -m pip install -r requirements.txt
           npm ci --prefix vendor --ignore-scripts --no-audit --no-fund
           npm install --prefix harness --ignore-scripts --no-audit --no-fund pnpm@10.33.4
+      - name: Verify isolated sandbox support
+        env:
+          BRANCHLENS_PRIVILEGED_SANDBOX: "1"
+        run: |
+          python - <<'PY'
+          import os
+          import subprocess
+          import sys
+          sys.path.insert(0, "evaluation/tsc")
+          from disk import sandbox
+          for install in (True, False):
+              uid = int(subprocess.check_output(sandbox(["id", "-u"], install), text=True).strip())
+              if uid != os.getuid():
+                  raise SystemExit(f"Sandbox UID mismatch: {uid}")
+          print("Install and network-disabled compiler sandboxes passed.")
+          PY
       - name: Fetch the frozen 23-pair sample
         run: python evaluation/tsc/fetch.py
       - name: Rebuild dependency installs and run the independent compiler
@@ -81,6 +97,17 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: branchlens-frozen-replay-${{ github.sha }}
-          path: tsc-work/
+          path: |
+            tsc-work/diagnostics.json
+            tsc-work/comparison.json
+            tsc-work/extension/reference.json
+            tsc-work/extension-replay.json
+            tsc-work/reliability-results.json
+            tsc-work/summary.md
+            tsc-work/mapping.json
+            tsc-work/extension/mapping.json
+            tsc-work/*.log
+            tsc-work/*.txt
+            tsc-work/*.rc
           if-no-files-found: ignore
           retention-days: 14
