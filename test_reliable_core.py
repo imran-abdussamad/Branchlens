@@ -116,6 +116,32 @@ class CompilerTests(unittest.TestCase):
         ), report)
 
 
+    def test_scripted_test_typecheck_diagnostics_remain_gaps(self):
+        before = {
+            'package.json': json.dumps({
+                'scripts': {'typecheck': 'tsc **/*.ts --noEmit'},
+            }),
+            'tsconfig.json': json.dumps({
+                'compilerOptions': {'strict': True},
+                'include': ['src'],
+                'exclude': ['test'],
+            }),
+            'src/api.ts': 'export function get(): {name: string} { return {name: "ok"}; }',
+            'test/use.test.ts': "import {get} from '../src/api'; const result = get(); result.name;",
+        }
+        after = {
+            **before,
+            'src/api.ts': 'export function get(): {name: string} | undefined { return {name: "ok"}; }',
+        }
+        report = run(before, after)
+        self.assertTrue(report['incomplete'], report)
+        self.assertTrue(any(
+            gap.startswith('New compiler error without a call finding: test/use.test.ts:')
+            for gap in report['analysis_gaps']
+        ), report)
+        self.assertEqual(report['supplemental_diagnostics'], [])
+
+
 class GraphTests(unittest.TestCase):
     def test_npm_nested_cycle_and_hoisting(self):
         from locked_types import plan, url
