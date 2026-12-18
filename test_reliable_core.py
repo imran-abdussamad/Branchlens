@@ -142,6 +142,31 @@ class CompilerTests(unittest.TestCase):
         self.assertEqual(report['supplemental_diagnostics'], [])
 
 
+    def test_compiler_mapped_output_through_extended_config(self):
+        before = {
+            'node_modules/@sindresorhus/tsconfig/tsconfig.json': json.dumps({
+                'compilerOptions': {'declaration': True, 'strict': True},
+            }),
+            'tsconfig.json': json.dumps({
+                'extends': '@sindresorhus/tsconfig',
+                'compilerOptions': {'outDir': 'dist'},
+                'include': ['source'],
+            }),
+            'source/index.ts': 'export function get(): string { return "ok"; }',
+            'dist/index.js': 'exports.get = () => "ok";',
+        }
+        after = {
+            **before,
+            'source/index.ts': 'export function get(): number { return 1; }',
+            'dist/index.js': 'exports.get = () => 1;',
+        }
+        report = run(before, after)
+        self.assertFalse(any(
+            gap == 'Unsupported changed source: dist/index.js'
+            for gap in report['analysis_gaps']
+        ), report)
+
+
 class GraphTests(unittest.TestCase):
     def test_npm_nested_cycle_and_hoisting(self):
         from locked_types import plan, url
