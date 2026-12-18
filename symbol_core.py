@@ -1,4 +1,4 @@
-import json, subprocess, os
+import json, subprocess, os, re
 from pathlib import Path
 from review import AnalysisLimitExceeded, git, paths
 from analysis_process import analysis_environment, node_command
@@ -11,6 +11,12 @@ MAX_SOURCE_FILES = 10_000
 MAX_TREE_ENTRIES = 100_000
 # npm lockfiles are never compiler input and are often larger than the file limit.
 LOCKFILES = ('package-lock.json', 'npm-shrinkwrap.json')
+
+def is_test_path(path):
+    excluded = r'(^|/)(fixtures?|__fixtures__|mocks?|__mocks__|snapshots?|__snapshots__)(/|$)'
+    included = r'(\.(test|spec)\.[cm]?[jt]sx?$|(^|/)(__tests__|tests?)/)'
+    return not re.search(excluded, path, re.I) and bool(re.search(included, path, re.I))
+
 
 # Only the operator can select the trusted declaration directory.
 def declarations(root, gaps):
@@ -59,7 +65,8 @@ def analyze_core(repo,base,head,*,revision_types=None,approved=None):
             path = raw.decode('utf-8','strict')
             if kind != b'blob' or mode == b'120000':
                 continue
-            if path.endswith(('.ts','.tsx','.mts','.cts','.json')) and not any(x in path.split('/') for x in ('node_modules','.branchlens')):
+            if (path.endswith(('.ts','.tsx','.mts','.cts','.json')) or
+                    is_test_path(path) and path.endswith(('.js','.jsx','.mjs','.cjs'))) and not any(x in path.split('/') for x in ('node_modules','.branchlens')):
                 count = int(size)
                 if path.endswith('.json'):
                     if path.rsplit('/',1)[-1] in LOCKFILES:
@@ -73,13 +80,20 @@ def analyze_core(repo,base,head,*,revision_types=None,approved=None):
                 result[path]=git(repo,'cat-file','blob',oid.decode('ascii')).decode('utf-8','replace')
         return result
     changed=paths(git(repo,'diff','--name-only','-z',base,head))
-    gaps=['Unsupported changed source: '+p for p in changed if p.endswith(('.py','.go','.js','.jsx'))]
+    gaps=['Unsupported changed source: '+p for p in changed if p.endswith(('.py','.go'))]
     dependencies={}
     revision_root=revision_types or os.environ.get('BRANCHLENS_TYPES_BY_REVISION')
     shared_root=os.environ.get('BRANCHLENS_DEPENDENCY_ROOT')
     if revision_root and shared_root:
         raise ValueError('Choose either per-revision declarations or a shared root')
     before,after=snapshot(base),snapshot(head)
+    if shared_root and approved is None and any(Path(shared_root).glob('*.json.gz')):
+        from locked_types import approved_pair
+        try:
+            approved, _ = approved_pair(repo, base, head, Path(shared_root))
+        except (ValueError, TypeError, OSError, EOFError, AttributeError, KeyError):
+            gaps.append('Missing matching dependency approvals for base or head')
+            shared_root = None
     if approved is not None:
         before.update(approved[base])
         after.update(approved[head])

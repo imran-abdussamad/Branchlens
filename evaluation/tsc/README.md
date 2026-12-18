@@ -87,3 +87,11 @@ The [combined replay](snapshot-results.json) covers the same 23 PRs. Direct lock
 The six additional complete reports are two ky, one mitt and three p-queue reviews. Four consola reviews still lack printj. The other five report changed JavaScript or new compiler errors. Every prediction stayed the same. Only one labelled finding exists and the precision gate fails.
 
 After preparing the original tsc-work reference and declaration trees, run `python evaluation/tsc/snapshots.py > replay.json` from the same disposable checkout. Snapshot archives are generated in a temporary directory. They are excluded from the published results. Results measure the compiler and preparation logic with verified downloads, independently of Action timing. See the [additional frozen sample](extension/README.md) for a separate reference comparison.
+
+## Reliability gate
+
+[Combined 37-PR results](reliability-results.json) use separately approved dependency trees for each exact manifest and lock input. Run `python evaluation/tsc/reliability.py` after preparing the original reference trees and fetching the extension commits. This represents provisioned coverage. It does not predict coverage from automatic registry downloads.
+
+17 of 37 analyses remain incomplete (45.95%). Eight lack undeclared printj, seven have new diagnostics outside the findings and two include unsupported JavaScript. A strict under-10% gate would permit at most three incomplete results. Only one labelled positive and one prediction exist among 20 scored PRs. Both 95% Wilson lower bounds are 20.65%. Coverage and precision fail. The seven [API challenge pairs](api/README.md) and the [review pool](../review/README.md) remain separate.
+
+Use `evaluate_accuracy.py --require-coverage --require-release-precision MANIFEST` with an independent labelled manifest. Recall includes missed expected sites on abstentions. Zero expected positives gives undefined recall. Precision remains undefined with no predictions.

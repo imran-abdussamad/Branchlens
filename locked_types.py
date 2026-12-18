@@ -64,6 +64,94 @@ def fetch_bundle(pins):
     return bytes(output)
 
 
+class Layout(list):
+    """Unique network requests plus all installation paths for each archive."""
+    def __init__(self, paths, complete=True):
+        self.locations = {}
+        for path, pin in paths.items():
+            self.locations.setdefault(pin, []).append(path)
+        self.scope = 'full' if complete else 'bounded'
+        super().__init__(sorted(self.locations))
+
+
+class GraphLimit(ValueError):
+    pass
+
+
+def graph(lock, pnpm, roots, imported=()):
+    """Walk resolved lock edges. Keep nested versions distinct and stop cycles."""
+    packages = lock['packages']
+    paths, refs = {}, {}
+    queue = []
+
+    def place(path, name, ref):
+        if path in paths:
+            return
+        if len(paths) >= 512 or len(path) > 2048:
+            raise GraphLimit('Dependency layout exceeds limits')
+        if pnpm:
+            version = ref.split('(', 1)[0]
+            record = packages[name+'@'+version]['resolution']
+            if set(record) != {'integrity'}:
+                raise ValueError('Non-registry resolution')
+        else:
+            record = packages[path]
+            version = record['version']
+        pin = name, version, record['integrity']
+        canonical = url(pin)
+        if not pnpm and (record.get('link') or record['resolved'] != canonical):
+            raise ValueError('Non-registry dependency')
+        paths[path] = pin
+        refs[path] = ref
+        if len(set(paths.values())) > 80:
+            raise GraphLimit('Package transfer budget exceeded')
+        queue.append((path, name))
+
+    for name, ref in roots.items():
+        place('node_modules/'+name, name, ref)
+    for path, parent in queue:
+        record = (lock['snapshots'][parent+'@'+refs[path]] if pnpm else packages[path])
+        optional = record.get('optionalDependencies', {})
+        edges = {**record.get('dependencies', {}), **optional}
+        if not pnpm:
+            for name, spec in record.get('peerDependencies', {}).items():
+                if not record.get('peerDependenciesMeta', {}).get(name, {}).get('optional'):
+                    edges.setdefault(name, spec)
+        for name, ref in edges.items():
+            # Walk ancestors in Node lookup order. pnpm peer suffixes distinguish
+            # two instances of the same archive with different dependency sets.
+            prefix = path
+            while True:
+                target = (prefix+'/' if prefix else '')+'node_modules/'+name
+                if target in (paths if pnpm else packages):
+                    break
+                if not prefix:
+                    target = None
+                    break
+                prefix = prefix.rpartition('/node_modules/')[0]
+            if pnpm:
+                if target is None and name in optional:
+                    version = ref.split('(', 1)[0]
+                    package_key = name+'@'+version
+                    snapshot_key = name+'@'+ref
+                    # pnpm may omit platform-specific optional packages entirely.
+                    # Skip only a wholly absent optional edge; a half-present lock
+                    # entry is malformed and must remain an analysis gap.
+                    if package_key not in packages and snapshot_key not in lock['snapshots']:
+                        if name in imported:
+                            raise ValueError('Imported optional dependency absent from pnpm lock')
+                        continue
+                    if package_key not in packages or snapshot_key not in lock['snapshots']:
+                        raise ValueError('Incomplete optional dependency lock entry')
+                if target is None or refs[target] != ref:
+                    place(path+'/node_modules/'+name, name, ref)
+            elif target is not None:
+                place(target, name, None)
+            elif name not in optional:
+                raise ValueError('Dependency absent from npm lock')
+    return Layout(paths)
+
+
 def plan(manifest, npm, pnpm, imported):
     if manifest.get('workspaces') or (npm and pnpm):
         raise ValueError('Ambiguous dependency layout')
@@ -82,6 +170,37 @@ def plan(manifest, npm, pnpm, imported):
         if lock['lockfileVersion'] not in (2, 3):
             raise ValueError('Unsupported npm lock')
         root = lock['packages']['']
+    roots = {}
+    for group in GROUPS:
+        expected = manifest.get(group, {})
+        locked = root.get(group, {})
+        if set(expected) != set(locked):
+            raise ValueError('Stale lock')
+        for name, spec in expected.items():
+            entry = locked[name]
+            if (entry['specifier'] if pnpm else entry) != spec or re.search(r'[:/\\]', spec):
+                raise ValueError('Unsupported dependency specifier')
+            roots[name] = entry['version'] if pnpm else None
+    try:
+        return graph(lock, pnpm, roots, imported)
+    except GraphLimit:
+        # Do not weaken the network or expansion limits for large dev toolchains.
+        # Try every dependency of the imported packages and ambient types.
+        selected = {name: ref for name, ref in roots.items()
+                    if name in imported or name.startswith('@types/') or 'tsconfig' in name}
+        if selected:
+            try:
+                subset = graph(lock, pnpm, selected, imported)
+                subset.scope = 'imported'
+                return subset
+            except GraphLimit:
+                pass
+        return bounded_plan(lock, pnpm, roots, imported)
+
+
+def bounded_plan(lock, pnpm, roots, imported):
+    # Compatibility path for projects whose imported dev dependencies alone
+    # exceed the transfer limit. The artifact reports the narrower scope.
     packages = lock['packages']
     refs = {}
     pins = {}
@@ -106,16 +225,8 @@ def plan(manifest, npm, pnpm, imported):
         if len(pins) > 80:
             raise ValueError('Too many packages')
 
-    for group in GROUPS:
-        expected = manifest.get(group, {})
-        locked = root.get(group, {})
-        if set(expected) != set(locked):
-            raise ValueError('Stale lock')
-        for name, spec in expected.items():
-            entry = locked[name]
-            if (entry['specifier'] if pnpm else entry) != spec or re.search(r'[:/\\]', spec):
-                raise ValueError('Unsupported dependency specifier')
-            add(name, entry['version'] if pnpm else None)
+    for name, ref in roots.items():
+        add(name, ref)
     direct = imported & pins.keys()
     todo = list(direct)
     seen = set()
@@ -133,7 +244,7 @@ def plan(manifest, npm, pnpm, imported):
                 raise ValueError('Nested dependency')
             add(name, ref)
             todo.append(name)
-    return sorted(pins.values())
+    return Layout({'node_modules/'+n: pin for n, pin in pins.items()}, complete=False)
 
 
 def root_files(repo, sha):
@@ -230,16 +341,17 @@ def materialize(revisions, bundle, root):
         for sha, pins in revisions.items():
             if pin not in pins:
                 continue
-            counts = totals[sha]
-            counts[0] += len(files)
-            counts[1] += sum(map(len, files.values()))
-            if counts[0] > 10000 or counts[1] > 32_000_000:
-                raise ValueError('Dependency snapshot too large')
-            for name, data in files.items():
-                target = root / sha / 'node_modules' / pin[0] / name
-                target.parent.mkdir(parents=True, exist_ok=True)
-                with target.open('xb') as output:
-                    output.write(data)
+            for location in pins.locations[pin]:
+                counts = totals[sha]
+                counts[0] += len(files)
+                counts[1] += sum(map(len, files.values()))
+                if counts[0] > 10000 or counts[1] > 32_000_000:
+                    raise ValueError('Dependency snapshot too large')
+                for name, data in files.items():
+                    target = root / sha / location / name
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    with target.open('xb') as output:
+                        output.write(data)
     if stream.read(1):
         raise ValueError('Extra package bytes')
 
@@ -249,9 +361,10 @@ def approved_pair(repo, base, head, directory):
     files, keys = {}, {}
     for sha in {base, head}:
         inputs = root_files(repo, sha)
-        if set(inputs) != {'package.json'}:
-            raise ValueError('Only root manifests without locks can use snapshots')
-        keys[sha], files[sha] = read(directory, inputs['package.json'])
+        manifest = inputs.pop('package.json')
+        if len(inputs) > 1:
+            raise ValueError('Ambiguous root locks')
+        keys[sha], files[sha] = read(directory, manifest, next(iter(inputs.items()), None))
     return files, dict(base_manifest=keys[base], head_manifest=keys[head])
 
 
@@ -261,18 +374,22 @@ def analyze_locked(repo, base, head, bundle, root, *, snapshots=None, offline=Fa
     revisions = dict.fromkeys((base, head)) if offline else plans(repo, base, head)
     approved, provenance = None, {}
     status = 'unavailable'
-    if None not in revisions.values():
+    directory = snapshots or DIRECTORY
+    if not bundle:
+        try:
+            approved, provenance = approved_pair(repo, base, head, directory)
+            status = 'snapshot'
+        except (ValueError, TypeError, OSError, EOFError, AttributeError, KeyError):
+            pass
+    if approved is None and None not in revisions.values():
         try:
             materialize(revisions, bundle, root)
             status = 'direct' if any(revisions.values()) else 'no-dependencies'
+            if status == 'direct':
+                provenance['graph'] = {side: pins.scope if pins else 'empty'
+                                       for side, pins in [('base', revisions[base]), ('head', revisions[head])]}
         except Exception:
             pass  # Discard the entire partial snapshot.
-    elif not bundle:
-        try:
-            approved, provenance = approved_pair(repo, base, head, snapshots or DIRECTORY)
-            status = 'snapshot'
-        except Exception:
-            pass  # Missing, stale or malformed snapshots cannot clear a gap.
     report = analyze_core(repo, base, head, revision_types=root if status == 'direct' else None,
                           approved=approved)
     report['dependency_preparation'] = dict(status=status, base=len(revisions[base] or []),

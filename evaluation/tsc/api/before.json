@@ -1,0 +1,511 @@
+{
+  "original": {
+    "cases": 7,
+    "scored": 7,
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "abstentions": 4,
+    "precision": null,
+    "recall": null,
+    "labelled_predictions": 0,
+    "precision_wilson_95": null,
+    "precision_gate_passed": false,
+    "abstention_rate": 0.5714285714285714,
+    "results": [
+      {
+        "pr": "https://github.com/sindresorhus/ky/pull/848",
+        "scored": true,
+        "incomplete": false,
+        "gaps": 0,
+        "first_gap": "",
+        "tp": [],
+        "fp": [],
+        "fn": []
+      },
+      {
+        "pr": "https://github.com/sindresorhus/ky/pull/834",
+        "scored": true,
+        "incomplete": true,
+        "gaps": 6,
+        "first_gap": "New compiler error without a call finding: test/hooks.ts:1260 Property 'response' does not exist on type 'Error'.",
+        "tp": [],
+        "fp": [],
+        "fn": []
+      },
+      {
+        "pr": "https://github.com/sindresorhus/ky/pull/829",
+        "scored": true,
+        "incomplete": true,
+        "gaps": 3,
+        "first_gap": "New compiler error without a call finding: test/hooks.ts:1175 Type '\"GitHubError\"' is not assignable to type '\"HTTPError\"'.",
+        "tp": [],
+        "fp": [],
+        "fn": []
+      },
+      {
+        "pr": "https://github.com/sindresorhus/ky/pull/827",
+        "scored": true,
+        "incomplete": true,
+        "gaps": 21,
+        "first_gap": "New compiler error without a call finding: test/context.ts:139 Type 'boolean' is not assignable to type 'void | Request | Response | Promise<void | Request | Response>'.",
+        "tp": [],
+        "fp": [],
+        "fn": []
+      },
+      {
+        "pr": "https://github.com/unjs/ofetch/pull/626",
+        "scored": true,
+        "incomplete": true,
+        "gaps": 1,
+        "first_gap": "New compiler error without a call finding: src/fetch.ts:270 Argument of type 'Promise<string> | Promise<Blob> | Promise<ArrayBuffer>' is not assignable to parameter of type 'Promise<string>'.   Type 'Promise<Blob>' is not assignable to type 'Promise<",
+        "tp": [],
+        "fp": [],
+        "fn": []
+      },
+      {
+        "pr": "https://github.com/unjs/ofetch/pull/624",
+        "scored": true,
+        "incomplete": false,
+        "gaps": 0,
+        "first_gap": "",
+        "tp": [],
+        "fp": [],
+        "fn": []
+      },
+      {
+        "pr": "https://github.com/unjs/ofetch/pull/618",
+        "scored": true,
+        "incomplete": false,
+        "gaps": 0,
+        "first_gap": "",
+        "tp": [],
+        "fp": [],
+        "fn": []
+      }
+    ]
+  },
+  "frozen": {
+    "cases": 7,
+    "scored": 7,
+    "tp": 63,
+    "fp": 0,
+    "fn": 4,
+    "abstentions": 3,
+    "precision": 1.0,
+    "recall": 0.9402985074626866,
+    "labelled_predictions": 63,
+    "abstention_rate": 0.42857142857142855,
+    "results": [
+      {
+        "pr": "https://github.com/sindresorhus/ky/pull/848",
+        "scored": true,
+        "incomplete": false,
+        "gaps": 0,
+        "first_gap": "",
+        "tp": [],
+        "fp": [],
+        "fn": []
+      },
+      {
+        "pr": "https://github.com/sindresorhus/ky/pull/834",
+        "scored": true,
+        "incomplete": false,
+        "gaps": 0,
+        "first_gap": "",
+        "tp": [],
+        "fp": [],
+        "fn": []
+      },
+      {
+        "pr": "https://github.com/sindresorhus/ky/pull/829",
+        "scored": true,
+        "incomplete": true,
+        "gaps": 1,
+        "first_gap": "New compiler error without a call finding: test/hooks.ts:954 Property 'response' does not exist on type 'Error'.",
+        "tp": [
+          [
+            "test/context.ts",
+            38,
+            "Removed symbol reference"
+          ],
+          [
+            "test/hooks.ts",
+            985,
+            "Removed symbol reference"
+          ],
+          [
+            "test/hooks.ts",
+            988,
+            "Removed symbol reference"
+          ],
+          [
+            "test/http-error.ts",
+            214,
+            "Removed symbol reference"
+          ]
+        ],
+        "fp": [],
+        "fn": []
+      },
+      {
+        "pr": "https://github.com/sindresorhus/ky/pull/827",
+        "scored": true,
+        "incomplete": true,
+        "gaps": 21,
+        "first_gap": "New compiler error without a call finding: test/context.ts:27 Parameter '_request' implicitly has an 'any' type.",
+        "tp": [
+          [
+            "test/context.ts",
+            22,
+            "Call compatibility"
+          ],
+          [
+            "test/context.ts",
+            38,
+            "Removed symbol reference"
+          ],
+          [
+            "test/context.ts",
+            73,
+            "Call compatibility"
+          ],
+          [
+            "test/context.ts",
+            84,
+            "Call compatibility"
+          ],
+          [
+            "test/context.ts",
+            113,
+            "Call compatibility"
+          ],
+          [
+            "test/context.ts",
+            168,
+            "Call compatibility"
+          ],
+          [
+            "test/formdata-searchparams.ts",
+            98,
+            "Call compatibility"
+          ],
+          [
+            "test/hooks.ts",
+            40,
+            "Call compatibility"
+          ],
+          [
+            "test/hooks.ts",
+            86,
+            "Call compatibility"
+          ],
+          [
+            "test/hooks.ts",
+            117,
+            "Call compatibility"
+          ],
+          [
+            "test/hooks.ts",
+            143,
+            "Call compatibility"
+          ],
+          [
+            "test/hooks.ts",
+            174,
+            "Call compatibility"
+          ],
+          [
+            "test/hooks.ts",
+            200,
+            "Call compatibility"
+          ],
+          [
+            "test/hooks.ts",
+            223,
+            "Call compatibility"
+          ],
+          [
+            "test/hooks.ts",
+            265,
+            "Call compatibility"
+          ],
+          [
+            "test/hooks.ts",
+            294,
+            "Call compatibility"
+          ],
+          [
+            "test/hooks.ts",
+            324,
+            "Call compatibility"
+          ],
+          [
+            "test/hooks.ts",
+            405,
+            "Call compatibility"
+          ],
+          [
+            "test/hooks.ts",
+            440,
+            "Call compatibility"
+          ],
+          [
+            "test/hooks.ts",
+            480,
+            "Call compatibility"
+          ],
+          [
+            "test/hooks.ts",
+            877,
+            "Call compatibility"
+          ],
+          [
+            "test/hooks.ts",
+            910,
+            "Call compatibility"
+          ],
+          [
+            "test/hooks.ts",
+            950,
+            "Call compatibility"
+          ],
+          [
+            "test/hooks.ts",
+            985,
+            "Call compatibility"
+          ],
+          [
+            "test/hooks.ts",
+            1027,
+            "Call compatibility"
+          ],
+          [
+            "test/hooks.ts",
+            1060,
+            "Call compatibility"
+          ],
+          [
+            "test/hooks.ts",
+            1214,
+            "Call compatibility"
+          ],
+          [
+            "test/hooks.ts",
+            1251,
+            "Call compatibility"
+          ],
+          [
+            "test/hooks.ts",
+            1285,
+            "Call compatibility"
+          ],
+          [
+            "test/hooks.ts",
+            1323,
+            "Call compatibility"
+          ],
+          [
+            "test/hooks.ts",
+            1365,
+            "Call compatibility"
+          ],
+          [
+            "test/hooks.ts",
+            1412,
+            "Call compatibility"
+          ],
+          [
+            "test/hooks.ts",
+            1456,
+            "Call compatibility"
+          ],
+          [
+            "test/hooks.ts",
+            1494,
+            "Call compatibility"
+          ],
+          [
+            "test/hooks.ts",
+            1535,
+            "Call compatibility"
+          ],
+          [
+            "test/hooks.ts",
+            1572,
+            "Call compatibility"
+          ],
+          [
+            "test/hooks.ts",
+            1612,
+            "Call compatibility"
+          ],
+          [
+            "test/hooks.ts",
+            1658,
+            "Call compatibility"
+          ],
+          [
+            "test/hooks.ts",
+            1699,
+            "Call compatibility"
+          ],
+          [
+            "test/hooks.ts",
+            1759,
+            "Call compatibility"
+          ],
+          [
+            "test/hooks.ts",
+            1797,
+            "Call compatibility"
+          ],
+          [
+            "test/hooks.ts",
+            1847,
+            "Call compatibility"
+          ],
+          [
+            "test/hooks.ts",
+            1890,
+            "Call compatibility"
+          ],
+          [
+            "test/hooks.ts",
+            1933,
+            "Call compatibility"
+          ],
+          [
+            "test/hooks.ts",
+            1974,
+            "Call compatibility"
+          ],
+          [
+            "test/hooks.ts",
+            2020,
+            "Call compatibility"
+          ],
+          [
+            "test/hooks.ts",
+            2070,
+            "Call compatibility"
+          ],
+          [
+            "test/hooks.ts",
+            2122,
+            "Call compatibility"
+          ],
+          [
+            "test/http-error.ts",
+            226,
+            "Call compatibility"
+          ],
+          [
+            "test/http-error.ts",
+            230,
+            "Removed symbol reference"
+          ],
+          [
+            "test/http-error.ts",
+            522,
+            "Call compatibility"
+          ],
+          [
+            "test/main.ts",
+            599,
+            "Call compatibility"
+          ],
+          [
+            "test/main.ts",
+            615,
+            "Call compatibility"
+          ],
+          [
+            "test/methods.ts",
+            12,
+            "Call compatibility"
+          ],
+          [
+            "test/methods.ts",
+            36,
+            "Call compatibility"
+          ],
+          [
+            "test/methods.ts",
+            60,
+            "Call compatibility"
+          ],
+          [
+            "test/stream.ts",
+            131,
+            "Call compatibility"
+          ],
+          [
+            "test/stream.ts",
+            201,
+            "Call compatibility"
+          ],
+          [
+            "test/stream.ts",
+            331,
+            "Call compatibility"
+          ]
+        ],
+        "fp": [],
+        "fn": [
+          [
+            "test/hooks.ts",
+            2167,
+            "Call compatibility"
+          ],
+          [
+            "test/hooks.ts",
+            2219,
+            "Call compatibility"
+          ],
+          [
+            "test/hooks.ts",
+            2276,
+            "Call compatibility"
+          ],
+          [
+            "test/hooks.ts",
+            2334,
+            "Call compatibility"
+          ]
+        ]
+      },
+      {
+        "pr": "https://github.com/unjs/ofetch/pull/626",
+        "scored": true,
+        "incomplete": true,
+        "gaps": 1,
+        "first_gap": "New compiler error without a call finding: src/fetch.ts:270 Argument of type 'Promise<string> | Promise<Blob> | Promise<ArrayBuffer>' is not assignable to parameter of type 'Promise<string>'.   Type 'Promise<Blob>' is not assignable to type 'Promise<",
+        "tp": [],
+        "fp": [],
+        "fn": []
+      },
+      {
+        "pr": "https://github.com/unjs/ofetch/pull/624",
+        "scored": true,
+        "incomplete": false,
+        "gaps": 0,
+        "first_gap": "",
+        "tp": [],
+        "fp": [],
+        "fn": []
+      },
+      {
+        "pr": "https://github.com/unjs/ofetch/pull/618",
+        "scored": true,
+        "incomplete": false,
+        "gaps": 0,
+        "first_gap": "",
+        "tp": [],
+        "fp": [],
+        "fn": []
+      }
+    ],
+    "release_eligible": false
+  }
+}

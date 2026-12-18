@@ -1,7 +1,7 @@
 // Resolve imports using only the files committed to this Git revision.
 const fs = require('node:fs');
 const path = require('node:path').posix;
-const ts = require('./vendor/typescript.cjs');
+const ts = require('./vendor/compiler.cjs');
 const {files, configs, imports} = JSON.parse(fs.readFileSync(0, 'utf8'));
 const root = '/repository';
 const absolute = p => path.join(root,p);

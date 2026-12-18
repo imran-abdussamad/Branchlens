@@ -46,6 +46,21 @@ class CoreRegressions(unittest.TestCase):
     def sites(self, report):
         return [(f['path'], f['line']) for f in report['findings']]
 
+    def test_duplicate_calls_unchanged_file(self):
+        source = "import {f} from './a';\nf(1);\nf(1);\n"
+        result = self.review({'a.ts': ONE_ARG, 'b.ts': source}, {'a.ts': TWO_ARGS})
+        self.assertEqual(sorted((f['path'], f['line']) for f in result['findings']),
+                         [('b.ts', 2), ('b.ts', 3)])
+        self.assertFalse(result['incomplete'])
+
+    def test_duplicate_calls_ambiguous(self):
+        source = "import {f} from './a';\nf(1);\nf(1);\n"
+        same_line = "import {f} from './a';\nf(1); f(1);\n"
+        result = self.review({'a.ts': ONE_ARG, 'b.ts': source, 'c.ts': same_line},
+                             {'a.ts': TWO_ARGS, 'b.ts': source+'// edited\n'})
+        self.assertEqual(result['findings'], [])
+        self.assertTrue(result['incomplete'])
+
     def test_interface_change_breaks_caller_of_unchanged_function(self):
         report = self.review(
             {'a.ts': 'export interface O{a:number}\nexport function f(o:O){return o.a}\n',

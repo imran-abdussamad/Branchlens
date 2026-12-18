@@ -56,6 +56,7 @@ def prepare():
 
 
 def sandbox(args, install):
+    privileged = os.environ.get('BRANCHLENS_PRIVILEGED_SANDBOX') == '1'
     flags = ['bwrap', '--die-with-parent', '--new-session', '--unshare-pid', '--unshare-ipc',
              '--unshare-uts', '--ro-bind', '/usr', '/usr', '--symlink', 'usr/bin', '/bin',
              '--symlink', 'usr/lib', '/lib', '--symlink', 'usr/lib64', '/lib64',
@@ -63,11 +64,22 @@ def sandbox(args, install):
              '--tmpfs', '/tmp', '--clearenv', '--setenv', 'PATH', '/node/bin:/usr/bin',
              '--setenv', 'HOME', '/tmp', '--setenv', 'CI', 'true']
     if install:
-        flags += ['--unshare-user', '--ro-bind', '/etc/resolv.conf', '/etc/resolv.conf',
+        if privileged:
+            # Hosted runners may disable unprivileged user namespaces. Use the
+            # runner's sudo capability for the mount namespace; install scripts
+            # remain disabled and the writable install tree is chowned afterward.
+            flags = ['sudo'] + flags
+        else:
+            flags += ['--unshare-user']
+        flags += ['--ro-bind', '/etc/resolv.conf', '/etc/resolv.conf',
                   '--ro-bind', '/etc/ssl/certs', '/etc/ssl/certs']
         for name in ('HTTPS_PROXY', 'HTTP_PROXY', 'NO_PROXY', 'NODE_EXTRA_CA_CERTS'):
             if name in os.environ:
                 flags += ['--setenv', name, os.environ[name]]
+    elif privileged:
+        # The compiler must not access the network. Root creates the network
+        # namespace; bubblewrap still restricts its filesystem and processes.
+        flags = ['sudo', 'unshare', '-n', '--'] + flags
     else:
         flags = ['unshare', '-Urn', '--'] + flags
     return flags + args
@@ -78,11 +90,18 @@ def install(key):
     if (folder/'success').exists():
         return
     options = ['--bind', str(folder), '/work', '--chdir', '/work']
+    frozen_npm_lock = folder/'package-lock.json'
+    lock_digest = hashlib.sha256(frozen_npm_lock.read_bytes()).hexdigest() if frozen_npm_lock.is_file() else None
     if (folder/'pnpm-lock.yaml').exists():
         pnpm = Path('harness/node_modules/pnpm').resolve()
         options += ['--ro-bind', str(pnpm), '/pnpm', 'node', '/pnpm/bin/pnpm.cjs',
                     'install', '--frozen-lockfile', '--node-linker=hoisted',
                     '--ignore-scripts', '--ignore-pnpmfile', '--fetch-retries=1']
+    elif lock_digest:
+        # npm install may rewrite lock metadata with the runner's npm version.
+        # npm ci consumes the frozen lock without updating the reviewed input.
+        options += ['npm', 'ci', '--ignore-scripts', '--legacy-peer-deps', '--no-audit',
+                    '--no-fund', '--fetch-retries=1', '--omit=optional']
     else:
         options += ['npm', 'install', '--ignore-scripts', '--legacy-peer-deps', '--no-audit',
                     '--no-fund', '--fetch-retries=1', '--omit=optional']
@@ -91,6 +110,10 @@ def install(key):
             rc = subprocess.run(sandbox(options, True), stdout=log, stderr=log, timeout=400).returncode
         except subprocess.TimeoutExpired:
             rc = 124
+    if rc == 0 and lock_digest and hashlib.sha256(frozen_npm_lock.read_bytes()).hexdigest() != lock_digest:
+        raise ValueError('npm ci modified the frozen package-lock.json')
+    if os.environ.get('BRANCHLENS_PRIVILEGED_SANDBOX') == '1':
+        subprocess.run(['sudo', 'chown', '-R', f'{os.getuid()}:{os.getgid()}', str(folder)], check=True)
     if rc == 0 and (folder/'node_modules').is_dir():
         (folder/'success').touch()
     print('install', key[:8], rc, flush=True)
