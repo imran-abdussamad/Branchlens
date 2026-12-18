@@ -100,11 +100,11 @@ function addResolutionFallbacks(host,options,map,root,revision,trace,outputs){
 function declarationOutputs(projects,root){
  const targets=new Map();
  for(const {config,options,roots} of projects){
-  if(!config || !options.rootDir || !(options.declaration || options.composite) ||
+  if(!config || !(options.declaration || options.composite) ||
      !(options.outDir || options.declarationDir) || options.outFile || options.noEmit)continue;
   for(const file of roots){
    if(file.includes('/node_modules/') || !/\.[cm]?tsx?$/.test(file) ||
-      /\.d\.[cm]?ts$/.test(file) || !file.startsWith(options.rootDir+'/'))continue;
+      /\.d\.[cm]?ts$/.test(file) || options.rootDir && !file.startsWith(options.rootDir+'/'))continue;
    const parsed={options:{...options,configFilePath:config},fileNames:roots,errors:[]};
    const names=ts.getOutputFileNames(parsed,file,false);
    for(const output of names){
@@ -185,7 +185,7 @@ function index(files,revision){
  }
  if(ts.isCallExpression(n)||ts.isNewExpression(n)){const target=ts.isPropertyAccessExpression(n.expression)?n.expression.name:n.expression;const s=checker.getSymbolAtLocation(target), k=key(s);if(k){const resolved=s.flags&ts.SymbolFlags.Alias?checker.getAliasedSymbol(s):s;const d=resolved.valueDeclaration||resolved.declarations[0];const signature=checker.getResolvedSignature(n);calls.push({...loc(n),offset:n.getStart(),key:k,text:n.getText(),symbol:resolved.getName(),declaration:loc(d),signature:signature?checker.signatureToString(signature):'',errors:attributed.get(n)||[]});}}
  ts.forEachChild(n,visit); } visit(f);
- } } return {members,symbols,references,errors:[...errors.values()],calls:[...new Map(calls.map(c=>[JSON.stringify(c),c])).values()],broken:[...new Map(broken.map(c=>[JSON.stringify(c),c])).values()],gaps,supplementalGaps};
+ } } return {members,symbols,references,errors:[...errors.values()],calls:[...new Map(calls.map(c=>[JSON.stringify(c),c])).values()],broken:[...new Map(broken.map(c=>[JSON.stringify(c),c])).values()],gaps,supplementalGaps,outputs};
 }
 function groupByKey(calls){const groups=new Map();for(const c of calls){if(!groups.has(c.key))groups.set(c.key,[]);groups.get(c.key).push(c);}return groups;}
 const a=index(input.base,'base'),b=index(input.head,'head'),changed=new Set(input.changed), findings=[],test_coverage=[],tests=new Set(),explained=new Set();
@@ -248,4 +248,6 @@ const unexplainedRows=introduced.filter(e=>!e.supplemental);
 const unexplained=unexplainedRows.slice(0,20).map(e=>'New compiler error without a call finding: '+e.path+':'+e.line+' '+e.message);
 if(unexplainedRows.length>20)unexplained.push((unexplainedRows.length-20)+' more new compiler errors');
 for(const f of changed)if(isTest(f))tests.add(f);
-const gaps=[...new Set([...a.gaps,...b.gaps,...input.gaps,...unexplained])];console.log(JSON.stringify({version:2,resolution_fallbacks:resolutionFallbacks,compiler:ts.version,engine:'typescript-checker',base:input.base_sha,head:input.head_sha,decision:findings.length?'review':gaps.length?'incomplete':'no_detected_breakage',incomplete:!!gaps.length,analysis_gaps:gaps,supplemental_diagnostics:supplementalDiagnostics,supplemental_gaps:[...new Set([...a.supplementalGaps,...b.supplementalGaps])],findings,test_coverage,tests:[...tests].filter(f=>Object.hasOwn(input.head,f)&&/\.[cm]?tsx?$/.test(f)).sort(),next_actions:[...(findings.length?['Fix flagged call sites']:[]),...(test_coverage.some(t=>t.status==='no_reference')?['Add or identify tests for unreferenced symbols']:[]),...(gaps.length?['Resolve analysis gaps']:[]),...(supplementalDiagnostics.length?['Review supplemental test diagnostics outside the configured project']:[])]}));
+const generatedOutput=path=>[a.outputs,b.outputs].some(outputs=>{const source=outputs.get('/repo/'+path);return typeof source==='string'&&source.startsWith('/repo/')&&!source.includes('/node_modules/');});
+const unsupported=input.changed.filter(path=>/\\.(?:py|go|js|jsx)$/.test(path)&&!generatedOutput(path)).map(path=>'Unsupported changed source: '+path);
+const gaps=[...new Set([...a.gaps,...b.gaps,...input.gaps,...unsupported,...unexplained])];console.log(JSON.stringify({version:2,resolution_fallbacks:resolutionFallbacks,compiler:ts.version,engine:'typescript-checker',base:input.base_sha,head:input.head_sha,decision:findings.length?'review':gaps.length?'incomplete':'no_detected_breakage',incomplete:!!gaps.length,analysis_gaps:gaps,supplemental_diagnostics:supplementalDiagnostics,supplemental_gaps:[...new Set([...a.supplementalGaps,...b.supplementalGaps])],findings,test_coverage,tests:[...tests].filter(f=>Object.hasOwn(input.head,f)&&/\.[cm]?tsx?$/.test(f)).sort(),next_actions:[...(findings.length?['Fix flagged call sites']:[]),...(test_coverage.some(t=>t.status==='no_reference')?['Add or identify tests for unreferenced symbols']:[]),...(gaps.length?['Resolve analysis gaps']:[]),...(supplementalDiagnostics.length?['Review supplemental test diagnostics outside the configured project']:[])]}));
