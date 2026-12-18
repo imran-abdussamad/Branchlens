@@ -1,4 +1,4 @@
-import json, subprocess, os
+import json, subprocess, os, re
 from pathlib import Path
 from review import AnalysisLimitExceeded, git, paths
 from analysis_process import analysis_environment, node_command
@@ -11,6 +11,12 @@ MAX_SOURCE_FILES = 10_000
 MAX_TREE_ENTRIES = 100_000
 # npm lockfiles are never compiler input and are often larger than the file limit.
 LOCKFILES = ('package-lock.json', 'npm-shrinkwrap.json')
+
+def is_test_path(path):
+    excluded = r'(^|/)(fixtures?|__fixtures__|mocks?|__mocks__|snapshots?|__snapshots__)(/|$)'
+    included = r'(\.(test|spec)\.[cm]?[jt]sx?$|(^|/)(__tests__|tests?)/)'
+    return not re.search(excluded, path, re.I) and bool(re.search(included, path, re.I))
+
 
 # Only the operator can select the trusted declaration directory.
 def declarations(root, gaps):
@@ -59,7 +65,8 @@ def analyze_core(repo,base,head,*,revision_types=None,approved=None):
             path = raw.decode('utf-8','strict')
             if kind != b'blob' or mode == b'120000':
                 continue
-            if path.endswith(('.ts','.tsx','.mts','.cts','.json')) and not any(x in path.split('/') for x in ('node_modules','.branchlens')):
+            if (path.endswith(('.ts','.tsx','.mts','.cts','.json')) or
+                    is_test_path(path) and path.endswith(('.js','.jsx','.mjs','.cjs'))) and not any(x in path.split('/') for x in ('node_modules','.branchlens')):
                 count = int(size)
                 if path.endswith('.json'):
                     if path.rsplit('/',1)[-1] in LOCKFILES:
