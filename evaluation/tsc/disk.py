@@ -55,6 +55,35 @@ def prepare():
     return snapshots
 
 
+def stage_reference_locks(mapping):
+    """Bind the original 23-pair replay to the reviewed install inputs."""
+    reference = json.loads((HERE/'compiler.json').read_text())
+    if mapping != {sha: row['inputs'] for sha, row in reference.items()}:
+        raise ValueError('Frozen dependency input mapping changed')
+    for key in set(mapping.values()):
+        records = {(r['lock'], r['lock_sha256']) for r in reference.values()
+                   if r['inputs'] == key}
+        if len(records) != 1:
+            raise ValueError(f'Conflicting lock records for {key}')
+        name, digest = records.pop()
+        folder = WORK/'installs'/key
+        target = folder/name
+        npm = name == 'package-lock.json'
+        source = HERE/'npm-locks'/(key+'.json') if npm else target
+        data = source.read_bytes()
+        if hashlib.sha256(data).hexdigest() != digest:
+            raise ValueError(f'Frozen lock hash mismatch for {key}')
+        if npm:
+            if (folder/'pnpm-lock.yaml').exists():
+                raise ValueError(f'Unexpected pnpm lock for {key}')
+            if target.exists() and target.read_bytes() != data:
+                raise ValueError(f'Stale npm lock for {key}. Use a clean tsc-work directory')
+            if not target.exists():
+                if (folder/'success').exists():
+                    raise ValueError(f'Cached install without a lock for {key}')
+                target.write_bytes(data)
+
+
 def sandbox(args, install):
     privileged = os.environ.get('BRANCHLENS_PRIVILEGED_SANDBOX') == '1'
     flags = ['bwrap', '--die-with-parent', '--new-session', '--unshare-pid', '--unshare-ipc',
@@ -143,6 +172,7 @@ def compile_snapshot(pair):
 
 if __name__ == '__main__':
     mapping = prepare()
+    stage_reference_locks(mapping)
     with ThreadPoolExecutor(5) as pool:
         list(pool.map(install, dict.fromkeys(mapping.values())))
     with ThreadPoolExecutor(3) as pool:

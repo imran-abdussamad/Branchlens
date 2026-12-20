@@ -39,7 +39,7 @@ The [per-PR results](results.json) list predictions, gap counts and the first ga
 
 The [selection plan and 23 pairs](https://github.com/imran-abdussamad/Branchlens/tree/ba5dc599ab0a9e9ca6a7b9f8dc2a830e05885ce7/evaluation/tsc) were committed before measurement. The sample uses six libraries and excludes the previous 200 head commits. The [compiler evidence and labels](https://github.com/imran-abdussamad/Branchlens/tree/a9fd1ac85f42e63c0046e5bfefb4e4d8c77de029/evaluation/tsc) were committed before running BranchLens. All 23 PRs stayed in both abstention denominators. This convenience sample is too small to establish population accuracy.
 
-All 35 distinct snapshots used real files on disk. Bubblewrap isolated package installation from the checkout and home directory. Only dependency metadata and available pnpm lockfiles were staged for installation. Network access was available to fetch packages. Lifecycle scripts were disabled. The 10 distinct install inputs were cached by SHA-256 and all installed successfully. Consola, defu and ofetch used frozen pnpm locks. Ky, mitt and p-queue lacked locks. Their npm resolutions can drift. [Compiler records](compiler.json) include the lock digests. An exact historical environment cannot be assumed.
+All 35 distinct snapshots used real files on disk. Bubblewrap isolated package installation from the checkout and home directory. Only dependency metadata and available pnpm lockfiles were staged for installation. Network access was available to fetch packages. Lifecycle scripts were disabled. The 10 distinct install inputs were cached by SHA-256 and all installed successfully. Consola, defu and ofetch used frozen pnpm locks. Ky, mitt and p-queue lacked upstream locks. The seven npm lockfiles in [npm-locks](npm-locks) were reconstructed from the filtered manifests using npm 11.21.3 with `--package-lock-only --before=2026-12-13T14:06:00Z` and the original install flags. Each file is named by its dependency input hash. All seven match the SHA-256 digests recorded in [compiler.json](compiler.json). The replay checks all ten lock hashes before installation and uses npm ci for those seven inputs. Start with an empty tsc-work directory when replacing a stale installation.
 
 Each distinct revision ran the trusted TypeScript 5.9.3 CLI with `--noEmit --pretty false --project tsconfig.json` under a read-only mount with networking disabled. Composite projects used a temporary build-info file. The reference and BranchLens share a compiler version. Reference labels use the independent on-disk program and CLI diagnostics, without BranchLens resolution or matching code. Files outside the configured compiler program are not certified clean.
 
@@ -55,6 +55,7 @@ npm install --prefix harness --ignore-scripts --no-audit --no-fund pnpm@10.33.4
 python evaluation/tsc/fetch.py
 python evaluation/tsc/disk.py
 python evaluation/tsc/diff.py > diagnostics.json
+python evaluation/tsc/verify_reference.py
 ```
 
 Compare the diagnostics and lock hashes with the frozen reference before replaying. If they differ, investigate and label the new run separately. The replay always reads the committed labels.
