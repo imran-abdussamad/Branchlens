@@ -138,6 +138,10 @@ def install(key):
         return
     options = ['--bind', str(folder), '/work', '--chdir', '/work']
     frozen_npm_lock = folder/'package-lock.json'
+    if frozen_npm_lock.is_file():
+        # npm ci only needs to read the reviewed lockfile. Mount that evidence
+        # read-only so npm cannot silently rewrite it during installation.
+        options += ['--ro-bind', str(frozen_npm_lock), '/work/package-lock.json']
     lock_digest = hashlib.sha256(frozen_npm_lock.read_bytes()).hexdigest() if frozen_npm_lock.is_file() else None
     if (folder/'pnpm-lock.yaml').exists():
         pnpm = Path('harness/node_modules/pnpm').resolve()
