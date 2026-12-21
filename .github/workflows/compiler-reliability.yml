@@ -61,7 +61,7 @@ jobs:
       - name: Fetch and compile the 14-pair extension
         run: |
           python evaluation/tsc/extension/fetch_pairs.py
-          python evaluation/tsc/extension/reference.py
+          BRANCHLENS_PRIVILEGED_SANDBOX=1 python evaluation/tsc/extension/reference.py
           python evaluation/tsc/extension/replay.py > tsc-work/extension-replay.json
       - name: Re-run the combined 37-pair reliability evaluation
         run: python evaluation/tsc/reliability.py > tsc-work/reliability-results.json
@@ -106,6 +106,8 @@ jobs:
             tsc-work/summary.md
             tsc-work/mapping.json
             tsc-work/extension/mapping.json
+            tsc-work/extension/*.txt
+            tsc-work/extension/*.rc
             tsc-work/*.log
             tsc-work/*.txt
             tsc-work/*.rc
