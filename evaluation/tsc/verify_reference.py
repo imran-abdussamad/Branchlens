@@ -28,7 +28,11 @@ for sha, record in reference.items():
         raise SystemExit(f"Missing frozen lock for {sha}")
     digest = hashlib.sha256(lock.read_bytes()).hexdigest()
     if digest != record["lock_sha256"]:
-        raise SystemExit(f"Lock hash drift for {sha}")
+        raise SystemExit(
+            f"Lock hash drift for {sha}; path={lock}; "
+            f"expected={record['lock_sha256']}; actual={digest}; "
+            f"bytes={lock.stat().st_size}"
+        )
     status = WORK / (sha + ".rc")
     if not status.is_file() or int(status.read_text()) != record["returncode"]:
         raise SystemExit(f"Compiler exit-code drift for {sha}")
