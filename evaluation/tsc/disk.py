@@ -135,7 +135,7 @@ def verify_frozen_locks(mapping, phase):
 def install(key):
     folder = WORK/'installs'/key
     if (folder/'success').exists():
-        return
+        return 0
     options = ['--bind', str(folder), '/work', '--chdir', '/work']
     frozen_npm_lock = folder/'package-lock.json'
     if frozen_npm_lock.is_file():
@@ -168,6 +168,20 @@ def install(key):
     if rc == 0 and (folder/'node_modules').is_dir():
         (folder/'success').touch()
     print('install', key[:8], rc, flush=True)
+    return rc
+
+
+def install_reference(key):
+    """Require a usable install before comparing the frozen compiler outputs."""
+    folder = WORK/'installs'/key
+    log = WORK / f"{key}.log"
+    rc = install(key)
+    if rc:
+        reason = 'timeout (exit 124)' if rc == 124 else f'exit {rc}'
+        raise RuntimeError(f'Dependency install failed for {key}: {reason}. See {log}')
+    if not (folder/'success').is_file() or not (folder/'node_modules').is_dir():
+        raise RuntimeError(f'Incomplete dependency install for {key}: missing success marker or '
+                           f'node_modules. See {log}. Retry with a clean tsc-work directory.')
 
 
 def compile_snapshot(pair):
@@ -196,7 +210,7 @@ if __name__ == '__main__':
     mapping = prepare()
     stage_reference_locks(mapping)
     with ThreadPoolExecutor(5) as pool:
-        list(pool.map(install, dict.fromkeys(mapping.values())))
+        list(pool.map(install_reference, dict.fromkeys(mapping.values())))
     verify_frozen_locks(mapping, 'after dependency installation')
     with ThreadPoolExecutor(3) as pool:
         list(pool.map(compile_snapshot, mapping.items()))
