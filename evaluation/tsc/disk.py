@@ -114,6 +114,24 @@ def sandbox(args, install):
     return flags + args
 
 
+def verify_frozen_locks(mapping, phase):
+    """Check reviewed lock bytes at phase boundaries to identify unexpected mutation."""
+    reference = json.loads((HERE/'compiler.json').read_text())
+    for sha, record in reference.items():
+        if mapping.get(sha) != record['inputs']:
+            raise ValueError(f'{phase}: dependency mapping drift for {sha}')
+        lock = WORK/'installs'/record['inputs']/record['lock']
+        if not lock.is_file():
+            raise ValueError(f'{phase}: missing frozen lock for {sha}: {lock}')
+        actual = hashlib.sha256(lock.read_bytes()).hexdigest()
+        expected = record['lock_sha256']
+        if actual != expected:
+            raise ValueError(
+                f'{phase}: lock hash drift for {sha}; path={lock}; '
+                f'expected={expected}; actual={actual}; bytes={lock.stat().st_size}'
+            )
+
+
 def install(key):
     folder = WORK/'installs'/key
     if (folder/'success').exists():
@@ -175,5 +193,7 @@ if __name__ == '__main__':
     stage_reference_locks(mapping)
     with ThreadPoolExecutor(5) as pool:
         list(pool.map(install, dict.fromkeys(mapping.values())))
+    verify_frozen_locks(mapping, 'after dependency installation')
     with ThreadPoolExecutor(3) as pool:
         list(pool.map(compile_snapshot, mapping.items()))
+    verify_frozen_locks(mapping, 'after compiler replay')
