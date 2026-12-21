@@ -130,6 +130,32 @@ function declarationOutputs(projects,root){
  }
  return targets;
 }
+// A missing bare import may be a path alias. Record only what the nearest
+// manifest proves. Never infer a version or fetch a package from source text.
+function inspectImport(file, diagnostic, map, manifests) {
+ const token=ts.getTokenAtPosition(file,diagnostic.start);
+ if(!ts.isStringLiteralLike(token))return;
+ const specifier=token.text;
+ if(!/^(?:@[a-z0-9_.-]+\/)?[a-z0-9_-][a-z0-9_.-]*(?:\/.*)?$/i.test(specifier))return;
+ const name=specifier.split('/').slice(0,specifier.startsWith('@')?2:1).join('/');
+ for(let dir=p.dirname(file.fileName);dir!=='/';dir=p.dirname(dir)){
+  const path=dir+'/package.json';
+  if(!map.has(path))continue;
+  if(!manifests.has(path)){
+   try{manifests.set(path,JSON.parse(map.get(path)));}catch{manifests.set(path,null);}
+  }
+  const pkg=manifests.get(path);
+  const manifest=path.slice('/repo/'.length);
+  if(!pkg||typeof pkg!=='object'||Array.isArray(pkg))return {specifier,manifest,state:'invalid'};
+  if(pkg.name===name)return {specifier,manifest,state:'self'};
+  const declared=['dependencies','devDependencies','peerDependencies','optionalDependencies']
+   .some(field=>pkg[field] && typeof pkg[field]==='object' && Object.hasOwn(pkg[field],name));
+  return {specifier,manifest,state:declared?'declared':'unlisted'};
+ }
+ return {specifier,manifest:null,state:'missing'};
+}
+
+const importGaps=new Map();
 const resolutionFallbacks=[];
 function index(files,revision){
  files={...(input.dependencies||{}),...files};
@@ -140,6 +166,7 @@ function index(files,revision){
  const sys={...ts.sys,fileExists:f=>map.has(f),readFile:f=>map.get(f),directoryExists:hasDirectory,getCurrentDirectory:()=>root,readDirectory:(d,ext,exclude,include,depth)=>ts.matchFiles(d,ext,exclude,include,true,root,depth,x=>({files:[...map.keys()].filter(f=>p.dirname(f)===x).map(f=>p.basename(f)),directories:[...dirs].filter(f=>p.dirname(f)===x).map(f=>p.basename(f))}),x=>x),getDirectories:d=>[...dirs].filter(x=>p.dirname(x)===d),realpath:f=>f};
  const defaults={noEmit:true,strict:true,target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.NodeNext,moduleResolution:ts.ModuleResolutionKind.NodeNext};
  const configs=[...map.keys()].filter(f=>!f.includes("/node_modules/")&&/\/tsconfig(?:\.[^/]+)?\.json$/.test(f));
+ const manifests=new Map();
  const members=new Map(), projects=[], gaps=[], supplementalGaps=[], symbols=new Map(), calls=[], broken=[], references=[], errors=new Map();
  for(const config of configs){const c=ts.readConfigFile(config,sys.readFile); const parsed=ts.parseJsonConfigFileContent(c.config||{},sys,p.dirname(config),{},config); gaps.push(...[c.error,...parsed.errors].filter(Boolean).map(d=>config+': '+ts.flattenDiagnosticMessageText(d.messageText,' '))); projects.push({config,options:parsed.options,roots:parsed.fileNames,references:parsed.projectReferences});}
  const sources=[...map.keys()].filter(f=>!f.includes('/node_modules/') && /\.[cm]?tsx?$/.test(f));
@@ -179,7 +206,18 @@ function index(files,revision){
    .map(d => [d.start, d]));
  const lines = f.text.split(/\r?\n/); const attributed=new Map();
  for(const d of [...program.getSyntacticDiagnostics(f),...diagnostics]){if(d.start===undefined)continue; const line=f.getLineAndCharacterOfPosition(d.start).line+1; const e={path:f.fileName.slice(6),line,code:d.code,message:ts.flattenDiagnosticMessageText(d.messageText,' '),source:lines[line-1]?.trim(),supplemental:Boolean(advisoryExtra?.has(f.fileName))}; errors.set([e.path,d.start,e.code].join(':'),e); const owner=CALL_ERRORS.has(d.code)&&enclosingCall(f,d.start); if(owner){if(!attributed.has(owner))attributed.set(owner,[]);attributed.get(owner).push({code:d.code,line,message:e.message});}}
- for(const d of diagnostics.filter(d=>[2304,2305,2306,2339,2459,2614,2724,2551,2307].includes(d.code))){if(d.start===undefined)continue; const line=f.getLineAndCharacterOfPosition(d.start).line+1; broken.push({path:f.fileName.slice(6),line,code:d.code,message:ts.flattenDiagnosticMessageText(d.messageText," "),token:f.text.slice(d.start,d.start+d.length),source:lines[line-1]?.trim()});} for(const d of diagnostics.filter(d=>[2307,2792,7016,2304,6305].includes(d.code))) gaps.push(f.fileName.slice(6)+': '+ts.flattenDiagnosticMessageText(d.messageText,' '));
+ for(const d of diagnostics.filter(d=>[2304,2305,2306,2339,2459,2614,2724,2551,2307].includes(d.code))){if(d.start===undefined)continue; const line=f.getLineAndCharacterOfPosition(d.start).line+1; broken.push({path:f.fileName.slice(6),line,code:d.code,message:ts.flattenDiagnosticMessageText(d.messageText," "),token:f.text.slice(d.start,d.start+d.length),source:lines[line-1]?.trim()});}
+ for(const d of diagnostics.filter(d=>[2307,2792,7016,2304,6305].includes(d.code))){
+  const message=ts.flattenDiagnosticMessageText(d.messageText,' ');
+  const path=f.fileName.slice(root.length+1);
+  const info=d.start!==undefined && [2307,2792,7016].includes(d.code) && inspectImport(f,d,map,manifests);
+  if(!info){gaps.push(path+': '+message);continue;}
+  const line=f.getLineAndCharacterOfPosition(d.start).line+1;
+  const id=JSON.stringify([path,line,d.code,message,info]);
+  if(!importGaps.has(id))importGaps.set(id,{path,line,code:d.code,message,...info,revisions:[]});
+  const revisions=importGaps.get(id).revisions;
+  if(!revisions.includes(revision))revisions.push(revision);
+ }
  function visit(n){if(ts.isIdentifier(n)){const k=key(checker.getSymbolAtLocation(n));if(k)references.push({...loc(n),key:k,text:n.text});}if((ts.isFunctionDeclaration(n)||ts.isMethodDeclaration(n)||ts.isVariableDeclaration(n))&&n.name&&ts.isIdentifier(n.name)){const s=checker.getSymbolAtLocation(n.name), k=key(s); if(k)symbols.set(k,{...loc(n),symbol:n.name.text,text:n.getText(),type:checker.typeToString(checker.getTypeAtLocation(n.name),n,ts.TypeFormatFlags.NoTruncation)});}
  if(ts.isPropertyAccessExpression(n)){
   const member=n.name;
@@ -254,7 +292,7 @@ for(const [key,s] of a.symbols){if(b.symbols.has(key)||isTest(s.path))continue;
  old.filter(c=>isTest(c.path)).forEach(c=>tests.add(c.path));
 }
 const unique=[...new Map(findings.map(f=>[JSON.stringify(f),f])).values()]; findings.splice(0,findings.length,...unique);
-const identity=e=>JSON.stringify([e.path,e.code,e.source,e.supplemental]), seen=new Map();
+const identity=e=>JSON.stringify([e.path,e.code,e.source,e.message,e.supplemental]), seen=new Map();
 for(const e of a.errors)seen.set(identity(e),(seen.get(identity(e))||0)+1);
 for(const x of findings)if(x.rule==='Removed symbol reference')explained.add([x.path,x.line,x.code].join(':'));
 const introduced=b.errors.filter(e=>{const k=identity(e),left=seen.get(k)||0;if(left){seen.set(k,left-1);return false;}return !explained.has([e.path,e.line,e.code].join(':'));});
@@ -265,4 +303,15 @@ if(unexplainedRows.length>20)unexplained.push((unexplainedRows.length-20)+' more
 for(const f of changed)if(isTest(f))tests.add(f);
 const generatedOutput=path=>[a.outputs,b.outputs].some(outputs=>{const source=outputs.get('/repo/'+path);return typeof source==='string'&&source.startsWith('/repo/')&&!source.includes('/node_modules/');});
 const unsupported=input.changed.filter(path=>/\.[cm]?jsx?$/.test(path)&&!isTest(path)&&!generatedOutput(path)).map(path=>'Unsupported changed source: '+path);
-const gaps=[...new Set([...a.gaps,...b.gaps,...input.gaps,...unsupported,...unexplained])];console.log(JSON.stringify({version:2,resolution_fallbacks:resolutionFallbacks,compiler:ts.version,engine:'typescript-checker',base:input.base_sha,head:input.head_sha,decision:findings.length?'review':gaps.length?'incomplete':'no_detected_breakage',incomplete:!!gaps.length,analysis_gaps:gaps,supplemental_diagnostics:supplementalDiagnostics,supplemental_gaps:[...new Set([...a.supplementalGaps,...b.supplementalGaps])],findings,test_coverage,tests:[...tests].filter(f=>Object.hasOwn(input.head,f)&&/\.[cm]?[jt]sx?$/.test(f)).sort(),next_actions:[...(findings.length?['Fix flagged call sites']:[]),...(test_coverage.some(t=>t.status==='no_reference')?['Add or identify tests for unreferenced symbols']:[]),...(gaps.length?['Resolve analysis gaps']:[]),...(supplementalDiagnostics.length?['Review supplemental test diagnostics outside the configured project']:[])]}));
+const importEvidence=[...importGaps.values()];
+const importMessages=importEvidence.map(item=>{
+ const context={
+  unlisted:'Package name absent from '+item.manifest+'. Check aliases or supply verified dependency declarations.',
+  declared:'Package listed in '+item.manifest+'. Check the installed types and package exports.',
+  self:'Self-reference in '+item.manifest+'. Check the package exports.',
+  invalid:'Check invalid '+item.manifest+'.',
+  missing:'No enclosing package.json in the snapshot. Check aliases and dependency declarations.'
+ };
+ return item.path+':'+item.line+' ['+item.revisions.join(' + ')+'] '+item.message+' '+context[item.state];
+});
+const gaps=[...new Set([...importMessages,...a.gaps,...b.gaps,...input.gaps,...unsupported,...unexplained])];console.log(JSON.stringify({version:2,resolution_fallbacks:resolutionFallbacks,compiler:ts.version,engine:'typescript-checker',base:input.base_sha,head:input.head_sha,decision:findings.length?'review':gaps.length?'incomplete':'no_detected_breakage',incomplete:!!gaps.length,analysis_gaps:gaps,unresolved_imports:importEvidence,supplemental_diagnostics:supplementalDiagnostics,supplemental_gaps:[...new Set([...a.supplementalGaps,...b.supplementalGaps])],findings,test_coverage,tests:[...tests].filter(f=>Object.hasOwn(input.head,f)&&/\.[cm]?[jt]sx?$/.test(f)).sort(),next_actions:[...(findings.length?['Fix flagged call sites']:[]),...(test_coverage.some(t=>t.status==='no_reference')?['Add or identify tests for unreferenced symbols']:[]),...(gaps.length?['Resolve analysis gaps']:[]),...(supplementalDiagnostics.length?['Review supplemental test diagnostics outside the configured project']:[])]}));
