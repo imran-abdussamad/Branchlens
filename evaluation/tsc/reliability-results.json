@@ -1,0 +1,454 @@
+{
+  "cases": 37,
+  "scored": 20,
+  "tp": 1,
+  "fp": 0,
+  "fn": 0,
+  "abstentions": 17,
+  "precision": 1.0,
+  "recall": 1.0,
+  "labelled_predictions": 1,
+  "precision_wilson_95": [
+    0.2065493143772375,
+    1.0
+  ],
+  "precision_gate_passed": false,
+  "abstention_rate": 0.4594594594594595,
+  "results": [
+    {
+      "pr": "https://github.com/unjs/consola/pull/437",
+      "scored": false,
+      "incomplete": true,
+      "predictions": [],
+      "preparation": "snapshot",
+      "gaps": [
+        "src/utils/format.ts: Cannot find module 'printj' or its corresponding type declarations."
+      ]
+    },
+    {
+      "pr": "https://github.com/unjs/consola/pull/435",
+      "scored": false,
+      "incomplete": true,
+      "predictions": [],
+      "preparation": "snapshot",
+      "gaps": [
+        "src/utils/format.ts: Cannot find module 'printj' or its corresponding type declarations."
+      ]
+    },
+    {
+      "pr": "https://github.com/unjs/consola/pull/434",
+      "scored": false,
+      "incomplete": true,
+      "predictions": [],
+      "preparation": "snapshot",
+      "gaps": [
+        "src/utils/format.ts: Cannot find module 'printj' or its corresponding type declarations.",
+        "New compiler error without a call finding: test/consola.test.ts:73 Argument of type '{ type: \"log\"; level: number; date: Date; args: string[]; }' is not assignable to parameter of type 'LogObject'.   Property 'tag' is missing in type '{ type: \"log\"; level: number; date: Date; args: string[]; }' but required in type 'LogObject'."
+      ]
+    },
+    {
+      "pr": "https://github.com/unjs/consola/pull/433",
+      "scored": false,
+      "incomplete": true,
+      "predictions": [],
+      "preparation": "snapshot",
+      "gaps": [
+        "src/utils/format.ts: Cannot find module 'printj' or its corresponding type declarations."
+      ]
+    },
+    {
+      "pr": "https://github.com/unjs/defu/pull/181",
+      "scored": false,
+      "incomplete": false,
+      "predictions": [],
+      "preparation": "snapshot",
+      "gaps": []
+    },
+    {
+      "pr": "https://github.com/unjs/defu/pull/180",
+      "scored": false,
+      "incomplete": false,
+      "predictions": [],
+      "preparation": "snapshot",
+      "gaps": []
+    },
+    {
+      "pr": "https://github.com/unjs/defu/pull/179",
+      "scored": false,
+      "incomplete": false,
+      "predictions": [],
+      "preparation": "snapshot",
+      "gaps": []
+    },
+    {
+      "pr": "https://github.com/unjs/defu/pull/176",
+      "scored": false,
+      "incomplete": false,
+      "predictions": [],
+      "preparation": "snapshot",
+      "gaps": []
+    },
+    {
+      "pr": "https://github.com/sindresorhus/ky/pull/845",
+      "scored": true,
+      "incomplete": true,
+      "predictions": [],
+      "preparation": "snapshot",
+      "gaps": [
+        "New compiler error without a call finding: test/browser.ts:365 Element implicitly has an 'any' type because type 'typeof globalThis' has no index signature."
+      ],
+      "tp": [],
+      "fp": [],
+      "fn": []
+    },
+    {
+      "pr": "https://github.com/sindresorhus/ky/pull/844",
+      "scored": true,
+      "incomplete": false,
+      "predictions": [],
+      "preparation": "snapshot",
+      "gaps": [],
+      "tp": [],
+      "fp": [],
+      "fn": []
+    },
+    {
+      "pr": "https://github.com/sindresorhus/ky/pull/835",
+      "scored": true,
+      "incomplete": true,
+      "predictions": [],
+      "preparation": "snapshot",
+      "gaps": [
+        "New compiler error without a call finding: test/hooks.ts:11 'Options' is declared but its value is never read."
+      ],
+      "tp": [],
+      "fp": [],
+      "fn": []
+    },
+    {
+      "pr": "https://github.com/sindresorhus/ky/pull/833",
+      "scored": true,
+      "incomplete": false,
+      "predictions": [],
+      "preparation": "snapshot",
+      "gaps": [],
+      "tp": [],
+      "fp": [],
+      "fn": []
+    },
+    {
+      "pr": "https://github.com/developit/mitt/pull/104",
+      "scored": true,
+      "incomplete": true,
+      "predictions": [],
+      "preparation": "snapshot",
+      "gaps": [
+        "Unsupported changed source: test/index.js"
+      ],
+      "tp": [],
+      "fp": [],
+      "fn": []
+    },
+    {
+      "pr": "https://github.com/developit/mitt/pull/103",
+      "scored": true,
+      "incomplete": false,
+      "predictions": [],
+      "preparation": "snapshot",
+      "gaps": [],
+      "tp": [],
+      "fp": [],
+      "fn": []
+    },
+    {
+      "pr": "https://github.com/developit/mitt/pull/97",
+      "scored": false,
+      "incomplete": true,
+      "predictions": [],
+      "preparation": "snapshot",
+      "gaps": [
+        "New compiler error without a call finding: test/test-types-compilation.ts:14 Unused '@ts-expect-error' directive.",
+        "New compiler error without a call finding: test/test-types-compilation.ts:26 Unused '@ts-expect-error' directive.",
+        "New compiler error without a call finding: test/test-types-compilation.ts:41 Type 'SomeEventData' does not satisfy the constraint 'string | number | symbol'."
+      ]
+    },
+    {
+      "pr": "https://github.com/unjs/ofetch/pull/656",
+      "scored": true,
+      "incomplete": false,
+      "predictions": [],
+      "preparation": "snapshot",
+      "gaps": [],
+      "tp": [],
+      "fp": [],
+      "fn": []
+    },
+    {
+      "pr": "https://github.com/unjs/ofetch/pull/653",
+      "scored": true,
+      "incomplete": false,
+      "predictions": [],
+      "preparation": "snapshot",
+      "gaps": [],
+      "tp": [],
+      "fp": [],
+      "fn": []
+    },
+    {
+      "pr": "https://github.com/unjs/ofetch/pull/652",
+      "scored": true,
+      "incomplete": false,
+      "predictions": [],
+      "preparation": "snapshot",
+      "gaps": [],
+      "tp": [],
+      "fp": [],
+      "fn": []
+    },
+    {
+      "pr": "https://github.com/unjs/ofetch/pull/651",
+      "scored": true,
+      "incomplete": false,
+      "predictions": [],
+      "preparation": "snapshot",
+      "gaps": [],
+      "tp": [],
+      "fp": [],
+      "fn": []
+    },
+    {
+      "pr": "https://github.com/sindresorhus/p-queue/pull/109",
+      "scored": true,
+      "incomplete": false,
+      "predictions": [],
+      "preparation": "snapshot",
+      "gaps": [],
+      "tp": [],
+      "fp": [],
+      "fn": []
+    },
+    {
+      "pr": "https://github.com/sindresorhus/p-queue/pull/105",
+      "scored": true,
+      "incomplete": true,
+      "predictions": [
+        [
+          "source/index.ts",
+          255,
+          "Call compatibility"
+        ]
+      ],
+      "preparation": "snapshot",
+      "gaps": [
+        "Unsupported changed source: dist/index.js",
+        "Unsupported changed source: dist/lower-bound.js",
+        "Unsupported changed source: dist/options.js",
+        "Unsupported changed source: dist/priority-queue.js",
+        "Unsupported changed source: dist/queue.js"
+      ],
+      "tp": [
+        [
+          "source/index.ts",
+          255,
+          "Call compatibility"
+        ]
+      ],
+      "fp": [],
+      "fn": []
+    },
+    {
+      "pr": "https://github.com/sindresorhus/p-queue/pull/104",
+      "scored": true,
+      "incomplete": false,
+      "predictions": [],
+      "preparation": "snapshot",
+      "gaps": [],
+      "tp": [],
+      "fp": [],
+      "fn": []
+    },
+    {
+      "pr": "https://github.com/sindresorhus/p-queue/pull/102",
+      "scored": true,
+      "incomplete": false,
+      "predictions": [],
+      "preparation": "snapshot",
+      "gaps": [],
+      "tp": [],
+      "fp": [],
+      "fn": []
+    },
+    {
+      "pr": "https://github.com/unjs/consola/pull/432",
+      "scored": false,
+      "incomplete": true,
+      "predictions": [],
+      "preparation": "snapshot",
+      "gaps": [
+        "src/utils/format.ts: Cannot find module 'printj' or its corresponding type declarations."
+      ]
+    },
+    {
+      "pr": "https://github.com/unjs/consola/pull/431",
+      "scored": false,
+      "incomplete": true,
+      "predictions": [],
+      "preparation": "snapshot",
+      "gaps": [
+        "src/utils/format.ts: Cannot find module 'printj' or its corresponding type declarations."
+      ]
+    },
+    {
+      "pr": "https://github.com/unjs/consola/pull/430",
+      "scored": false,
+      "incomplete": true,
+      "predictions": [],
+      "preparation": "snapshot",
+      "gaps": [
+        "src/utils/format.ts: Cannot find module 'printj' or its corresponding type declarations."
+      ]
+    },
+    {
+      "pr": "https://github.com/unjs/consola/pull/428",
+      "scored": false,
+      "incomplete": true,
+      "predictions": [],
+      "preparation": "snapshot",
+      "gaps": [
+        "src/utils/format.ts: Cannot find module 'printj' or its corresponding type declarations."
+      ]
+    },
+    {
+      "pr": "https://github.com/unjs/defu/pull/174",
+      "scored": false,
+      "incomplete": false,
+      "predictions": [],
+      "preparation": "snapshot",
+      "gaps": []
+    },
+    {
+      "pr": "https://github.com/unjs/defu/pull/172",
+      "scored": false,
+      "incomplete": true,
+      "predictions": [],
+      "preparation": "snapshot",
+      "gaps": [
+        "New compiler error without a call finding: src/defu.ts:41 Type 'Record<string | symbol, any>' is not assignable to type 'T'.   'T' could be instantiated with an arbitrary type which could be unrelated to 'Record<string | symbol, any>'."
+      ]
+    },
+    {
+      "pr": "https://github.com/unjs/defu/pull/171",
+      "scored": false,
+      "incomplete": false,
+      "predictions": [],
+      "preparation": "snapshot",
+      "gaps": []
+    },
+    {
+      "pr": "https://github.com/unjs/defu/pull/170",
+      "scored": false,
+      "incomplete": false,
+      "predictions": [],
+      "preparation": "snapshot",
+      "gaps": []
+    },
+    {
+      "pr": "https://github.com/sindresorhus/ky/pull/828",
+      "scored": true,
+      "incomplete": true,
+      "predictions": [],
+      "preparation": "snapshot",
+      "gaps": [
+        "New compiler error without a call finding: test/formdata-searchparams.ts:45 'response' is possibly 'undefined'.",
+        "New compiler error without a call finding: test/formdata-searchparams.ts:46 'response' is possibly 'undefined'.",
+        "New compiler error without a call finding: test/formdata-searchparams.ts:49 'response' is possibly 'undefined'.",
+        "New compiler error without a call finding: test/formdata-searchparams.ts:50 'response' is possibly 'undefined'.",
+        "New compiler error without a call finding: test/formdata-searchparams.ts:110 'result' is possibly 'undefined'.",
+        "New compiler error without a call finding: test/headers.ts:45 'headers' is possibly 'undefined'.",
+        "New compiler error without a call finding: test/headers.ts:54 'headers' is possibly 'undefined'.",
+        "New compiler error without a call finding: test/headers.ts:68 'headers' is possibly 'undefined'.",
+        "New compiler error without a call finding: test/headers.ts:83 'headers' is possibly 'undefined'.",
+        "New compiler error without a call finding: test/headers.ts:84 'headers' is possibly 'undefined'.",
+        "New compiler error without a call finding: test/headers.ts:85 'headers' is possibly 'undefined'.",
+        "New compiler error without a call finding: test/headers.ts:86 'headers' is possibly 'undefined'.",
+        "New compiler error without a call finding: test/headers.ts:94 'headers' is possibly 'undefined'.",
+        "New compiler error without a call finding: test/headers.ts:104 'headers' is possibly 'undefined'.",
+        "New compiler error without a call finding: test/headers.ts:112 'headers' is possibly 'undefined'.",
+        "New compiler error without a call finding: test/headers.ts:124 'headers' is possibly 'undefined'.",
+        "New compiler error without a call finding: test/headers.ts:151 'headers' is possibly 'undefined'.",
+        "New compiler error without a call finding: test/headers.ts:169 'headers' is possibly 'undefined'.",
+        "New compiler error without a call finding: test/headers.ts:188 'headers' is possibly 'undefined'.",
+        "New compiler error without a call finding: test/headers.ts:205 'headers' is possibly 'undefined'.",
+        "31 more new compiler errors"
+      ],
+      "tp": [],
+      "fp": [],
+      "fn": []
+    },
+    {
+      "pr": "https://github.com/sindresorhus/ky/pull/826",
+      "scored": true,
+      "incomplete": true,
+      "predictions": [],
+      "preparation": "snapshot",
+      "gaps": [
+        "New compiler error without a call finding: test/hooks.ts:9 'Options' is declared but its value is never read."
+      ],
+      "tp": [],
+      "fp": [],
+      "fn": []
+    },
+    {
+      "pr": "https://github.com/unjs/ofetch/pull/650",
+      "scored": true,
+      "incomplete": false,
+      "predictions": [],
+      "preparation": "snapshot",
+      "gaps": [],
+      "tp": [],
+      "fp": [],
+      "fn": []
+    },
+    {
+      "pr": "https://github.com/unjs/ofetch/pull/649",
+      "scored": true,
+      "incomplete": false,
+      "predictions": [],
+      "preparation": "snapshot",
+      "gaps": [],
+      "tp": [],
+      "fp": [],
+      "fn": []
+    },
+    {
+      "pr": "https://github.com/unjs/ofetch/pull/646",
+      "scored": true,
+      "incomplete": true,
+      "predictions": [],
+      "preparation": "snapshot",
+      "gaps": [
+        "New compiler error without a call finding: test/index.test.ts:165 Type 'number | boolean' is not assignable to type 'Record<string, any> | BodyInit | null | undefined'.   Type 'number' is not assignable to type 'Record<string, any> | BodyInit | null | undefined'."
+      ],
+      "tp": [],
+      "fp": [],
+      "fn": []
+    },
+    {
+      "pr": "https://github.com/unjs/ofetch/pull/644",
+      "scored": true,
+      "incomplete": false,
+      "predictions": [],
+      "preparation": "snapshot",
+      "gaps": [],
+      "tp": [],
+      "fp": [],
+      "fn": []
+    }
+  ],
+  "labelled_positives": 1,
+  "recall_wilson_95": [
+    0.2065493143772375,
+    1.0
+  ],
+  "coverage_gate_passed": false
+}

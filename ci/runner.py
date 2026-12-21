@@ -28,6 +28,7 @@ def main():
     with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
         print('## BranchLens', report['decision'], file=summary)
         print(f"{len(report['findings'])} findings · {len(report['analysis_gaps'])} gaps · "
+              f"{len(report.get('compiler_diagnostics', []))} other compiler diagnostics · "
               f"{len(report['tests'])} candidate tests", file=summary)
         if report.get('dependency_preparation', {}).get('status') == 'unavailable':
             print('Dependency declarations unavailable.', file=summary)

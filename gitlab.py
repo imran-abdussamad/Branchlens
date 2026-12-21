@@ -12,6 +12,8 @@ def render(report):
         return str(report['summary'])
     lines=['Decision: '+report['decision']]
     lines+=[f"{f['path']}:{f['line']} {f['message']}" for f in report['findings'][:30]]
+    lines += [f"TS{d['code']} at {d['path']}:{d['line']} {d['message']}"
+              for d in report.get('compiler_diagnostics', [])[:10]]
     lines+=['Analysis gap: '+gap for gap in report['analysis_gaps'][:10]]
     return '\n'.join(' '.join(line.splitlines()) for line in lines)
 
@@ -21,7 +23,8 @@ def gate(report,config):
     rules=policy((config or {}).get('risk_gate'))
     if rules['mode']!='enforce':
         return False
-    return bool(report['findings']) or (rules['block_incomplete'] and report['incomplete'])
+    return bool(report['findings']) or bool(rules['block_incomplete'] and
+                                             (report['incomplete'] or report.get('compiler_diagnostics')))
 
 
 def publish(api,project,iid,token,report):

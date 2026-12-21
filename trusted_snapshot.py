@@ -14,11 +14,16 @@ LOCKS = ('package-lock.json', 'npm-shrinkwrap.json', 'pnpm-lock.yaml', 'yarn.loc
          'bun.lock', 'bun.lockb')
 
 
-def key(raw):
+def key(raw, lock=None):
     manifest = json.loads(raw)
     if len(raw) > MAX_FILE_BYTES or not isinstance(manifest, dict) or 'workspaces' in manifest:
         raise ValueError('Expected a single root manifest')
-    return hashlib.sha256(raw).hexdigest()
+    if lock is None:
+        return hashlib.sha256(raw).hexdigest()
+    name, data = lock
+    if name not in ('package-lock.json', 'pnpm-lock.yaml') or not 0 < len(data) <= MAX_FILE_BYTES:
+        raise ValueError('Unsupported lock')
+    return hashlib.sha256(name.encode()+b'\0'+hashlib.sha256(raw).digest()+data).hexdigest()
 
 
 def validate(files):
@@ -40,7 +45,11 @@ def validate(files):
 
 
 def build(manifest, tree, output):
-    digest = key(manifest.read_bytes())
+    locks = [manifest.with_name(name) for name in LOCKS if manifest.with_name(name).exists()]
+    if len(locks) > 1:
+        raise ValueError('Ambiguous lockfiles')
+    lock = (locks[0].name, locks[0].read_bytes()) if locks else None
+    digest = key(manifest.read_bytes(), lock)
     gaps = []
     files = declarations(tree, gaps)
     if gaps:
@@ -56,8 +65,8 @@ def build(manifest, tree, output):
     return target
 
 
-def read(directory, raw):
-    digest = key(raw)
+def read(directory, raw, lock=None):
+    digest = key(raw, lock)
     source = directory / (digest+'.json.gz')
     if source.is_symlink() or not source.is_file() or source.stat().st_size > MAX_JSON:
         raise ValueError('No matching snapshot')

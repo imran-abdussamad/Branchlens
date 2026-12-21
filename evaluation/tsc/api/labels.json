@@ -1,0 +1,2831 @@
+{
+  "original": [
+    {
+      "repo": "pool/ky",
+      "pr": "https://github.com/sindresorhus/ky/pull/848",
+      "base": "3713ce8d4bc50db655837bb1dd79550df24219fc",
+      "head": "d96ff8add845cbd1db99249cde1747ac71df9af6",
+      "status": "compiled",
+      "before": 316,
+      "after": 315,
+      "added": [],
+      "removed": [
+        {
+          "path": "test/retry.ts",
+          "line": 1097,
+          "column": 35,
+          "code": 6133,
+          "message": "'response' is declared but its value is never read."
+        }
+      ],
+      "review": "No new diagnostic.",
+      "expected": []
+    },
+    {
+      "repo": "pool/ky",
+      "pr": "https://github.com/sindresorhus/ky/pull/834",
+      "base": "94741a9471eb32644aa81a9672cf36486ab9a9bd",
+      "head": "d8331f8d56c9b8cc117b173ad9ed9a1b096b0eb6",
+      "status": "compiled",
+      "before": 272,
+      "after": 278,
+      "added": [
+        {
+          "path": "test/hooks.ts",
+          "line": 1260,
+          "column": 13,
+          "code": 2339,
+          "message": "Property 'response' does not exist on type 'Error'."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 2074,
+          "column": 13,
+          "code": 2339,
+          "message": "Property 'response' does not exist on type 'Error'."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 3824,
+          "column": 13,
+          "code": 2339,
+          "message": "Property 'response' does not exist on type 'Error'."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 3896,
+          "column": 6,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 4067,
+          "column": 13,
+          "code": 2339,
+          "message": "Property 'response' does not exist on type 'Error'."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 4092,
+          "column": 5,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        }
+      ],
+      "removed": [],
+      "review": "New accesses and missing callback returns in edited tests.",
+      "expected": []
+    },
+    {
+      "repo": "pool/ky",
+      "pr": "https://github.com/sindresorhus/ky/pull/829",
+      "base": "51e35528894d679295cf22c3f363e7df14b97609",
+      "head": "0fda556774bcf2e8e8512812b6de712d9a200995",
+      "status": "compiled",
+      "before": 235,
+      "after": 238,
+      "added": [
+        {
+          "path": "test/hooks.ts",
+          "line": 1175,
+          "column": 9,
+          "code": 2322,
+          "message": "Type '\"GitHubError\"' is not assignable to type '\"HTTPError\"'."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1207,
+          "column": 8,
+          "code": 2322,
+          "message": "Type '\"GitHubError\"' is not assignable to type '\"HTTPError\"'."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1467,
+          "column": 8,
+          "code": 2322,
+          "message": "Type '\"CustomTimeoutError\"' is not assignable to type '\"TimeoutError\"'."
+        }
+      ],
+      "removed": [],
+      "review": "Assignments to error.name in callbacks, not failed calls.",
+      "expected": []
+    },
+    {
+      "repo": "pool/ky",
+      "pr": "https://github.com/sindresorhus/ky/pull/827",
+      "base": "7003a19f813a8b3bfa849d46de5116517e18e95f",
+      "head": "be0a4374d84b3da84f31349ea3093840fea67154",
+      "status": "compiled",
+      "before": 144,
+      "after": 144,
+      "added": [
+        {
+          "path": "test/context.ts",
+          "line": 139,
+          "column": 35,
+          "code": 2322,
+          "message": "Type 'boolean' is not assignable to type 'void | Request | Response | Promise<void | Request | Response>'."
+        },
+        {
+          "path": "test/formdata-searchparams.ts",
+          "line": 102,
+          "column": 5,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1220,
+          "column": 5,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1255,
+          "column": 5,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1291,
+          "column": 5,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1329,
+          "column": 6,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1371,
+          "column": 5,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1422,
+          "column": 5,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1462,
+          "column": 5,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1500,
+          "column": 5,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1541,
+          "column": 5,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1575,
+          "column": 5,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1616,
+          "column": 5,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1661,
+          "column": 5,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1702,
+          "column": 5,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1763,
+          "column": 6,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1800,
+          "column": 5,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1850,
+          "column": 5,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1894,
+          "column": 5,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1938,
+          "column": 5,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1977,
+          "column": 5,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 2026,
+          "column": 5,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 2076,
+          "column": 5,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 2128,
+          "column": 5,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 2170,
+          "column": 5,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 2222,
+          "column": 5,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 2279,
+          "column": 5,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 2337,
+          "column": 5,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/stream.ts",
+          "line": 145,
+          "column": 6,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/stream.ts",
+          "line": 210,
+          "column": 6,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/stream.ts",
+          "line": 345,
+          "column": 6,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        }
+      ],
+      "removed": [
+        {
+          "path": "test/context.ts",
+          "line": 139,
+          "column": 43,
+          "code": 2322,
+          "message": "Type 'boolean' is not assignable to type 'void | Request | Response | Promise<void | Request | Response>'."
+        },
+        {
+          "path": "test/formdata-searchparams.ts",
+          "line": 102,
+          "column": 5,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1220,
+          "column": 5,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1255,
+          "column": 5,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1291,
+          "column": 5,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1329,
+          "column": 6,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1371,
+          "column": 5,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1422,
+          "column": 5,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1462,
+          "column": 5,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1500,
+          "column": 5,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1541,
+          "column": 5,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1575,
+          "column": 5,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1616,
+          "column": 5,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1661,
+          "column": 5,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1702,
+          "column": 5,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1763,
+          "column": 6,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1800,
+          "column": 5,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1850,
+          "column": 5,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1894,
+          "column": 5,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1938,
+          "column": 5,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1977,
+          "column": 5,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 2026,
+          "column": 5,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 2076,
+          "column": 5,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 2128,
+          "column": 5,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 2170,
+          "column": 5,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 2222,
+          "column": 5,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 2279,
+          "column": 5,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 2337,
+          "column": 5,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/stream.ts",
+          "line": 145,
+          "column": 6,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/stream.ts",
+          "line": 210,
+          "column": 6,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        },
+        {
+          "path": "test/stream.ts",
+          "line": 345,
+          "column": 6,
+          "code": 7030,
+          "message": "Not all code paths return a value."
+        }
+      ],
+      "review": "Changed callback return locations. The boolean callback at context.ts:139 already failed at base.",
+      "expected": []
+    },
+    {
+      "repo": "pool/ofetch",
+      "pr": "https://github.com/unjs/ofetch/pull/626",
+      "base": "1dbc37fd1ceab832fc7c90cad81b1091c95ba563",
+      "head": "b1adacb42ef30a80248b43788760d9e9de25b9f4",
+      "status": "compiled",
+      "before": 0,
+      "after": 1,
+      "added": [
+        {
+          "path": "src/fetch.ts",
+          "line": 270,
+          "column": 15,
+          "code": 2345,
+          "message": "Argument of type 'Promise<string> | Promise<Blob> | Promise<ArrayBuffer>' is not assignable to parameter of type 'Promise<string>'. Type 'Promise<Blob>' is not assignable to type 'Promise<string>'. Type 'Blob' is not assignable to type 'string'."
+        }
+      ],
+      "removed": [],
+      "review": "The failing withAbortSignal invocation is newly introduced.",
+      "expected": []
+    },
+    {
+      "repo": "pool/ofetch",
+      "pr": "https://github.com/unjs/ofetch/pull/624",
+      "base": "1dbc37fd1ceab832fc7c90cad81b1091c95ba563",
+      "head": "4fba64c1a8b3ba85bb8a92542cb3f832d2b57ac7",
+      "status": "compiled",
+      "before": 0,
+      "after": 0,
+      "added": [],
+      "removed": [],
+      "review": "No new diagnostic.",
+      "expected": []
+    },
+    {
+      "repo": "pool/ofetch",
+      "pr": "https://github.com/unjs/ofetch/pull/618",
+      "base": "1dbc37fd1ceab832fc7c90cad81b1091c95ba563",
+      "head": "95d8d589d2ff264f70e88ccdfb9ad3fcb7f816b0",
+      "status": "compiled",
+      "before": 0,
+      "after": 0,
+      "added": [],
+      "removed": [],
+      "review": "No new diagnostic.",
+      "expected": []
+    }
+  ],
+  "frozen": [
+    {
+      "repo": "tsc-work/objects/ky",
+      "pr": "https://github.com/sindresorhus/ky/pull/848",
+      "base": "3713ce8d4bc50db655837bb1dd79550df24219fc",
+      "head": "0e284b54d7a2cb7bc491836be0240acb4b1b2cd0",
+      "status": "compiled",
+      "before": 316,
+      "after": 316,
+      "added": [],
+      "removed": [],
+      "review": "No new diagnostic.",
+      "expected": []
+    },
+    {
+      "repo": "tsc-work/objects/ky",
+      "pr": "https://github.com/sindresorhus/ky/pull/834",
+      "base": "94741a9471eb32644aa81a9672cf36486ab9a9bd",
+      "head": "7a4536288d73dce35e41aa90824028eddbfea5bd",
+      "status": "compiled",
+      "before": 272,
+      "after": 272,
+      "added": [],
+      "removed": [],
+      "review": "No new diagnostic.",
+      "expected": []
+    },
+    {
+      "repo": "tsc-work/objects/ky",
+      "pr": "https://github.com/sindresorhus/ky/pull/829",
+      "base": "51e35528894d679295cf22c3f363e7df14b97609",
+      "head": "3a84791997c162c27291d46d631e1ac46855e267",
+      "status": "compiled",
+      "before": 235,
+      "after": 240,
+      "added": [
+        {
+          "path": "test/context.ts",
+          "line": 38,
+          "column": 25,
+          "code": 2339,
+          "message": "Property 'options' does not exist on type 'Error'."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 954,
+          "column": 14,
+          "code": 2339,
+          "message": "Property 'response' does not exist on type 'Error'."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 985,
+          "column": 26,
+          "code": 2339,
+          "message": "Property 'data' does not exist on type 'Error'."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 988,
+          "column": 52,
+          "code": 2339,
+          "message": "Property 'response' does not exist on type 'Error'."
+        },
+        {
+          "path": "test/http-error.ts",
+          "line": 214,
+          "column": 23,
+          "code": 2339,
+          "message": "Property 'data' does not exist on type 'Error'."
+        }
+      ],
+      "removed": [],
+      "review": "Existing hook member accesses fail. Exclude destructuring and parameter inference errors.",
+      "expected": [
+        {
+          "path": "test/context.ts",
+          "line": 38,
+          "rule": "Removed symbol reference"
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 985,
+          "rule": "Removed symbol reference"
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 988,
+          "rule": "Removed symbol reference"
+        },
+        {
+          "path": "test/http-error.ts",
+          "line": 214,
+          "rule": "Removed symbol reference"
+        }
+      ]
+    },
+    {
+      "repo": "tsc-work/objects/ky",
+      "pr": "https://github.com/sindresorhus/ky/pull/827",
+      "base": "7003a19f813a8b3bfa849d46de5116517e18e95f",
+      "head": "2c236ba08340dbbd5707ca14f1d2c19eec29e893",
+      "status": "compiled",
+      "before": 144,
+      "after": 381,
+      "added": [
+        {
+          "path": "test/context.ts",
+          "line": 27,
+          "column": 6,
+          "code": 2322,
+          "message": "Type '(_request: any, options: any) => void' is not assignable to type 'BeforeRequestHook'. Target signature provides too few arguments. Expected 2 or more, but got 1."
+        },
+        {
+          "path": "test/context.ts",
+          "line": 27,
+          "column": 7,
+          "code": 7006,
+          "message": "Parameter '_request' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/context.ts",
+          "line": 27,
+          "column": 17,
+          "code": 7006,
+          "message": "Parameter 'options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/context.ts",
+          "line": 32,
+          "column": 6,
+          "code": 2322,
+          "message": "Type '(_input: any, options: any, _response: any) => Promise<void>' is not assignable to type 'AfterResponseHook'. Target signature provides too few arguments. Expected 3 or more, but got 1."
+        },
+        {
+          "path": "test/context.ts",
+          "line": 32,
+          "column": 13,
+          "code": 7006,
+          "message": "Parameter '_input' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/context.ts",
+          "line": 32,
+          "column": 21,
+          "code": 7006,
+          "message": "Parameter 'options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/context.ts",
+          "line": 32,
+          "column": 30,
+          "code": 7006,
+          "message": "Parameter '_response' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/context.ts",
+          "line": 37,
+          "column": 6,
+          "code": 2322,
+          "message": "Type '(error: BeforeErrorState) => BeforeErrorState' is not assignable to type 'BeforeErrorHook'. Type 'BeforeErrorState' is not assignable to type 'HTTPError<unknown> | Promise<HTTPError<unknown>>'."
+        },
+        {
+          "path": "test/context.ts",
+          "line": 38,
+          "column": 25,
+          "code": 2339,
+          "message": "Property 'options' does not exist on type 'BeforeErrorState'."
+        },
+        {
+          "path": "test/context.ts",
+          "line": 76,
+          "column": 5,
+          "code": 2322,
+          "message": "Type '(_request: any, options: any) => void' is not assignable to type 'BeforeRequestHook'. Target signature provides too few arguments. Expected 2 or more, but got 1."
+        },
+        {
+          "path": "test/context.ts",
+          "line": 76,
+          "column": 6,
+          "code": 7006,
+          "message": "Parameter '_request' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/context.ts",
+          "line": 76,
+          "column": 16,
+          "code": 7006,
+          "message": "Parameter 'options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/context.ts",
+          "line": 88,
+          "column": 5,
+          "code": 2322,
+          "message": "Type '(_request: any, options: any) => void' is not assignable to type 'BeforeRequestHook'. Target signature provides too few arguments. Expected 2 or more, but got 1."
+        },
+        {
+          "path": "test/context.ts",
+          "line": 88,
+          "column": 6,
+          "code": 7006,
+          "message": "Parameter '_request' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/context.ts",
+          "line": 88,
+          "column": 16,
+          "code": 7006,
+          "message": "Parameter 'options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/context.ts",
+          "line": 118,
+          "column": 5,
+          "code": 2322,
+          "message": "Type '(_request: any, options: any) => void' is not assignable to type 'BeforeRequestHook'. Target signature provides too few arguments. Expected 2 or more, but got 1."
+        },
+        {
+          "path": "test/context.ts",
+          "line": 118,
+          "column": 6,
+          "code": 7006,
+          "message": "Parameter '_request' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/context.ts",
+          "line": 118,
+          "column": 16,
+          "code": 7006,
+          "message": "Parameter 'options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/context.ts",
+          "line": 139,
+          "column": 21,
+          "code": 7006,
+          "message": "Parameter '_request' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/context.ts",
+          "line": 139,
+          "column": 31,
+          "code": 7006,
+          "message": "Parameter 'options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/context.ts",
+          "line": 171,
+          "column": 5,
+          "code": 2322,
+          "message": "Type '(_request: any, options: any) => void' is not assignable to type 'BeforeRequestHook'. Target signature provides too few arguments. Expected 2 or more, but got 1."
+        },
+        {
+          "path": "test/context.ts",
+          "line": 171,
+          "column": 6,
+          "code": 7006,
+          "message": "Parameter '_request' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/context.ts",
+          "line": 171,
+          "column": 16,
+          "code": 7006,
+          "message": "Parameter 'options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/formdata-searchparams.ts",
+          "line": 102,
+          "column": 5,
+          "code": 2322,
+          "message": "Type '(request: any, options: any, response: any) => Promise<KyResponse<unknown> | undefined>' is not assignable to type 'AfterResponseHook'. Target signature provides too few arguments. Expected 3 or more, but got 1."
+        },
+        {
+          "path": "test/formdata-searchparams.ts",
+          "line": 102,
+          "column": 12,
+          "code": 7006,
+          "message": "Parameter 'request' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/formdata-searchparams.ts",
+          "line": 102,
+          "column": 21,
+          "code": 7006,
+          "message": "Parameter 'options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/formdata-searchparams.ts",
+          "line": 102,
+          "column": 30,
+          "code": 7006,
+          "message": "Parameter 'response' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 45,
+          "column": 6,
+          "code": 2322,
+          "message": "Type '(request: any, options: any) => Promise<Request>' is not assignable to type 'BeforeRequestHook'. Target signature provides too few arguments. Expected 2 or more, but got 1."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 45,
+          "column": 13,
+          "code": 7006,
+          "message": "Parameter 'request' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 45,
+          "column": 22,
+          "code": 7006,
+          "message": "Parameter 'options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 91,
+          "column": 6,
+          "code": 2322,
+          "message": "Type '(request: any, options: any) => Request' is not assignable to type 'BeforeRequestHook'. Target signature provides too few arguments. Expected 2 or more, but got 1."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 91,
+          "column": 7,
+          "code": 7006,
+          "message": "Parameter 'request' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 91,
+          "column": 16,
+          "code": 7006,
+          "message": "Parameter 'options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 122,
+          "column": 7,
+          "code": 2322,
+          "message": "Type '(_input: any, _options: any, response: any) => Promise<void>' is not assignable to type 'AfterResponseHook'. Target signature provides too few arguments. Expected 3 or more, but got 1."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 122,
+          "column": 14,
+          "code": 7006,
+          "message": "Parameter '_input' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 122,
+          "column": 22,
+          "code": 7006,
+          "message": "Parameter '_options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 122,
+          "column": 32,
+          "code": 7006,
+          "message": "Parameter 'response' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 146,
+          "column": 5,
+          "code": 2322,
+          "message": "Type '(_request: any, _options: any, response: any) => Promise<void>' is not assignable to type 'AfterResponseHook'. Target signature provides too few arguments. Expected 3 or more, but got 1."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 146,
+          "column": 12,
+          "code": 7006,
+          "message": "Parameter '_request' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 146,
+          "column": 22,
+          "code": 7006,
+          "message": "Parameter '_options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 146,
+          "column": 32,
+          "code": 7006,
+          "message": "Parameter 'response' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 178,
+          "column": 5,
+          "code": 2322,
+          "message": "Type '(_request: any, _options: any, response: any) => Response' is not assignable to type 'AfterResponseHook'. Target signature provides too few arguments. Expected 3 or more, but got 1."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 178,
+          "column": 6,
+          "code": 7006,
+          "message": "Parameter '_request' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 178,
+          "column": 16,
+          "code": 7006,
+          "message": "Parameter '_options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 178,
+          "column": 26,
+          "code": 7006,
+          "message": "Parameter 'response' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 204,
+          "column": 5,
+          "code": 2322,
+          "message": "Type '(_request: any, _options: any, response: any) => any' is not assignable to type 'AfterResponseHook'. Target signature provides too few arguments. Expected 3 or more, but got 1."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 204,
+          "column": 6,
+          "code": 7006,
+          "message": "Parameter '_request' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 204,
+          "column": 16,
+          "code": 7006,
+          "message": "Parameter '_options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 204,
+          "column": 26,
+          "code": 7006,
+          "message": "Parameter 'response' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 227,
+          "column": 5,
+          "code": 2322,
+          "message": "Type '(_request: any, _options: any, response: any) => void' is not assignable to type 'AfterResponseHook'. Target signature provides too few arguments. Expected 3 or more, but got 1."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 227,
+          "column": 6,
+          "code": 7006,
+          "message": "Parameter '_request' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 227,
+          "column": 16,
+          "code": 7006,
+          "message": "Parameter '_options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 227,
+          "column": 26,
+          "code": 7006,
+          "message": "Parameter 'response' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 231,
+          "column": 5,
+          "code": 2322,
+          "message": "Type '(_request: any, _options: any, response: any) => void' is not assignable to type 'AfterResponseHook'. Target signature provides too few arguments. Expected 3 or more, but got 1."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 231,
+          "column": 6,
+          "code": 7006,
+          "message": "Parameter '_request' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 231,
+          "column": 16,
+          "code": 7006,
+          "message": "Parameter '_options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 231,
+          "column": 26,
+          "code": 7006,
+          "message": "Parameter 'response' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 235,
+          "column": 5,
+          "code": 2322,
+          "message": "Type '(_request: any, _options: any, response: any) => void' is not assignable to type 'AfterResponseHook'. Target signature provides too few arguments. Expected 3 or more, but got 1."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 235,
+          "column": 6,
+          "code": 7006,
+          "message": "Parameter '_request' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 235,
+          "column": 16,
+          "code": 7006,
+          "message": "Parameter '_options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 235,
+          "column": 26,
+          "code": 7006,
+          "message": "Parameter 'response' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 269,
+          "column": 6,
+          "code": 2322,
+          "message": "Type '(_request: any, _options: any, response: any) => never' is not assignable to type 'AfterResponseHook'. Target signature provides too few arguments. Expected 3 or more, but got 1."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 269,
+          "column": 7,
+          "code": 7006,
+          "message": "Parameter '_request' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 269,
+          "column": 17,
+          "code": 7006,
+          "message": "Parameter '_options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 269,
+          "column": 27,
+          "code": 7006,
+          "message": "Parameter 'response' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 299,
+          "column": 7,
+          "code": 2322,
+          "message": "Type '(_input: any, _options: any, response: any) => Promise<void>' is not assignable to type 'AfterResponseHook'. Target signature provides too few arguments. Expected 3 or more, but got 1."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 299,
+          "column": 14,
+          "code": 7006,
+          "message": "Parameter '_input' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 299,
+          "column": 22,
+          "code": 7006,
+          "message": "Parameter '_options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 299,
+          "column": 32,
+          "code": 7006,
+          "message": "Parameter 'response' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 332,
+          "column": 7,
+          "code": 2322,
+          "message": "Type '(_input: any, _options: any, response: any) => Promise<Response>' is not assignable to type 'AfterResponseHook'. Target signature provides too few arguments. Expected 3 or more, but got 1."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 332,
+          "column": 14,
+          "code": 7006,
+          "message": "Parameter '_input' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 332,
+          "column": 22,
+          "code": 7006,
+          "message": "Parameter '_options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 332,
+          "column": 32,
+          "code": 7006,
+          "message": "Parameter 'response' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 409,
+          "column": 6,
+          "code": 2322,
+          "message": "Type '(_input: any, _options: any, response: any) => any' is not assignable to type 'AfterResponseHook'. Target signature provides too few arguments. Expected 3 or more, but got 1."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 409,
+          "column": 7,
+          "code": 7006,
+          "message": "Parameter '_input' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 409,
+          "column": 15,
+          "code": 7006,
+          "message": "Parameter '_options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 409,
+          "column": 25,
+          "code": 7006,
+          "message": "Parameter 'response' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 445,
+          "column": 7,
+          "code": 2322,
+          "message": "Type '(request: any, options: any, response: any) => Promise<KyResponse<unknown> | undefined>' is not assignable to type 'AfterResponseHook'. Target signature provides too few arguments. Expected 3 or more, but got 1."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 445,
+          "column": 14,
+          "code": 7006,
+          "message": "Parameter 'request' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 445,
+          "column": 23,
+          "code": 7006,
+          "message": "Parameter 'options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 445,
+          "column": 32,
+          "code": 7006,
+          "message": "Parameter 'response' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 488,
+          "column": 6,
+          "code": 2322,
+          "message": "Type '(_request: any, _options: any, response: any) => Promise<void>' is not assignable to type 'AfterResponseHook'. Target signature provides too few arguments. Expected 3 or more, but got 1."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 488,
+          "column": 13,
+          "code": 7006,
+          "message": "Parameter '_request' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 488,
+          "column": 23,
+          "code": 7006,
+          "message": "Parameter '_options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 488,
+          "column": 33,
+          "code": 7006,
+          "message": "Parameter 'response' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 880,
+          "column": 6,
+          "code": 2322,
+          "message": "Type '(error: HTTPError) => HTTPError<unknown>' is not assignable to type 'BeforeErrorHook'. Types of parameters 'error' and 'state' are incompatible. Type 'BeforeErrorState' is missing the following properties from type 'HTTPError<unknown>': response, request, options, data, and 2 more."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 913,
+          "column": 6,
+          "code": 2322,
+          "message": "Type '(error: HTTPError) => Promise<HTTPError<unknown>>' is not assignable to type 'BeforeErrorHook'. Types of parameters 'error' and 'state' are incompatible. Type 'BeforeErrorState' is missing the following properties from type 'HTTPError<unknown>': response, request, options, data, and 2 more."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 953,
+          "column": 5,
+          "code": 2322,
+          "message": "Type '(request: any, _options: any, { retryCount }: { retryCount: any; }) => void' is not assignable to type 'BeforeRequestHook'. Target signature provides too few arguments. Expected 3 or more, but got 1."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 953,
+          "column": 6,
+          "code": 7006,
+          "message": "Parameter 'request' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 953,
+          "column": 15,
+          "code": 7006,
+          "message": "Parameter '_options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 953,
+          "column": 26,
+          "code": 7031,
+          "message": "Binding element 'retryCount' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 988,
+          "column": 5,
+          "code": 2322,
+          "message": "Type '(_request: any, options: any) => void' is not assignable to type 'BeforeRequestHook'. Target signature provides too few arguments. Expected 2 or more, but got 1."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 988,
+          "column": 6,
+          "code": 7006,
+          "message": "Parameter '_request' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 988,
+          "column": 16,
+          "code": 7006,
+          "message": "Parameter 'options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 994,
+          "column": 7,
+          "code": 2578,
+          "message": "Unused '@ts-expect-error' directive."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1033,
+          "column": 5,
+          "code": 2322,
+          "message": "Type '(_request: any, _options: any, _response: any, state: any) => void' is not assignable to type 'AfterResponseHook'. Target signature provides too few arguments. Expected 4 or more, but got 1."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1033,
+          "column": 6,
+          "code": 7006,
+          "message": "Parameter '_request' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1033,
+          "column": 16,
+          "code": 7006,
+          "message": "Parameter '_options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1033,
+          "column": 26,
+          "code": 7006,
+          "message": "Parameter '_response' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1033,
+          "column": 37,
+          "code": 7006,
+          "message": "Parameter 'state' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1066,
+          "column": 6,
+          "code": 2322,
+          "message": "Type '(error: HTTPError<unknown>, state: any) => HTTPError<unknown>' is not assignable to type 'BeforeErrorHook'. Target signature provides too few arguments. Expected 2 or more, but got 1."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1066,
+          "column": 25,
+          "code": 7006,
+          "message": "Parameter 'state' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1220,
+          "column": 5,
+          "code": 2322,
+          "message": "Type '(_request: any, _options: any, response: any) => Promise<RetryMarker | undefined>' is not assignable to type 'AfterResponseHook'. Target signature provides too few arguments. Expected 3 or more, but got 1."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1220,
+          "column": 12,
+          "code": 7006,
+          "message": "Parameter '_request' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1220,
+          "column": 22,
+          "code": 7006,
+          "message": "Parameter '_options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1220,
+          "column": 32,
+          "code": 7006,
+          "message": "Parameter 'response' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1255,
+          "column": 5,
+          "code": 2322,
+          "message": "Type '(_request: any, _options: any, response: any) => RetryMarker | undefined' is not assignable to type 'AfterResponseHook'. Target signature provides too few arguments. Expected 3 or more, but got 1."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1255,
+          "column": 6,
+          "code": 7006,
+          "message": "Parameter '_request' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1255,
+          "column": 16,
+          "code": 7006,
+          "message": "Parameter '_options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1255,
+          "column": 26,
+          "code": 7006,
+          "message": "Parameter 'response' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1291,
+          "column": 5,
+          "code": 2322,
+          "message": "Type '(_request: any, _options: any, response: any) => Promise<RetryMarker | undefined>' is not assignable to type 'AfterResponseHook'. Target signature provides too few arguments. Expected 3 or more, but got 1."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1291,
+          "column": 12,
+          "code": 7006,
+          "message": "Parameter '_request' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1291,
+          "column": 22,
+          "code": 7006,
+          "message": "Parameter '_options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1291,
+          "column": 32,
+          "code": 7006,
+          "message": "Parameter 'response' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1329,
+          "column": 6,
+          "code": 2322,
+          "message": "Type '(_request: any, _options: any, response: any) => Promise<RetryMarker | undefined>' is not assignable to type 'AfterResponseHook'. Target signature provides too few arguments. Expected 3 or more, but got 1."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1329,
+          "column": 13,
+          "code": 7006,
+          "message": "Parameter '_request' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1329,
+          "column": 23,
+          "code": 7006,
+          "message": "Parameter '_options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1329,
+          "column": 33,
+          "code": 7006,
+          "message": "Parameter 'response' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1371,
+          "column": 5,
+          "code": 2322,
+          "message": "Type '(_request: any, _options: any, response: any) => Promise<RetryMarker | undefined>' is not assignable to type 'AfterResponseHook'. Target signature provides too few arguments. Expected 3 or more, but got 1."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1371,
+          "column": 12,
+          "code": 7006,
+          "message": "Parameter '_request' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1371,
+          "column": 22,
+          "code": 7006,
+          "message": "Parameter '_options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1371,
+          "column": 32,
+          "code": 7006,
+          "message": "Parameter 'response' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1422,
+          "column": 5,
+          "code": 2322,
+          "message": "Type '(_request: any, _options: any, response: any) => Promise<RetryMarker | undefined>' is not assignable to type 'AfterResponseHook'. Target signature provides too few arguments. Expected 3 or more, but got 1."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1422,
+          "column": 12,
+          "code": 7006,
+          "message": "Parameter '_request' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1422,
+          "column": 22,
+          "code": 7006,
+          "message": "Parameter '_options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1422,
+          "column": 32,
+          "code": 7006,
+          "message": "Parameter 'response' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1462,
+          "column": 5,
+          "code": 2322,
+          "message": "Type '(_request: any, _options: any, response: any) => Promise<RetryMarker | undefined>' is not assignable to type 'AfterResponseHook'. Target signature provides too few arguments. Expected 3 or more, but got 1."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1462,
+          "column": 12,
+          "code": 7006,
+          "message": "Parameter '_request' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1462,
+          "column": 22,
+          "code": 7006,
+          "message": "Parameter '_options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1462,
+          "column": 32,
+          "code": 7006,
+          "message": "Parameter 'response' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1500,
+          "column": 5,
+          "code": 2322,
+          "message": "Type '(_request: any, _options: any, response: any) => Promise<RetryMarker | undefined>' is not assignable to type 'AfterResponseHook'. Target signature provides too few arguments. Expected 3 or more, but got 1."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1500,
+          "column": 12,
+          "code": 7006,
+          "message": "Parameter '_request' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1500,
+          "column": 22,
+          "code": 7006,
+          "message": "Parameter '_options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1500,
+          "column": 32,
+          "code": 7006,
+          "message": "Parameter 'response' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1541,
+          "column": 5,
+          "code": 2322,
+          "message": "Type '(_request: any, _options: any, response: any) => Promise<RetryMarker | undefined>' is not assignable to type 'AfterResponseHook'. Target signature provides too few arguments. Expected 3 or more, but got 1."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1541,
+          "column": 12,
+          "code": 7006,
+          "message": "Parameter '_request' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1541,
+          "column": 22,
+          "code": 7006,
+          "message": "Parameter '_options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1541,
+          "column": 32,
+          "code": 7006,
+          "message": "Parameter 'response' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1575,
+          "column": 5,
+          "code": 2322,
+          "message": "Type '(request: any, _options: any, response: any) => Promise<RetryMarker | undefined>' is not assignable to type 'AfterResponseHook'. Target signature provides too few arguments. Expected 3 or more, but got 1."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1575,
+          "column": 12,
+          "code": 7006,
+          "message": "Parameter 'request' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1575,
+          "column": 21,
+          "code": 7006,
+          "message": "Parameter '_options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1575,
+          "column": 31,
+          "code": 7006,
+          "message": "Parameter 'response' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1616,
+          "column": 5,
+          "code": 2322,
+          "message": "Type '(request: any, _options: any, response: any) => Promise<RetryMarker | undefined>' is not assignable to type 'AfterResponseHook'. Target signature provides too few arguments. Expected 3 or more, but got 1."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1616,
+          "column": 12,
+          "code": 7006,
+          "message": "Parameter 'request' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1616,
+          "column": 21,
+          "code": 7006,
+          "message": "Parameter '_options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1616,
+          "column": 31,
+          "code": 7006,
+          "message": "Parameter 'response' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1661,
+          "column": 5,
+          "code": 2322,
+          "message": "Type '(request: any, _options: any, response: any) => Promise<RetryMarker | undefined>' is not assignable to type 'AfterResponseHook'. Target signature provides too few arguments. Expected 3 or more, but got 1."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1661,
+          "column": 12,
+          "code": 7006,
+          "message": "Parameter 'request' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1661,
+          "column": 21,
+          "code": 7006,
+          "message": "Parameter '_options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1661,
+          "column": 31,
+          "code": 7006,
+          "message": "Parameter 'response' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1702,
+          "column": 5,
+          "code": 2322,
+          "message": "Type '(request: any, _options: any, response: any) => Promise<RetryMarker | undefined>' is not assignable to type 'AfterResponseHook'. Target signature provides too few arguments. Expected 3 or more, but got 1."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1702,
+          "column": 12,
+          "code": 7006,
+          "message": "Parameter 'request' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1702,
+          "column": 21,
+          "code": 7006,
+          "message": "Parameter '_options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1702,
+          "column": 31,
+          "code": 7006,
+          "message": "Parameter 'response' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1763,
+          "column": 6,
+          "code": 2322,
+          "message": "Type '(request: any, _options: any, response: any) => Promise<RetryMarker | undefined>' is not assignable to type 'AfterResponseHook'. Target signature provides too few arguments. Expected 3 or more, but got 1."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1763,
+          "column": 13,
+          "code": 7006,
+          "message": "Parameter 'request' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1763,
+          "column": 22,
+          "code": 7006,
+          "message": "Parameter '_options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1763,
+          "column": 32,
+          "code": 7006,
+          "message": "Parameter 'response' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1800,
+          "column": 5,
+          "code": 2322,
+          "message": "Type '(request: any, _options: any, response: any) => Promise<RetryMarker | undefined>' is not assignable to type 'AfterResponseHook'. Target signature provides too few arguments. Expected 3 or more, but got 1."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1800,
+          "column": 12,
+          "code": 7006,
+          "message": "Parameter 'request' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1800,
+          "column": 21,
+          "code": 7006,
+          "message": "Parameter '_options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1800,
+          "column": 31,
+          "code": 7006,
+          "message": "Parameter 'response' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1850,
+          "column": 5,
+          "code": 2322,
+          "message": "Type '(request: any, _options: any, response: any) => Promise<RetryMarker | undefined>' is not assignable to type 'AfterResponseHook'. Target signature provides too few arguments. Expected 3 or more, but got 1."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1850,
+          "column": 12,
+          "code": 7006,
+          "message": "Parameter 'request' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1850,
+          "column": 21,
+          "code": 7006,
+          "message": "Parameter '_options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1850,
+          "column": 31,
+          "code": 7006,
+          "message": "Parameter 'response' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1894,
+          "column": 5,
+          "code": 2322,
+          "message": "Type '(request: any, _options: any, response: any) => Promise<RetryMarker | undefined>' is not assignable to type 'AfterResponseHook'. Target signature provides too few arguments. Expected 3 or more, but got 1."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1894,
+          "column": 12,
+          "code": 7006,
+          "message": "Parameter 'request' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1894,
+          "column": 21,
+          "code": 7006,
+          "message": "Parameter '_options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1894,
+          "column": 31,
+          "code": 7006,
+          "message": "Parameter 'response' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1938,
+          "column": 5,
+          "code": 2322,
+          "message": "Type '(request: any, _options: any, response: any) => Promise<RetryMarker | undefined>' is not assignable to type 'AfterResponseHook'. Target signature provides too few arguments. Expected 3 or more, but got 1."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1938,
+          "column": 12,
+          "code": 7006,
+          "message": "Parameter 'request' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1938,
+          "column": 21,
+          "code": 7006,
+          "message": "Parameter '_options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1938,
+          "column": 31,
+          "code": 7006,
+          "message": "Parameter 'response' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1977,
+          "column": 5,
+          "code": 2322,
+          "message": "Type '(request: any, _options: any, response: any) => Promise<RetryMarker | undefined>' is not assignable to type 'AfterResponseHook'. Target signature provides too few arguments. Expected 3 or more, but got 1."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1977,
+          "column": 12,
+          "code": 7006,
+          "message": "Parameter 'request' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1977,
+          "column": 21,
+          "code": 7006,
+          "message": "Parameter '_options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1977,
+          "column": 31,
+          "code": 7006,
+          "message": "Parameter 'response' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 2026,
+          "column": 5,
+          "code": 2322,
+          "message": "Type '(_request: any, _options: any, response: any) => Promise<RetryMarker | undefined>' is not assignable to type 'AfterResponseHook'. Target signature provides too few arguments. Expected 3 or more, but got 1."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 2026,
+          "column": 12,
+          "code": 7006,
+          "message": "Parameter '_request' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 2026,
+          "column": 22,
+          "code": 7006,
+          "message": "Parameter '_options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 2026,
+          "column": 32,
+          "code": 7006,
+          "message": "Parameter 'response' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 2076,
+          "column": 5,
+          "code": 2322,
+          "message": "Type '(_request: any, _options: any, response: any) => Promise<RetryMarker | undefined>' is not assignable to type 'AfterResponseHook'. Target signature provides too few arguments. Expected 3 or more, but got 1."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 2076,
+          "column": 12,
+          "code": 7006,
+          "message": "Parameter '_request' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 2076,
+          "column": 22,
+          "code": 7006,
+          "message": "Parameter '_options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 2076,
+          "column": 32,
+          "code": 7006,
+          "message": "Parameter 'response' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 2128,
+          "column": 5,
+          "code": 2322,
+          "message": "Type '(_request: any, _options: any, response: any) => Promise<RetryMarker | undefined>' is not assignable to type 'AfterResponseHook'. Target signature provides too few arguments. Expected 3 or more, but got 1."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 2128,
+          "column": 12,
+          "code": 7006,
+          "message": "Parameter '_request' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 2128,
+          "column": 22,
+          "code": 7006,
+          "message": "Parameter '_options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 2128,
+          "column": 32,
+          "code": 7006,
+          "message": "Parameter 'response' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 2170,
+          "column": 5,
+          "code": 2322,
+          "message": "Type '(request: any, _options: any, response: any, state: any) => Promise<RetryMarker | undefined>' is not assignable to type 'AfterResponseHook'. Target signature provides too few arguments. Expected 4 or more, but got 1."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 2170,
+          "column": 12,
+          "code": 7006,
+          "message": "Parameter 'request' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 2170,
+          "column": 21,
+          "code": 7006,
+          "message": "Parameter '_options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 2170,
+          "column": 31,
+          "code": 7006,
+          "message": "Parameter 'response' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 2170,
+          "column": 41,
+          "code": 7006,
+          "message": "Parameter 'state' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 2222,
+          "column": 5,
+          "code": 2322,
+          "message": "Type '(request: any, _options: any, response: any, state: any) => Promise<RetryMarker | undefined>' is not assignable to type 'AfterResponseHook'. Target signature provides too few arguments. Expected 4 or more, but got 1."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 2222,
+          "column": 12,
+          "code": 7006,
+          "message": "Parameter 'request' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 2222,
+          "column": 21,
+          "code": 7006,
+          "message": "Parameter '_options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 2222,
+          "column": 31,
+          "code": 7006,
+          "message": "Parameter 'response' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 2222,
+          "column": 41,
+          "code": 7006,
+          "message": "Parameter 'state' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 2279,
+          "column": 5,
+          "code": 2322,
+          "message": "Type '(request: any, _options: any, response: any, state: any) => Promise<RetryMarker | undefined>' is not assignable to type 'AfterResponseHook'. Target signature provides too few arguments. Expected 4 or more, but got 1."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 2279,
+          "column": 12,
+          "code": 7006,
+          "message": "Parameter 'request' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 2279,
+          "column": 21,
+          "code": 7006,
+          "message": "Parameter '_options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 2279,
+          "column": 31,
+          "code": 7006,
+          "message": "Parameter 'response' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 2279,
+          "column": 41,
+          "code": 7006,
+          "message": "Parameter 'state' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 2337,
+          "column": 5,
+          "code": 2322,
+          "message": "Type '(request: any, _options: any, response: any, state: any) => Promise<RetryMarker | undefined>' is not assignable to type 'AfterResponseHook'. Target signature provides too few arguments. Expected 4 or more, but got 1."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 2337,
+          "column": 12,
+          "code": 7006,
+          "message": "Parameter 'request' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 2337,
+          "column": 21,
+          "code": 7006,
+          "message": "Parameter '_options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 2337,
+          "column": 31,
+          "code": 7006,
+          "message": "Parameter 'response' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 2337,
+          "column": 41,
+          "code": 7006,
+          "message": "Parameter 'state' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/http-error.ts",
+          "line": 229,
+          "column": 5,
+          "code": 2322,
+          "message": "Type '(error: BeforeErrorState) => BeforeErrorState' is not assignable to type 'BeforeErrorHook'. Type 'BeforeErrorState' is not assignable to type 'HTTPError<unknown> | Promise<HTTPError<unknown>>'."
+        },
+        {
+          "path": "test/http-error.ts",
+          "line": 230,
+          "column": 23,
+          "code": 2339,
+          "message": "Property 'data' does not exist on type 'BeforeErrorState'."
+        },
+        {
+          "path": "test/http-error.ts",
+          "line": 528,
+          "column": 5,
+          "code": 2322,
+          "message": "Type '(_request: any, _options: any, response: any) => any' is not assignable to type 'AfterResponseHook'. Target signature provides too few arguments. Expected 3 or more, but got 1."
+        },
+        {
+          "path": "test/http-error.ts",
+          "line": 528,
+          "column": 6,
+          "code": 7006,
+          "message": "Parameter '_request' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/http-error.ts",
+          "line": 528,
+          "column": 16,
+          "code": 7006,
+          "message": "Parameter '_options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/http-error.ts",
+          "line": 528,
+          "column": 26,
+          "code": 7006,
+          "message": "Parameter 'response' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/main.ts",
+          "line": 603,
+          "column": 5,
+          "code": 2322,
+          "message": "Type '(_request: any, options: any) => void' is not assignable to type 'BeforeRequestHook'. Target signature provides too few arguments. Expected 2 or more, but got 1."
+        },
+        {
+          "path": "test/main.ts",
+          "line": 603,
+          "column": 6,
+          "code": 7006,
+          "message": "Parameter '_request' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/main.ts",
+          "line": 603,
+          "column": 16,
+          "code": 7006,
+          "message": "Parameter 'options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/main.ts",
+          "line": 619,
+          "column": 5,
+          "code": 2322,
+          "message": "Type '(_request: any, options: any) => void' is not assignable to type 'BeforeRequestHook'. Target signature provides too few arguments. Expected 2 or more, but got 1."
+        },
+        {
+          "path": "test/main.ts",
+          "line": 619,
+          "column": 6,
+          "code": 7006,
+          "message": "Parameter '_request' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/main.ts",
+          "line": 619,
+          "column": 16,
+          "code": 7006,
+          "message": "Parameter 'options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/methods.ts",
+          "line": 16,
+          "column": 6,
+          "code": 2322,
+          "message": "Type '(_input: any, options: any) => void' is not assignable to type 'BeforeRequestHook'. Target signature provides too few arguments. Expected 2 or more, but got 1."
+        },
+        {
+          "path": "test/methods.ts",
+          "line": 16,
+          "column": 7,
+          "code": 7006,
+          "message": "Parameter '_input' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/methods.ts",
+          "line": 16,
+          "column": 15,
+          "code": 7006,
+          "message": "Parameter 'options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/methods.ts",
+          "line": 39,
+          "column": 6,
+          "code": 2322,
+          "message": "Type '(_input: any, options: any) => void' is not assignable to type 'BeforeRequestHook'. Target signature provides too few arguments. Expected 2 or more, but got 1."
+        },
+        {
+          "path": "test/methods.ts",
+          "line": 39,
+          "column": 7,
+          "code": 7006,
+          "message": "Parameter '_input' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/methods.ts",
+          "line": 39,
+          "column": 15,
+          "code": 7006,
+          "message": "Parameter 'options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/methods.ts",
+          "line": 64,
+          "column": 6,
+          "code": 2322,
+          "message": "Type '(_input: any, options: any) => void' is not assignable to type 'BeforeRequestHook'. Target signature provides too few arguments. Expected 2 or more, but got 1."
+        },
+        {
+          "path": "test/methods.ts",
+          "line": 64,
+          "column": 7,
+          "code": 7006,
+          "message": "Parameter '_input' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/methods.ts",
+          "line": 64,
+          "column": 15,
+          "code": 7006,
+          "message": "Parameter 'options' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/stream.ts",
+          "line": 145,
+          "column": 6,
+          "code": 2322,
+          "message": "Type '(request: any, _normalizedOptions: any, response: any) => Promise<RetryMarker | undefined>' is not assignable to type 'AfterResponseHook'. Target signature provides too few arguments. Expected 3 or more, but got 1."
+        },
+        {
+          "path": "test/stream.ts",
+          "line": 145,
+          "column": 13,
+          "code": 7006,
+          "message": "Parameter 'request' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/stream.ts",
+          "line": 145,
+          "column": 22,
+          "code": 7006,
+          "message": "Parameter '_normalizedOptions' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/stream.ts",
+          "line": 145,
+          "column": 42,
+          "code": 7006,
+          "message": "Parameter 'response' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/stream.ts",
+          "line": 210,
+          "column": 6,
+          "code": 2322,
+          "message": "Type '(request: any, _normalizedOptions: any, response: any) => Promise<RetryMarker | undefined>' is not assignable to type 'AfterResponseHook'. Target signature provides too few arguments. Expected 3 or more, but got 1."
+        },
+        {
+          "path": "test/stream.ts",
+          "line": 210,
+          "column": 13,
+          "code": 7006,
+          "message": "Parameter 'request' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/stream.ts",
+          "line": 210,
+          "column": 22,
+          "code": 7006,
+          "message": "Parameter '_normalizedOptions' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/stream.ts",
+          "line": 210,
+          "column": 42,
+          "code": 7006,
+          "message": "Parameter 'response' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/stream.ts",
+          "line": 345,
+          "column": 6,
+          "code": 2322,
+          "message": "Type '(request: any, _normalizedOptions: any, response: any) => Promise<RetryMarker | undefined>' is not assignable to type 'AfterResponseHook'. Target signature provides too few arguments. Expected 3 or more, but got 1."
+        },
+        {
+          "path": "test/stream.ts",
+          "line": 345,
+          "column": 13,
+          "code": 7006,
+          "message": "Parameter 'request' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/stream.ts",
+          "line": 345,
+          "column": 22,
+          "code": 7006,
+          "message": "Parameter '_normalizedOptions' implicitly has an 'any' type."
+        },
+        {
+          "path": "test/stream.ts",
+          "line": 345,
+          "column": 42,
+          "code": 7006,
+          "message": "Parameter 'response' implicitly has an 'any' type."
+        }
+      ],
+      "removed": [
+        {
+          "path": "test/formdata-searchparams.ts",
+          "line": 104,
+          "column": 26,
+          "code": 2379,
+          "message": "Argument of type 'NormalizedOptions' is not assignable to parameter of type 'Options' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties. Types of property 'onDownloadProgress' are incompatible. Type '((progress: Progress, chunk: Uint8Array<ArrayBufferLike>) => void) | undefined' is not assignable to type '(progress: Progress, chunk: Uint8Array<ArrayBufferLike>) => void'. Type 'undefined' is not assignable to type '(progress: Progress, chunk: Uint8Array<ArrayBufferLike>) => void'."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 448,
+          "column": 28,
+          "code": 2379,
+          "message": "Argument of type '{ json: { token: string; }; method: NonNullable<RequestInit[\"method\"]>; credentials?: NonNullable<RequestInit[\"credentials\"]>; retry: RetryOptions; prefixUrl: string; ... 14 more ...; window?: null; }' is not assignable to parameter of type 'Options' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties. Types of property 'onDownloadProgress' are incompatible. Type '((progress: Progress, chunk: Uint8Array<ArrayBufferLike>) => void) | undefined' is not assignable to type '(progress: Progress, chunk: Uint8Array<ArrayBufferLike>) => void'. Type 'undefined' is not assignable to type '(progress: Progress, chunk: Uint8Array<ArrayBufferLike>) => void'."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1000,
+          "column": 7,
+          "code": 18048,
+          "message": "'options.headers' is possibly 'undefined'."
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1000,
+          "column": 23,
+          "code": 2339,
+          "message": "Property 'set' does not exist on type 'HeadersInit'. Property 'set' does not exist on type '[string, string][]'."
+        },
+        {
+          "path": "test/main.ts",
+          "line": 604,
+          "column": 34,
+          "code": 2339,
+          "message": "Property 'throwHttpErrors' does not exist on type 'NormalizedOptions'."
+        },
+        {
+          "path": "test/main.ts",
+          "line": 620,
+          "column": 35,
+          "code": 2339,
+          "message": "Property 'throwHttpErrors' does not exist on type 'NormalizedOptions'."
+        }
+      ],
+      "review": "Existing hook member accesses fail. Exclude destructuring and parameter inference errors. Include unchanged calls with new TS2322 hook incompatibilities once per site.",
+      "expected": [
+        {
+          "path": "test/context.ts",
+          "line": 38,
+          "rule": "Removed symbol reference"
+        },
+        {
+          "path": "test/http-error.ts",
+          "line": 230,
+          "rule": "Removed symbol reference"
+        },
+        {
+          "path": "test/context.ts",
+          "line": 22,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/context.ts",
+          "line": 73,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/context.ts",
+          "line": 84,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/context.ts",
+          "line": 113,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/context.ts",
+          "line": 168,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/formdata-searchparams.ts",
+          "line": 98,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 40,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 86,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 117,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 143,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 174,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 200,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 223,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 265,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 294,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 324,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 405,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 440,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 480,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 877,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 910,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 950,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 985,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1027,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1060,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1214,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1251,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1285,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1323,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1365,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1412,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1456,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1494,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1535,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1572,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1612,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1658,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1699,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1759,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1797,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1847,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1890,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1933,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 1974,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 2020,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 2070,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 2122,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 2167,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 2219,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 2276,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/hooks.ts",
+          "line": 2334,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/http-error.ts",
+          "line": 226,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/http-error.ts",
+          "line": 522,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/main.ts",
+          "line": 599,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/main.ts",
+          "line": 615,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/methods.ts",
+          "line": 12,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/methods.ts",
+          "line": 36,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/methods.ts",
+          "line": 60,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/stream.ts",
+          "line": 131,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/stream.ts",
+          "line": 201,
+          "rule": "Call compatibility"
+        },
+        {
+          "path": "test/stream.ts",
+          "line": 331,
+          "rule": "Call compatibility"
+        }
+      ]
+    },
+    {
+      "repo": "tsc-work/objects/ofetch",
+      "pr": "https://github.com/unjs/ofetch/pull/626",
+      "base": "1dbc37fd1ceab832fc7c90cad81b1091c95ba563",
+      "head": "844ffb75a7f6543708e0028fed374bef17ae1f8a",
+      "status": "compiled",
+      "before": 0,
+      "after": 1,
+      "added": [
+        {
+          "path": "src/fetch.ts",
+          "line": 270,
+          "column": 15,
+          "code": 2345,
+          "message": "Argument of type 'Promise<string> | Promise<Blob> | Promise<ArrayBuffer>' is not assignable to parameter of type 'Promise<string>'. Type 'Promise<Blob>' is not assignable to type 'Promise<string>'. Type 'Blob' is not assignable to type 'string'."
+        }
+      ],
+      "removed": [],
+      "review": "The failing withAbortSignal invocation is newly introduced.",
+      "expected": []
+    },
+    {
+      "repo": "tsc-work/objects/ofetch",
+      "pr": "https://github.com/unjs/ofetch/pull/624",
+      "base": "1dbc37fd1ceab832fc7c90cad81b1091c95ba563",
+      "head": "c9b338297589cec0489b1e87a4483c67eba1a49a",
+      "status": "compiled",
+      "before": 0,
+      "after": 0,
+      "added": [],
+      "removed": [],
+      "review": "No new diagnostic.",
+      "expected": []
+    },
+    {
+      "repo": "tsc-work/objects/ofetch",
+      "pr": "https://github.com/unjs/ofetch/pull/618",
+      "base": "1dbc37fd1ceab832fc7c90cad81b1091c95ba563",
+      "head": "c21809558b5fb3e952b163ecc7fe21ea93d26c3a",
+      "status": "compiled",
+      "before": 0,
+      "after": 0,
+      "added": [],
+      "removed": [],
+      "review": "No new diagnostic.",
+      "expected": []
+    }
+  ]
+}

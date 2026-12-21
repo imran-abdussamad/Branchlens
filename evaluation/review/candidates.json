@@ -1,0 +1,482 @@
+[
+  {
+    "repo": "pool/consola",
+    "base": "c8c0d52c2e172b25a831ae1ed127ce2f84ec0301",
+    "head": "17df6397349c2433a0e0dfc16ffff72042ba2dc9",
+    "pr": "https://github.com/unjs/consola/pull/178",
+    "compare": "https://github.com/unjs/consola/compare/c8c0d52c2e172b25a831ae1ed127ce2f84ec0301...17df6397349c2433a0e0dfc16ffff72042ba2dc9",
+    "trigger": "https://github.com/unjs/consola/commit/e46733b3e66920cac7fd1d07ccd469da12ac662e",
+    "category": "fix-forward",
+    "split": "development"
+  },
+  {
+    "repo": "pool/consola",
+    "base": "b3aa0492fce39e416d4cb056a0380e8fa3d17ead",
+    "head": "9a4b67e5fcc1944170bfb778d0f245a9ee31e951",
+    "pr": null,
+    "compare": "https://github.com/unjs/consola/compare/b3aa0492fce39e416d4cb056a0380e8fa3d17ead...9a4b67e5fcc1944170bfb778d0f245a9ee31e951",
+    "trigger": "https://github.com/unjs/consola/commit/27e06283c52c46fdd0360cfb0670c9925e21dbd1",
+    "category": "fix-forward",
+    "split": "development"
+  },
+  {
+    "repo": "pool/consola",
+    "base": "f09c758bf8056d0df28f4eb317ded33b9d2a1df7",
+    "head": "bbed1223aa93b894c25c9dbef0d684c03a4a3319",
+    "pr": null,
+    "compare": "https://github.com/unjs/consola/compare/f09c758bf8056d0df28f4eb317ded33b9d2a1df7...bbed1223aa93b894c25c9dbef0d684c03a4a3319",
+    "trigger": "https://github.com/unjs/consola/commit/2e7291347ef224fc74561871ec41a44bbe857624",
+    "category": "fix-forward",
+    "split": "development"
+  },
+  {
+    "repo": "pool/consola",
+    "base": "da1bc734ba3381588c8e61270886a622e2e23a41",
+    "head": "514f5b3553ba7a6b98eb629bcc207bee18c16c03",
+    "pr": null,
+    "compare": "https://github.com/unjs/consola/compare/da1bc734ba3381588c8e61270886a622e2e23a41...514f5b3553ba7a6b98eb629bcc207bee18c16c03",
+    "trigger": "https://github.com/unjs/consola/commit/514f5b3553ba7a6b98eb629bcc207bee18c16c03",
+    "category": "breaking",
+    "split": "development"
+  },
+  {
+    "repo": "pool/ky",
+    "base": "c5dc4e6a923cbadd6385d01f35a468295b17b23c",
+    "head": "c6c5dbfedd648c94fefe35a06267b31c52dd9b82",
+    "pr": null,
+    "compare": "https://github.com/sindresorhus/ky/compare/c5dc4e6a923cbadd6385d01f35a468295b17b23c...c6c5dbfedd648c94fefe35a06267b31c52dd9b82",
+    "trigger": "https://github.com/sindresorhus/ky/commit/ee806e0085374bbbe203c907bab5ed2dba804d6e",
+    "category": "fix-forward",
+    "split": "development"
+  },
+  {
+    "repo": "pool/ky",
+    "base": "e68ea7ad3080fa25ce2eba6a367c00dfff74f0f3",
+    "head": "e06d351070314670526711e79d1a66ce0b932a50",
+    "pr": null,
+    "compare": "https://github.com/sindresorhus/ky/compare/e68ea7ad3080fa25ce2eba6a367c00dfff74f0f3...e06d351070314670526711e79d1a66ce0b932a50",
+    "trigger": "https://github.com/sindresorhus/ky/commit/cc9b5a330d04623052bf90aa09c9ffd938472a56",
+    "category": "fix-forward",
+    "split": "development"
+  },
+  {
+    "repo": "pool/ky",
+    "base": "015ef95890e26ad9f49d5be9485a0c75b2581222",
+    "head": "2f0a3fb6235e680afb35ddebd8b94d303aa7b4b7",
+    "pr": null,
+    "compare": "https://github.com/sindresorhus/ky/compare/015ef95890e26ad9f49d5be9485a0c75b2581222...2f0a3fb6235e680afb35ddebd8b94d303aa7b4b7",
+    "trigger": "https://github.com/sindresorhus/ky/commit/0f2de4755c2c688dff05bf595a549e1385f33c75",
+    "category": "fix-forward",
+    "split": "development"
+  },
+  {
+    "repo": "pool/ky",
+    "base": "84ff3b9d0d4ccb745e9c68e882a331588bf0d868",
+    "head": "836feb45599e937f50f0d1e51ce4b791188a8c3c",
+    "pr": "https://github.com/sindresorhus/ky/pull/773",
+    "compare": "https://github.com/sindresorhus/ky/compare/84ff3b9d0d4ccb745e9c68e882a331588bf0d868...836feb45599e937f50f0d1e51ce4b791188a8c3c",
+    "trigger": "https://github.com/sindresorhus/ky/commit/836feb45599e937f50f0d1e51ce4b791188a8c3c",
+    "category": "breaking",
+    "split": "development"
+  },
+  {
+    "repo": "pool/ky",
+    "base": "9728f4bd47a00f7aabb1be433c8879ec6e1e584c",
+    "head": "fbe0ec68b052a9df6221a3531553783860925289",
+    "pr": "https://github.com/sindresorhus/ky/pull/616",
+    "compare": "https://github.com/sindresorhus/ky/compare/9728f4bd47a00f7aabb1be433c8879ec6e1e584c...fbe0ec68b052a9df6221a3531553783860925289",
+    "trigger": "https://github.com/sindresorhus/ky/commit/fbe0ec68b052a9df6221a3531553783860925289",
+    "category": "breaking",
+    "split": "development"
+  },
+  {
+    "repo": "pool/ky",
+    "base": "ff1563ab54a57a932948a4cacc9112ca11795795",
+    "head": "2049affe2ca939f53350fb9b7354c3ff8d2e1c1f",
+    "pr": null,
+    "compare": "https://github.com/sindresorhus/ky/compare/ff1563ab54a57a932948a4cacc9112ca11795795...2049affe2ca939f53350fb9b7354c3ff8d2e1c1f",
+    "trigger": "https://github.com/sindresorhus/ky/commit/2049affe2ca939f53350fb9b7354c3ff8d2e1c1f",
+    "category": "breaking",
+    "split": "development"
+  },
+  {
+    "repo": "pool/ofetch",
+    "base": "6aff08e529223d728b6fc49459aadf2bb9be7274",
+    "head": "0d84f7b37a73d1a5dfdde737956591e84528866f",
+    "pr": "https://github.com/unjs/ofetch/pull/436",
+    "compare": "https://github.com/unjs/ofetch/compare/6aff08e529223d728b6fc49459aadf2bb9be7274...0d84f7b37a73d1a5dfdde737956591e84528866f",
+    "trigger": "https://github.com/unjs/ofetch/commit/4e4d3eefc1d8e65345f19776ba1d3c19e86fb1d8",
+    "category": "fix-forward",
+    "split": "development"
+  },
+  {
+    "repo": "pool/ofetch",
+    "base": "2be558caa564bc7740efdc3e1587d7144b26d758",
+    "head": "98396ecbf7a71ab57678e0b9e09d31190dee1881",
+    "pr": "https://github.com/unjs/ofetch/pull/268",
+    "compare": "https://github.com/unjs/ofetch/compare/2be558caa564bc7740efdc3e1587d7144b26d758...98396ecbf7a71ab57678e0b9e09d31190dee1881",
+    "trigger": "https://github.com/unjs/ofetch/commit/8d6d9138fe862d80792a3f2772a4fe2a9f5e821a",
+    "category": "fix-forward",
+    "split": "development"
+  },
+  {
+    "repo": "pool/ofetch",
+    "base": "1258d51494656c9507a8bb82646c644c64f23e69",
+    "head": "905244a57d7b2e890634d7bcf9b314c8d1f7450e",
+    "pr": null,
+    "compare": "https://github.com/unjs/ofetch/compare/1258d51494656c9507a8bb82646c644c64f23e69...905244a57d7b2e890634d7bcf9b314c8d1f7450e",
+    "trigger": "https://github.com/unjs/ofetch/commit/26fd44bd459d6c384f477d86795cdf09aa3843c4",
+    "category": "fix-forward",
+    "split": "development"
+  },
+  {
+    "repo": "pool/ofetch",
+    "base": "6a879d46bdf9f9d4e65b975b91ba3e005e132771",
+    "head": "5f17585adc357ba4626874d69e377d970ae4b276",
+    "pr": "https://github.com/unjs/ofetch/pull/520",
+    "compare": "https://github.com/unjs/ofetch/compare/6a879d46bdf9f9d4e65b975b91ba3e005e132771...5f17585adc357ba4626874d69e377d970ae4b276",
+    "trigger": "https://github.com/unjs/ofetch/commit/5f17585adc357ba4626874d69e377d970ae4b276",
+    "category": "breaking",
+    "split": "development"
+  },
+  {
+    "repo": "pool/ofetch",
+    "base": "abc5a8ffeaae0c35f6c306c9bb23879d91da78a9",
+    "head": "3cf498be16a84453c7463232f9ad0909a564c7d7",
+    "pr": "https://github.com/unjs/ofetch/pull/508",
+    "compare": "https://github.com/unjs/ofetch/compare/abc5a8ffeaae0c35f6c306c9bb23879d91da78a9...3cf498be16a84453c7463232f9ad0909a564c7d7",
+    "trigger": "https://github.com/unjs/ofetch/commit/3cf498be16a84453c7463232f9ad0909a564c7d7",
+    "category": "breaking",
+    "split": "development"
+  },
+  {
+    "repo": "pool/ofetch",
+    "base": "413397a9c541b0a98e1b70277783c41b72c24bb8",
+    "head": "858d416204245cf57e66f53304eb8d6c3dc24c19",
+    "pr": "https://github.com/unjs/ofetch/pull/518",
+    "compare": "https://github.com/unjs/ofetch/compare/413397a9c541b0a98e1b70277783c41b72c24bb8...858d416204245cf57e66f53304eb8d6c3dc24c19",
+    "trigger": "https://github.com/unjs/ofetch/commit/858d416204245cf57e66f53304eb8d6c3dc24c19",
+    "category": "breaking",
+    "split": "development"
+  },
+  {
+    "repo": "pool/p-queue",
+    "base": "6fb8337bc7b63021853fa49eed81c61b1bdf4e3f",
+    "head": "d6cf96b05fd59f9690389075aff83ef6797fa6e1",
+    "pr": null,
+    "compare": "https://github.com/sindresorhus/p-queue/compare/6fb8337bc7b63021853fa49eed81c61b1bdf4e3f...d6cf96b05fd59f9690389075aff83ef6797fa6e1",
+    "trigger": "https://github.com/sindresorhus/p-queue/commit/fa3c3e0b4536ba444f57c673be91e0755d7aad2e",
+    "category": "fix-forward",
+    "split": "development"
+  },
+  {
+    "repo": "pool/p-queue",
+    "base": "b33dd44a2fc4abfc85f7eed8b38441f16b4272e8",
+    "head": "6c08a4f35e038c85e5529e9da8b1f118227df589",
+    "pr": null,
+    "compare": "https://github.com/sindresorhus/p-queue/compare/b33dd44a2fc4abfc85f7eed8b38441f16b4272e8...6c08a4f35e038c85e5529e9da8b1f118227df589",
+    "trigger": "https://github.com/sindresorhus/p-queue/commit/36e83aa7c58deed3be055001e4786eed5bc17281",
+    "category": "fix-forward",
+    "split": "development"
+  },
+  {
+    "repo": "pool/p-queue",
+    "base": "ce0c36440a28187ff3b3c0e0c91ab6d0d8093b05",
+    "head": "68dfe953e58bbf55332a879aa01669d56bd93ffa",
+    "pr": null,
+    "compare": "https://github.com/sindresorhus/p-queue/compare/ce0c36440a28187ff3b3c0e0c91ab6d0d8093b05...68dfe953e58bbf55332a879aa01669d56bd93ffa",
+    "trigger": "https://github.com/sindresorhus/p-queue/commit/ec4e2a31349ad9d029776d9b5527b7f3e7af4b16",
+    "category": "fix-forward",
+    "split": "development"
+  },
+  {
+    "repo": "pool/p-queue",
+    "base": "fad8ee4e2d2011be49e98dfe2b11566c4aae7dad",
+    "head": "a6096de0fe60ab142c7db3a416416cfebad44601",
+    "pr": null,
+    "compare": "https://github.com/sindresorhus/p-queue/compare/fad8ee4e2d2011be49e98dfe2b11566c4aae7dad...a6096de0fe60ab142c7db3a416416cfebad44601",
+    "trigger": "https://github.com/sindresorhus/p-queue/commit/a6096de0fe60ab142c7db3a416416cfebad44601",
+    "category": "breaking",
+    "split": "development"
+  },
+  {
+    "repo": "pool/p-queue",
+    "base": "62efb742ec5567eb8e18e81063924ef1bae314d5",
+    "head": "e48716fa1236fdd8ac0ad88f7831467f2455976a",
+    "pr": null,
+    "compare": "https://github.com/sindresorhus/p-queue/compare/62efb742ec5567eb8e18e81063924ef1bae314d5...e48716fa1236fdd8ac0ad88f7831467f2455976a",
+    "trigger": "https://github.com/sindresorhus/p-queue/commit/e48716fa1236fdd8ac0ad88f7831467f2455976a",
+    "category": "breaking",
+    "split": "development"
+  },
+  {
+    "repo": "pool/p-queue",
+    "base": "b846a358ffb1d4160e4a56467d156ffbc949bd21",
+    "head": "e5dc53c11ab44ac622fa13fff86c8f77b59a35c3",
+    "pr": null,
+    "compare": "https://github.com/sindresorhus/p-queue/compare/b846a358ffb1d4160e4a56467d156ffbc949bd21...e5dc53c11ab44ac622fa13fff86c8f77b59a35c3",
+    "trigger": "https://github.com/sindresorhus/p-queue/commit/e5dc53c11ab44ac622fa13fff86c8f77b59a35c3",
+    "category": "breaking",
+    "split": "development"
+  },
+  {
+    "repo": "pool/tinybench",
+    "base": "e63c4c52f7f11e5e2b812b9e753c3c6fec14a889",
+    "head": "6d93a1e569de2a928d4de4cb8db014adc54f9dd1",
+    "pr": "https://github.com/tinylibs/tinybench/pull/386",
+    "compare": "https://github.com/tinylibs/tinybench/compare/e63c4c52f7f11e5e2b812b9e753c3c6fec14a889...6d93a1e569de2a928d4de4cb8db014adc54f9dd1",
+    "trigger": "https://github.com/tinylibs/tinybench/commit/49f587f2fe3c59af00ea012eaeaa0c5d97b192ae",
+    "category": "revert",
+    "split": "holdout"
+  },
+  {
+    "repo": "pool/tinybench",
+    "base": "b3562d28f5e47f76829dfd3ee19d3c663a01709d",
+    "head": "8b1f2d2089021459e3f5fde073e4da3c08597fb3",
+    "pr": "https://github.com/tinylibs/tinybench/pull/656",
+    "compare": "https://github.com/tinylibs/tinybench/compare/b3562d28f5e47f76829dfd3ee19d3c663a01709d...8b1f2d2089021459e3f5fde073e4da3c08597fb3",
+    "trigger": "https://github.com/tinylibs/tinybench/commit/7c278a62a41da31cbf49a7fee510bac3779d780c",
+    "category": "fix-forward",
+    "split": "holdout"
+  },
+  {
+    "repo": "pool/tinybench",
+    "base": "b54b73b75fc5eab9f149364f568fbe02b80622e9",
+    "head": "76bd00656a286515fb84ff7030f855557a0c47cc",
+    "pr": null,
+    "compare": "https://github.com/tinylibs/tinybench/compare/b54b73b75fc5eab9f149364f568fbe02b80622e9...76bd00656a286515fb84ff7030f855557a0c47cc",
+    "trigger": "https://github.com/tinylibs/tinybench/commit/debc470e54610359e2d2be2c11e9d8b2fcd8fce0",
+    "category": "fix-forward",
+    "split": "holdout"
+  },
+  {
+    "repo": "pool/tinybench",
+    "base": "aeb7d30c66eee612749f31c5c441cac06694c59d",
+    "head": "0647d2767b0172f52cbbdcffa5dbf7a5de756eac",
+    "pr": "https://github.com/tinylibs/tinybench/pull/571",
+    "compare": "https://github.com/tinylibs/tinybench/compare/aeb7d30c66eee612749f31c5c441cac06694c59d...0647d2767b0172f52cbbdcffa5dbf7a5de756eac",
+    "trigger": "https://github.com/tinylibs/tinybench/commit/0e99b1b7c13a9d8394b0e491c8c838e8a97ad0ed",
+    "category": "fix-forward",
+    "split": "holdout"
+  },
+  {
+    "repo": "pool/tinyspy",
+    "base": "c90f75e5069c92a36444e4fa75c2c5375cbceaaf",
+    "head": "550e9c03c1be6ec2895db5e9129bb08ef7d64394",
+    "pr": null,
+    "compare": "https://github.com/tinylibs/tinyspy/compare/c90f75e5069c92a36444e4fa75c2c5375cbceaaf...550e9c03c1be6ec2895db5e9129bb08ef7d64394",
+    "trigger": "https://github.com/tinylibs/tinyspy/commit/e831854d5fc6fc28d6048c686c3c2798c9bfdabe",
+    "category": "fix-forward",
+    "split": "development"
+  },
+  {
+    "repo": "pool/tinyspy",
+    "base": "471b0373493b05072b77a841c740834bc641983c",
+    "head": "d0a946c09e20819bd4e590609bbcd877c952a4a5",
+    "pr": null,
+    "compare": "https://github.com/tinylibs/tinyspy/compare/471b0373493b05072b77a841c740834bc641983c...d0a946c09e20819bd4e590609bbcd877c952a4a5",
+    "trigger": "https://github.com/tinylibs/tinyspy/commit/81d93dc92d7b5042a17d415d95a8b5ee36ebdea0",
+    "category": "fix-forward",
+    "split": "development"
+  },
+  {
+    "repo": "pool/tinyspy",
+    "base": "ee2f59e019b9d3e5b3924f21637af8feadaf0cf8",
+    "head": "a0be96f4e032c474d6732e5295df197a9c332781",
+    "pr": "https://github.com/tinylibs/tinyspy/pull/34",
+    "compare": "https://github.com/tinylibs/tinyspy/compare/ee2f59e019b9d3e5b3924f21637af8feadaf0cf8...a0be96f4e032c474d6732e5295df197a9c332781",
+    "trigger": "https://github.com/tinylibs/tinyspy/commit/a0be96f4e032c474d6732e5295df197a9c332781",
+    "category": "breaking",
+    "split": "development"
+  },
+  {
+    "repo": "pool/ufo",
+    "base": "912399f0682974def7c9bea548f96ddab0d09659",
+    "head": "7655066f6d8eee1bc7b6deae6fef76c4058b3fee",
+    "pr": null,
+    "compare": "https://github.com/unjs/ufo/compare/912399f0682974def7c9bea548f96ddab0d09659...7655066f6d8eee1bc7b6deae6fef76c4058b3fee",
+    "trigger": "https://github.com/unjs/ufo/commit/3b980dfce1cf40a79692505520e50ac62485c6dd",
+    "category": "revert",
+    "split": "development"
+  },
+  {
+    "repo": "pool/ufo",
+    "base": "b83cbea04b7cabdfb0592f357520c08f1bf647c4",
+    "head": "8515b2439f3056c66e58def2c71418c8e2620e6a",
+    "pr": "https://github.com/unjs/ufo/pull/291",
+    "compare": "https://github.com/unjs/ufo/compare/b83cbea04b7cabdfb0592f357520c08f1bf647c4...8515b2439f3056c66e58def2c71418c8e2620e6a",
+    "trigger": "https://github.com/unjs/ufo/commit/5f95528ac8770782e3537053f47cb2e881c701f8",
+    "category": "fix-forward",
+    "split": "development"
+  },
+  {
+    "repo": "pool/ufo",
+    "base": "2dd616e5dcf8f62a85b2dc742ee72454f393b577",
+    "head": "9d481ffb33e20d20878b3f3b077dfcb6098136a2",
+    "pr": "https://github.com/unjs/ufo/pull/226",
+    "compare": "https://github.com/unjs/ufo/compare/2dd616e5dcf8f62a85b2dc742ee72454f393b577...9d481ffb33e20d20878b3f3b077dfcb6098136a2",
+    "trigger": "https://github.com/unjs/ufo/commit/9713f2f1a5125223420182f8124c0a5c55f008ca",
+    "category": "fix-forward",
+    "split": "development"
+  },
+  {
+    "repo": "pool/ufo",
+    "base": "b9b3b6ca20f2d55ff43f69d31da26dee176d56cd",
+    "head": "17c0ad63677cb340da550f0ec3cded393ca8ca1d",
+    "pr": null,
+    "compare": "https://github.com/unjs/ufo/compare/b9b3b6ca20f2d55ff43f69d31da26dee176d56cd...17c0ad63677cb340da550f0ec3cded393ca8ca1d",
+    "trigger": "https://github.com/unjs/ufo/commit/afaa7a8b1d23a5067bba3b06d336154a28df9a25",
+    "category": "fix-forward",
+    "split": "development"
+  },
+  {
+    "repo": "pool/ufo",
+    "base": "e2ac8d58173668dc560acd9a4cc16505661ce920",
+    "head": "38631cfb90995acde56e0cbef0e341710dcc9e65",
+    "pr": null,
+    "compare": "https://github.com/unjs/ufo/compare/e2ac8d58173668dc560acd9a4cc16505661ce920...38631cfb90995acde56e0cbef0e341710dcc9e65",
+    "trigger": "https://github.com/unjs/ufo/commit/38631cfb90995acde56e0cbef0e341710dcc9e65",
+    "category": "breaking",
+    "split": "development"
+  },
+  {
+    "repo": "pool/ufo",
+    "base": "a80e98d004ebd22a6850771d7deff338bc78c07b",
+    "head": "9a3462285bd84a5fec68bac1439828f21794e418",
+    "pr": null,
+    "compare": "https://github.com/unjs/ufo/compare/a80e98d004ebd22a6850771d7deff338bc78c07b...9a3462285bd84a5fec68bac1439828f21794e418",
+    "trigger": "https://github.com/unjs/ufo/commit/9a3462285bd84a5fec68bac1439828f21794e418",
+    "category": "breaking",
+    "split": "development"
+  },
+  {
+    "repo": "pool/ufo",
+    "base": "b22eb2ec12c160ed7c713d9bc1285e3509048c1f",
+    "head": "be8578f5c556e72f6473fe682ef6ecee00ef306f",
+    "pr": null,
+    "compare": "https://github.com/unjs/ufo/compare/b22eb2ec12c160ed7c713d9bc1285e3509048c1f...be8578f5c556e72f6473fe682ef6ecee00ef306f",
+    "trigger": "https://github.com/unjs/ufo/commit/be8578f5c556e72f6473fe682ef6ecee00ef306f",
+    "category": "breaking",
+    "split": "development"
+  },
+  {
+    "repo": "pool/valtio",
+    "base": "c0bda5afd2780fb929656a87bcc9e16bcf189fd8",
+    "head": "b21e66fc578e7b2854d195972fd0e4efeb054442",
+    "pr": "https://github.com/pmndrs/valtio/pull/763",
+    "compare": "https://github.com/pmndrs/valtio/compare/c0bda5afd2780fb929656a87bcc9e16bcf189fd8...b21e66fc578e7b2854d195972fd0e4efeb054442",
+    "trigger": "https://github.com/pmndrs/valtio/commit/6eac2fcf537c6967899c0b50718b4ecbfea7cbd8",
+    "category": "revert",
+    "split": "holdout"
+  },
+  {
+    "repo": "pool/valtio",
+    "base": "2fc6d3befdac97b0178fcf889a75ee82498044b8",
+    "head": "9ad5228edb0077825c61ba6c308086f2ed947ed0",
+    "pr": "https://github.com/pmndrs/valtio/pull/1189",
+    "compare": "https://github.com/pmndrs/valtio/compare/2fc6d3befdac97b0178fcf889a75ee82498044b8...9ad5228edb0077825c61ba6c308086f2ed947ed0",
+    "trigger": "https://github.com/pmndrs/valtio/commit/2cbc84c55ee4a34115074a75abadcb6643e0c5a4",
+    "category": "fix-forward",
+    "split": "holdout"
+  },
+  {
+    "repo": "pool/valtio",
+    "base": "048e4d908e12b87713e18b48abbe4299b871f474",
+    "head": "4b8a5fe3c607cd6f6311f3d8f96e90eb34e813ce",
+    "pr": "https://github.com/pmndrs/valtio/pull/1181",
+    "compare": "https://github.com/pmndrs/valtio/compare/048e4d908e12b87713e18b48abbe4299b871f474...4b8a5fe3c607cd6f6311f3d8f96e90eb34e813ce",
+    "trigger": "https://github.com/pmndrs/valtio/commit/0d40bfc298ab382bfc12d09f15103205df9ad376",
+    "category": "fix-forward",
+    "split": "holdout"
+  },
+  {
+    "repo": "pool/valtio",
+    "base": "37ef11ff475763179d5e40fe71165622190f3f11",
+    "head": "d132d66125d33f300fc9e5d872a4c3b72cf81697",
+    "pr": "https://github.com/pmndrs/valtio/pull/777",
+    "compare": "https://github.com/pmndrs/valtio/compare/37ef11ff475763179d5e40fe71165622190f3f11...d132d66125d33f300fc9e5d872a4c3b72cf81697",
+    "trigger": "https://github.com/pmndrs/valtio/commit/0d5d69d2262f6e0753215ae6ec7e3f9f928114d4",
+    "category": "fix-forward",
+    "split": "holdout"
+  },
+  {
+    "repo": "pool/valtio",
+    "base": "c255446b0be7a943022d25497534d683db1219e1",
+    "head": "32cd09aec5683ef241127b649972fd7de57326f7",
+    "pr": "https://github.com/pmndrs/valtio/pull/934",
+    "compare": "https://github.com/pmndrs/valtio/compare/c255446b0be7a943022d25497534d683db1219e1...32cd09aec5683ef241127b649972fd7de57326f7",
+    "trigger": "https://github.com/pmndrs/valtio/commit/32cd09aec5683ef241127b649972fd7de57326f7",
+    "category": "breaking",
+    "split": "holdout"
+  },
+  {
+    "repo": "pool/valtio",
+    "base": "58f17ba0113a0dd080f69e6ac1f323cd0ba5886a",
+    "head": "f03dcc5ff49606ce2dc32666529858f700f69057",
+    "pr": "https://github.com/pmndrs/valtio/pull/839",
+    "compare": "https://github.com/pmndrs/valtio/compare/58f17ba0113a0dd080f69e6ac1f323cd0ba5886a...f03dcc5ff49606ce2dc32666529858f700f69057",
+    "trigger": "https://github.com/pmndrs/valtio/commit/f03dcc5ff49606ce2dc32666529858f700f69057",
+    "category": "breaking",
+    "split": "holdout"
+  },
+  {
+    "repo": "pool/valtio",
+    "base": "5f9bb4d0a226c766738ffa9cfef741afa7b18f94",
+    "head": "36bb706f04d71999f3dc51f371ea8178ff6f43fa",
+    "pr": "https://github.com/pmndrs/valtio/pull/436",
+    "compare": "https://github.com/pmndrs/valtio/compare/5f9bb4d0a226c766738ffa9cfef741afa7b18f94...36bb706f04d71999f3dc51f371ea8178ff6f43fa",
+    "trigger": "https://github.com/pmndrs/valtio/commit/36bb706f04d71999f3dc51f371ea8178ff6f43fa",
+    "category": "breaking",
+    "split": "holdout"
+  },
+  {
+    "repo": "pool/zustand",
+    "base": "d7345da7cffbe53b4855ff4b6bce7e571bf5b2fb",
+    "head": "2cadf6511d885811cfebddfb079914dd57e974ad",
+    "pr": "https://github.com/pmndrs/zustand/pull/2701",
+    "compare": "https://github.com/pmndrs/zustand/compare/d7345da7cffbe53b4855ff4b6bce7e571bf5b2fb...2cadf6511d885811cfebddfb079914dd57e974ad",
+    "trigger": "https://github.com/pmndrs/zustand/commit/c08adc2a474b2ce2714957fc1df43e4eef52be2d",
+    "category": "revert",
+    "split": "holdout"
+  },
+  {
+    "repo": "pool/zustand",
+    "base": "4b96f4e3a53abdbb1419cacadddc9b1bd786dab3",
+    "head": "4e9bcf0c82938cfe2463495a845806cd5ec3e59b",
+    "pr": "https://github.com/pmndrs/zustand/pull/3469",
+    "compare": "https://github.com/pmndrs/zustand/compare/4b96f4e3a53abdbb1419cacadddc9b1bd786dab3...4e9bcf0c82938cfe2463495a845806cd5ec3e59b",
+    "trigger": "https://github.com/pmndrs/zustand/commit/ad77bd3bb6f7bbd12fea8b458ed5c0673df0793a",
+    "category": "fix-forward",
+    "split": "holdout"
+  },
+  {
+    "repo": "pool/zustand",
+    "base": "e7d4593594adac1b6c71358d90b3434cd7cff59d",
+    "head": "6e026d7530966146c963d5767433c0d838950b8f",
+    "pr": "https://github.com/pmndrs/zustand/pull/3362",
+    "compare": "https://github.com/pmndrs/zustand/compare/e7d4593594adac1b6c71358d90b3434cd7cff59d...6e026d7530966146c963d5767433c0d838950b8f",
+    "trigger": "https://github.com/pmndrs/zustand/commit/89ebcd73134ed32689ae767a5ce5ad8f24bd5ee1",
+    "category": "fix-forward",
+    "split": "holdout"
+  },
+  {
+    "repo": "pool/zustand",
+    "base": "53e5a2a7f5f12b1abfd98a2cda66ea81ca031881",
+    "head": "e247220ece3fc352db8a5e1352c1c4e329f06185",
+    "pr": "https://github.com/pmndrs/zustand/pull/2138",
+    "compare": "https://github.com/pmndrs/zustand/compare/53e5a2a7f5f12b1abfd98a2cda66ea81ca031881...e247220ece3fc352db8a5e1352c1c4e329f06185",
+    "trigger": "https://github.com/pmndrs/zustand/commit/af7ff2119063ba521c7506cfc66c3b20685a05f0",
+    "category": "fix-forward",
+    "split": "holdout"
+  },
+  {
+    "repo": "pool/zustand",
+    "base": "48985a4cc2284b2587d01272a47a124067637b12",
+    "head": "c72ac92764211e93b049eaac32f70d166507494a",
+    "pr": "https://github.com/pmndrs/zustand/pull/2982",
+    "compare": "https://github.com/pmndrs/zustand/compare/48985a4cc2284b2587d01272a47a124067637b12...c72ac92764211e93b049eaac32f70d166507494a",
+    "trigger": "https://github.com/pmndrs/zustand/commit/c72ac92764211e93b049eaac32f70d166507494a",
+    "category": "breaking",
+    "split": "holdout"
+  }
+]

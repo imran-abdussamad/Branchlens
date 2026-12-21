@@ -10,7 +10,7 @@ Open a pull request and inspect the BranchLens job summary and three-day JSON ar
 
 On public repositories the Action defaults to fetching SHA-512-pinned package archives from the public npm registry for supported npm and pnpm locks. Set `with: {dependencies: 'off'}` on the BranchLens step to skip those requests. Private, internal and unknown repository visibility skip them automatically. See [the coverage limits](CORE.md#action-dependency-coverage) and [the registry boundary](SECURITY.md#public-action-registry-access).
 
-For repositories without lockfiles, [provision approved declaration snapshots](CORE.md#trusted-declarations-for-lockless-projects). Set `with: {dependencies: snapshots}` for offline snapshot review, including on private repositories.
+For large graphs or projects without lockfiles, [provision approved declaration snapshots](CORE.md#trusted-declaration-snapshots). Set `with: {dependencies: snapshots}` for offline snapshot review, including on private repositories.
 
 Upgrading from an earlier template? Replace the installed workflow too. PR comments and follow-up tracking are disabled. The selected-tests template now only recommends tests in the report. Install just one template. Local CLI, MCP and GitLab integrations require a separate trusted environment.
 
@@ -34,6 +34,7 @@ The same experimental core supports the Python CLI, MCP preflight and GitHub Act
 From the BranchLens checkout, with Python, Node.js and Git available:
 
 ```sh
+npm ci --prefix vendor --ignore-scripts --no-audit --no-fund
 python branchlens.py --repo /path/to/repository preflight --base HEAD --working-tree
 ```
 
@@ -46,13 +47,13 @@ python -m unittest discover -v
 python benchmark_core.py
 ```
 
-The benchmark contains six synthetic cases. These are smoke tests, not evidence of real-world precision or recall.
+The six synthetic cases are smoke tests. See the [37-PR evaluation](evaluation/tsc/README.md#reliability-gate) and [independent review pool](evaluation/review/README.md) for coverage, precision and recall evidence. The coverage and precision gates are still failing.
 
 ## Design boundaries
 
 - Static analysis only; project code is not executed.
 - Test references are not runtime coverage measurements.
-- Installed dependency declarations may be shared between revisions, so dependency-version changes are not verified.
+- Use separate revision inputs or approved snapshots for dependency changes. Legacy shared installations leave a coverage gap.
 - Missing generated declarations and other resolution gaps limit analysis completeness.
 - Findings are advisory, not a guarantee that a change is safe.
 

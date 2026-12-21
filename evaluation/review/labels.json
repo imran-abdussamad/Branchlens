@@ -1,0 +1,406 @@
+{
+  "locks": {
+    "10e71701b4f62081d2e8a07abcb1bf0410f376957df824a1fed6088ca1c26955": "bd7932e9ba2fb540e8e573c7cfe6df55dab8781eaa2e45714262b21d16654e58",
+    "b38283be099bdb81b55497cd6d8a24fd93a20f9e54cf246310ac47f2cf533c3d": "60aec3af45110753d24e295ff44a2ed8fb4b2a567442159f5d3f3499d19d5a69",
+    "5c02a0f7f90551ebfc593dde57bd99eca815bedf6c96cf4ffecce2ef5862cba4": "8217582d6da5858c92df26f135648a5cdc5f009b852c8aed64be8cb35fe23306"
+  },
+  "configured": [
+    {
+      "repo": "pool/ky",
+      "base": "c5dc4e6a923cbadd6385d01f35a468295b17b23c",
+      "head": "c6c5dbfedd648c94fefe35a06267b31c52dd9b82",
+      "pr": null,
+      "compare": "https://github.com/sindresorhus/ky/compare/c5dc4e6a923cbadd6385d01f35a468295b17b23c...c6c5dbfedd648c94fefe35a06267b31c52dd9b82",
+      "trigger": "https://github.com/sindresorhus/ky/commit/ee806e0085374bbbe203c907bab5ed2dba804d6e",
+      "category": "fix-forward",
+      "split": "development",
+      "status": "compiled",
+      "before": 0,
+      "after": 0,
+      "added": [],
+      "removed": []
+    },
+    {
+      "repo": "pool/ky",
+      "base": "e68ea7ad3080fa25ce2eba6a367c00dfff74f0f3",
+      "head": "e06d351070314670526711e79d1a66ce0b932a50",
+      "pr": null,
+      "compare": "https://github.com/sindresorhus/ky/compare/e68ea7ad3080fa25ce2eba6a367c00dfff74f0f3...e06d351070314670526711e79d1a66ce0b932a50",
+      "trigger": "https://github.com/sindresorhus/ky/commit/cc9b5a330d04623052bf90aa09c9ffd938472a56",
+      "category": "fix-forward",
+      "split": "development",
+      "status": "compiled",
+      "before": 0,
+      "after": 0,
+      "added": [],
+      "removed": []
+    },
+    {
+      "repo": "pool/ky",
+      "base": "015ef95890e26ad9f49d5be9485a0c75b2581222",
+      "head": "2f0a3fb6235e680afb35ddebd8b94d303aa7b4b7",
+      "pr": null,
+      "compare": "https://github.com/sindresorhus/ky/compare/015ef95890e26ad9f49d5be9485a0c75b2581222...2f0a3fb6235e680afb35ddebd8b94d303aa7b4b7",
+      "trigger": "https://github.com/sindresorhus/ky/commit/0f2de4755c2c688dff05bf595a549e1385f33c75",
+      "category": "fix-forward",
+      "split": "development",
+      "status": "compiled",
+      "before": 0,
+      "after": 0,
+      "added": [],
+      "removed": []
+    },
+    {
+      "repo": "pool/p-queue",
+      "base": "6fb8337bc7b63021853fa49eed81c61b1bdf4e3f",
+      "head": "d6cf96b05fd59f9690389075aff83ef6797fa6e1",
+      "pr": null,
+      "compare": "https://github.com/sindresorhus/p-queue/compare/6fb8337bc7b63021853fa49eed81c61b1bdf4e3f...d6cf96b05fd59f9690389075aff83ef6797fa6e1",
+      "trigger": "https://github.com/sindresorhus/p-queue/commit/fa3c3e0b4536ba444f57c673be91e0755d7aad2e",
+      "category": "fix-forward",
+      "split": "development",
+      "status": "compiled",
+      "before": 0,
+      "after": 0,
+      "added": [],
+      "removed": []
+    },
+    {
+      "repo": "pool/p-queue",
+      "base": "b33dd44a2fc4abfc85f7eed8b38441f16b4272e8",
+      "head": "6c08a4f35e038c85e5529e9da8b1f118227df589",
+      "pr": null,
+      "compare": "https://github.com/sindresorhus/p-queue/compare/b33dd44a2fc4abfc85f7eed8b38441f16b4272e8...6c08a4f35e038c85e5529e9da8b1f118227df589",
+      "trigger": "https://github.com/sindresorhus/p-queue/commit/36e83aa7c58deed3be055001e4786eed5bc17281",
+      "category": "fix-forward",
+      "split": "development",
+      "status": "compiled",
+      "before": 0,
+      "after": 0,
+      "added": [],
+      "removed": []
+    },
+    {
+      "repo": "pool/p-queue",
+      "base": "fad8ee4e2d2011be49e98dfe2b11566c4aae7dad",
+      "head": "a6096de0fe60ab142c7db3a416416cfebad44601",
+      "pr": null,
+      "compare": "https://github.com/sindresorhus/p-queue/compare/fad8ee4e2d2011be49e98dfe2b11566c4aae7dad...a6096de0fe60ab142c7db3a416416cfebad44601",
+      "trigger": "https://github.com/sindresorhus/p-queue/commit/a6096de0fe60ab142c7db3a416416cfebad44601",
+      "category": "breaking",
+      "split": "development",
+      "status": "compiled",
+      "before": 0,
+      "after": 0,
+      "added": [],
+      "removed": []
+    },
+    {
+      "repo": "pool/p-queue",
+      "base": "62efb742ec5567eb8e18e81063924ef1bae314d5",
+      "head": "e48716fa1236fdd8ac0ad88f7831467f2455976a",
+      "pr": null,
+      "compare": "https://github.com/sindresorhus/p-queue/compare/62efb742ec5567eb8e18e81063924ef1bae314d5...e48716fa1236fdd8ac0ad88f7831467f2455976a",
+      "trigger": "https://github.com/sindresorhus/p-queue/commit/e48716fa1236fdd8ac0ad88f7831467f2455976a",
+      "category": "breaking",
+      "split": "development",
+      "status": "compiled",
+      "before": 0,
+      "after": 0,
+      "added": [],
+      "removed": []
+    }
+  ],
+  "rows": [
+    {
+      "repo": "pool/ky",
+      "base": "c5dc4e6a923cbadd6385d01f35a468295b17b23c",
+      "head": "c6c5dbfedd648c94fefe35a06267b31c52dd9b82",
+      "pr": null,
+      "compare": "https://github.com/sindresorhus/ky/compare/c5dc4e6a923cbadd6385d01f35a468295b17b23c...c6c5dbfedd648c94fefe35a06267b31c52dd9b82",
+      "trigger": "https://github.com/sindresorhus/ky/commit/ee806e0085374bbbe203c907bab5ed2dba804d6e",
+      "category": "fix-forward",
+      "split": "development",
+      "status": "compiled",
+      "before": 372,
+      "after": 372,
+      "added": [],
+      "removed": [],
+      "expected": [],
+      "review": "No added compiler diagnostic."
+    },
+    {
+      "repo": "pool/ky",
+      "base": "e68ea7ad3080fa25ce2eba6a367c00dfff74f0f3",
+      "head": "e06d351070314670526711e79d1a66ce0b932a50",
+      "pr": null,
+      "compare": "https://github.com/sindresorhus/ky/compare/e68ea7ad3080fa25ce2eba6a367c00dfff74f0f3...e06d351070314670526711e79d1a66ce0b932a50",
+      "trigger": "https://github.com/sindresorhus/ky/commit/cc9b5a330d04623052bf90aa09c9ffd938472a56",
+      "category": "fix-forward",
+      "split": "development",
+      "status": "compiled",
+      "before": 357,
+      "after": 372,
+      "added": [
+        {
+          "path": "test/fetch.ts",
+          "line": 183,
+          "column": 15,
+          "code": 1294,
+          "message": "This syntax is not allowed when 'erasableSyntaxOnly' is enabled."
+        },
+        {
+          "path": "test/fetch.ts",
+          "line": 193,
+          "column": 8,
+          "code": 18048,
+          "message": "'init' is possibly 'undefined'."
+        },
+        {
+          "path": "test/fetch.ts",
+          "line": 193,
+          "column": 13,
+          "code": 2339,
+          "message": "Property 'dispatcher' does not exist on type 'RequestInit'."
+        },
+        {
+          "path": "test/fetch.ts",
+          "line": 194,
+          "column": 10,
+          "code": 18048,
+          "message": "'init' is possibly 'undefined'."
+        },
+        {
+          "path": "test/fetch.ts",
+          "line": 194,
+          "column": 15,
+          "code": 2339,
+          "message": "Property 'dispatcher' does not exist on type 'RequestInit'."
+        },
+        {
+          "path": "test/fetch.ts",
+          "line": 198,
+          "column": 25,
+          "code": 2353,
+          "message": "Object literal may only specify known properties, and 'dispatcher' does not exist in type 'Options'."
+        },
+        {
+          "path": "test/fetch.ts",
+          "line": 199,
+          "column": 22,
+          "code": 2353,
+          "message": "Object literal may only specify known properties, and 'dispatcher' does not exist in type 'Options'."
+        },
+        {
+          "path": "test/fetch.ts",
+          "line": 206,
+          "column": 15,
+          "code": 1294,
+          "message": "This syntax is not allowed when 'erasableSyntaxOnly' is enabled."
+        },
+        {
+          "path": "test/fetch.ts",
+          "line": 210,
+          "column": 15,
+          "code": 18048,
+          "message": "'init' is possibly 'undefined'."
+        },
+        {
+          "path": "test/fetch.ts",
+          "line": 210,
+          "column": 20,
+          "code": 2339,
+          "message": "Property 'dispatcher' does not exist on type 'RequestInit'."
+        },
+        {
+          "path": "test/fetch.ts",
+          "line": 211,
+          "column": 31,
+          "code": 2339,
+          "message": "Property 'url' does not exist on type 'RequestInfo | URL'. Property 'url' does not exist on type 'string'."
+        },
+        {
+          "path": "test/fetch.ts",
+          "line": 214,
+          "column": 25,
+          "code": 2353,
+          "message": "Object literal may only specify known properties, and 'dispatcher' does not exist in type 'Options'."
+        },
+        {
+          "path": "test/fetch.ts",
+          "line": 215,
+          "column": 22,
+          "code": 2353,
+          "message": "Object literal may only specify known properties, and 'dispatcher' does not exist in type 'Options'."
+        },
+        {
+          "path": "test/fetch.ts",
+          "line": 252,
+          "column": 31,
+          "code": 2339,
+          "message": "Property 'url' does not exist on type 'RequestInfo | URL'. Property 'url' does not exist on type 'string'."
+        },
+        {
+          "path": "test/retry.ts",
+          "line": 1281,
+          "column": 9,
+          "code": 4111,
+          "message": "Property 'b' comes from an index signature, so it must be accessed with ['b']."
+        }
+      ],
+      "removed": [],
+      "expected": [],
+      "review": "New test code. The repeated request.url diagnostic at line 252 also exists at base line 213."
+    },
+    {
+      "repo": "pool/ky",
+      "base": "015ef95890e26ad9f49d5be9485a0c75b2581222",
+      "head": "2f0a3fb6235e680afb35ddebd8b94d303aa7b4b7",
+      "pr": null,
+      "compare": "https://github.com/sindresorhus/ky/compare/015ef95890e26ad9f49d5be9485a0c75b2581222...2f0a3fb6235e680afb35ddebd8b94d303aa7b4b7",
+      "trigger": "https://github.com/sindresorhus/ky/commit/0f2de4755c2c688dff05bf595a549e1385f33c75",
+      "category": "fix-forward",
+      "split": "development",
+      "status": "compiled",
+      "before": 353,
+      "after": 353,
+      "added": [],
+      "removed": [],
+      "expected": [],
+      "review": "No added compiler diagnostic."
+    },
+    {
+      "repo": "pool/p-queue",
+      "base": "6fb8337bc7b63021853fa49eed81c61b1bdf4e3f",
+      "head": "d6cf96b05fd59f9690389075aff83ef6797fa6e1",
+      "pr": null,
+      "compare": "https://github.com/sindresorhus/p-queue/compare/6fb8337bc7b63021853fa49eed81c61b1bdf4e3f...d6cf96b05fd59f9690389075aff83ef6797fa6e1",
+      "trigger": "https://github.com/sindresorhus/p-queue/commit/fa3c3e0b4536ba444f57c673be91e0755d7aad2e",
+      "category": "fix-forward",
+      "split": "development",
+      "status": "review",
+      "before": 141,
+      "after": 141,
+      "added": [],
+      "removed": [],
+      "expected": null,
+      "review": "Unresolved self-import in test fixtures. Excluded from scoring."
+    },
+    {
+      "repo": "pool/p-queue",
+      "base": "b33dd44a2fc4abfc85f7eed8b38441f16b4272e8",
+      "head": "6c08a4f35e038c85e5529e9da8b1f118227df589",
+      "pr": null,
+      "compare": "https://github.com/sindresorhus/p-queue/compare/b33dd44a2fc4abfc85f7eed8b38441f16b4272e8...6c08a4f35e038c85e5529e9da8b1f118227df589",
+      "trigger": "https://github.com/sindresorhus/p-queue/commit/36e83aa7c58deed3be055001e4786eed5bc17281",
+      "category": "fix-forward",
+      "split": "development",
+      "status": "compiled",
+      "before": 91,
+      "after": 99,
+      "added": [
+        {
+          "path": "test/rate-limit.ts",
+          "line": 539,
+          "column": 2,
+          "code": 2775,
+          "message": "Assertions require every name in the call target to be declared with an explicit type annotation."
+        },
+        {
+          "path": "test/rate-limit.ts",
+          "line": 540,
+          "column": 2,
+          "code": 2775,
+          "message": "Assertions require every name in the call target to be declared with an explicit type annotation."
+        },
+        {
+          "path": "test/rate-limit.ts",
+          "line": 541,
+          "column": 2,
+          "code": 2775,
+          "message": "Assertions require every name in the call target to be declared with an explicit type annotation."
+        },
+        {
+          "path": "test/rate-limit.ts",
+          "line": 542,
+          "column": 2,
+          "code": 2775,
+          "message": "Assertions require every name in the call target to be declared with an explicit type annotation."
+        },
+        {
+          "path": "test/rate-limit.ts",
+          "line": 549,
+          "column": 2,
+          "code": 2775,
+          "message": "Assertions require every name in the call target to be declared with an explicit type annotation."
+        },
+        {
+          "path": "test/rate-limit.ts",
+          "line": 550,
+          "column": 2,
+          "code": 2775,
+          "message": "Assertions require every name in the call target to be declared with an explicit type annotation."
+        },
+        {
+          "path": "test/rate-limit.ts",
+          "line": 604,
+          "column": 2,
+          "code": 2775,
+          "message": "Assertions require every name in the call target to be declared with an explicit type annotation."
+        },
+        {
+          "path": "test/rate-limit.ts",
+          "line": 605,
+          "column": 2,
+          "code": 2775,
+          "message": "Assertions require every name in the call target to be declared with an explicit type annotation."
+        }
+      ],
+      "removed": [],
+      "expected": [],
+      "review": "New test assertions in added lines, no unchanged broken call."
+    },
+    {
+      "repo": "pool/p-queue",
+      "base": "fad8ee4e2d2011be49e98dfe2b11566c4aae7dad",
+      "head": "a6096de0fe60ab142c7db3a416416cfebad44601",
+      "pr": null,
+      "compare": "https://github.com/sindresorhus/p-queue/compare/fad8ee4e2d2011be49e98dfe2b11566c4aae7dad...a6096de0fe60ab142c7db3a416416cfebad44601",
+      "trigger": "https://github.com/sindresorhus/p-queue/commit/a6096de0fe60ab142c7db3a416416cfebad44601",
+      "category": "breaking",
+      "split": "development",
+      "status": "compiled",
+      "before": 28,
+      "after": 28,
+      "added": [],
+      "removed": [],
+      "expected": [],
+      "review": "No added compiler diagnostic."
+    },
+    {
+      "repo": "pool/p-queue",
+      "base": "62efb742ec5567eb8e18e81063924ef1bae314d5",
+      "head": "e48716fa1236fdd8ac0ad88f7831467f2455976a",
+      "pr": null,
+      "compare": "https://github.com/sindresorhus/p-queue/compare/62efb742ec5567eb8e18e81063924ef1bae314d5...e48716fa1236fdd8ac0ad88f7831467f2455976a",
+      "trigger": "https://github.com/sindresorhus/p-queue/commit/e48716fa1236fdd8ac0ad88f7831467f2455976a",
+      "category": "breaking",
+      "split": "development",
+      "status": "compiled",
+      "before": 13,
+      "after": 14,
+      "added": [
+        {
+          "path": "test/basic.ts",
+          "line": 137,
+          "column": 8,
+          "code": 6133,
+          "message": "'errors' is declared but its value is never read."
+        }
+      ],
+      "removed": [],
+      "expected": [],
+      "review": "Unused binding in a rewritten test."
+    }
+  ]
+}

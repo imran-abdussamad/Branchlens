@@ -74,6 +74,13 @@ def review(stream, stage='review'):
             if stage == 'snapshots':
                 return analyze_locked(repo, base, head, b'', root / 'types', offline=True)
             if stage == 'plan':
+                from locked_types import approved_pair
+                from trusted_snapshot import DIRECTORY
+                try:
+                    approved_pair(repo, base, head, DIRECTORY)
+                    return []
+                except (ValueError, TypeError, OSError, EOFError, AttributeError, KeyError):
+                    pass
                 return requests_for(plans(repo, base, head))
             return analyze_locked(repo, base, head, bundle, root / 'types')
         if config is None:

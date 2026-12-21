@@ -172,6 +172,10 @@ function callerReview(review){
     (f.after?'<p>After <code>'+esc(f.after)+'</code></p>':'')+
     '<p>Reference '+link(f.path,f.line)+(f.call?' · <code>'+esc(f.call)+'</code>':'')+'</p>'+
     '<p>'+esc(f.message)+'</p></article>');
+  for(const d of review.compiler_diagnostics||[]){
+    rows.push('<article><h3>TS'+Number(d.code)+' · '+esc(d.kind.replaceAll('_',' '))+'</h3>'+
+      '<p>'+link(d.path,d.line,d.revision)+'</p><p>'+esc(d.message)+'</p></article>');
+  }
   const trace=review.resolution_fallbacks||[];
   const fallback=trace.length?'<details><summary>Fallback import resolution</summary><p>These imports may differ from the project build.</p>'+
     list(trace.map(t=>esc(t.revision+' · '+t.from+' · '+t.specifier+' → '+t.target+' ('+t.reason+')')))+'</details>':'';
