@@ -1,0 +1,32 @@
+[
+  {
+    "base": "fa3c1a173beade9825b4775906669488a13940e0",
+    "head": "086c1a9d6fc52184f8b250b55db9822fcbaf6700",
+    "client": "import * as v from \"./index\";\nconst result = v.string().try(1);\nif (!result.ok) for (const issue of result.issues) {\n if (issue.code === \"custom_error\") void issue.error;\n if (issue.code === \"invalid_union\") void issue.tree;\n}\n"
+  },
+  {
+    "base": "086c1a9d6fc52184f8b250b55db9822fcbaf6700",
+    "head": "ad4d464cda64613d6b1efd0c92ea92ea4332ad8b",
+    "client": "import * as v from \"./index\";\nv.string().default(\"none\");\n"
+  },
+  {
+    "base": "ad4d464cda64613d6b1efd0c92ea92ea4332ad8b",
+    "head": "0328b0122b6c9bac291cb635d586b019a7fbf6e9",
+    "client": "import * as v from \"./index\";\nv.object({}).check(() => true);\n"
+  },
+  {
+    "base": "ac8e6cd3959bae2c416c714bd13e77d8471b1ca0",
+    "head": "b3c6b3ef2993a95322f5c99ade83b8076747a84b",
+    "client": "import * as v from \"./index\";\nv.tuple([v.number()]).try([]);\n"
+  },
+  {
+    "base": "b3c6b3ef2993a95322f5c99ade83b8076747a84b",
+    "head": "93a15792f46d0f4adcdd93991ca476381c77302f",
+    "client": "import * as v from \"./index\";\nv.object({}).try({extra: 1});\n"
+  },
+  {
+    "base": "87b62bb68c4cb221e49ecc496f24e6f9fd935371",
+    "head": "1e22db6da03bf9d2960e750679959a05af26a0d9",
+    "client": "import * as v from \"./index\";\nv.string().optional().parse(undefined);\n"
+  }
+]

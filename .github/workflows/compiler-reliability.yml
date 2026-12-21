@@ -9,6 +9,30 @@ concurrency:
   group: branchlens-frozen-replay-${{ github.ref }}
   cancel-in-progress: false
 jobs:
+  external-clients:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Compare frozen Valita clients against on-disk TypeScript
+        run: |
+          npm ci --prefix vendor --ignore-scripts --no-audit --no-fund
+          git init --bare pool/valita
+          python3 - <<'PYTHON'
+          import json, re, subprocess
+          cases = json.load(open("evaluation/valita/pairs.json"))
+          commits = sorted({r[k] for r in cases for k in ("base", "head")})
+          if not all(re.fullmatch("[0-9a-f]{40}", sha) for sha in commits):
+              raise ValueError("Invalid revision")
+          subprocess.run(["git", "-C", "pool/valita", "fetch", "--no-tags", "--depth=1",
+                          "https://github.com/badrap/valita.git", *commits], check=True)
+          PYTHON
+          python3 evaluation/valita/check.py
   replay:
     runs-on: ubuntu-24.04
     timeout-minutes: 120
@@ -77,6 +101,21 @@ jobs:
           new_prs = [row["pr"] for row in current["results"]]
           if current["cases"] != 37 or new_prs != old_prs:
               raise SystemExit("The replay did not preserve the frozen 37-case sample.")
+          # Development checks only. These expectations never edit reference labels.
+          reviewed = {
+              "developit/mitt/pull/97": (
+                  [["test/test-types-compilation.ts", 41, "Call compatibility"]],
+                  [("unused_test_expectation", 14, 2578), ("unused_test_expectation", 26, 2578)]),
+              "unjs/defu/pull/172": ([], [("return_type", 41, 2322)]),
+              "unjs/ofetch/pull/646": ([], [("added_test_argument", 165, 2322)]),
+          }
+          by_url = {r["pr"]: r for r in current["results"]}
+          for slug, (sites, diagnostics) in reviewed.items():
+              row = by_url["https://github.com/" + slug]
+              actual = sorted((d["kind"], d["line"], d["code"]) for d in row["diagnostics"])
+              if (row["incomplete"] or row["decision"] != "review"
+                      or sites != row["predictions"] or diagnostics != actual):
+                  raise SystemExit(f"Unexpected compiler classification for {slug}: {row}")
           old = baseline["abstentions"]
           new = current["abstentions"]
           summary = (

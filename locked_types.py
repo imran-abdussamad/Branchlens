@@ -397,6 +397,6 @@ def analyze_locked(repo, base, head, bundle, root, *, snapshots=None, offline=Fa
     if status == 'unavailable':
         report['analysis_gaps'].append('Could not verify dependency declarations for both revisions')
         report['incomplete'] = True
-        if not report['findings']:
+        if not report['findings'] and not report.get('compiler_diagnostics'):
             report['decision'] = 'incomplete'
     return report

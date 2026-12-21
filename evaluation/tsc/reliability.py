@@ -51,6 +51,9 @@ def run(label, folder):
                                 b'', Path(tmp), snapshots=folder, offline=True)
     predicted = set(map(site, report['findings']))
     row.update(incomplete=report['incomplete'], predictions=sorted(predicted),
+               diagnostics=[{k:d[k] for k in ('kind','path','line','code')}
+                            for d in report['compiler_diagnostics']],
+               decision=report['decision'],
                preparation=report['dependency_preparation']['status'],
                gaps=[g[:350] for g in report['analysis_gaps']])
     if row['scored']:
